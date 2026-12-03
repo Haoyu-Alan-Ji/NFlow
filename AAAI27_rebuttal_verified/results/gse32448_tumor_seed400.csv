@@ -1,0 +1,4 @@
+dataset,family,seed,method,original_feature_SKL,known_zero_JS,original_pairwise_SKL,original_SW2,PIP_RMSE_vs_MCMC,beta_mean_RMSE_vs_MCMC,joint_PIP_MAE_vs_MCMC,noise_FPR,noise_PIP_mean,test_nll,test_mse,test_classification_auroc,test_classification_auprc,n_original_features,n_known_zero,n_marginal_SKL_valid,n_pairwise_SKL_valid,wall_seconds
+gse32448_tumor_genes40_noise30,logistic,400,MCMC_original_R_ESS,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,,,,,,40,30,,,43.63005009992048
+gse32448_tumor_genes40_noise30,logistic,400,mfvb,6.765138012125328,0.17147892855401006,8.062209365705241,1.2189313639372072,0.4989912837613912,0.5089534780059568,0.3588,,,,,,,40,30,40.0,10.0,0.8139027999714017
+gse32448_tumor_genes40_noise30,logistic,400,rat_K8,0.5426152662490081,0.09883257440262017,1.127593682385838,0.5825377831219177,0.36424190418169183,0.24921772377946488,0.4401999999999999,,,,,,,40,30,40.0,10.0,29.132776021957397

@@ -1,0 +1,2 @@
+"method","setting","seed","replicate_id","n","p","n_train","n_val","n_test","n_active","sigma2","split_seed","burnin","thin","n_kept","beta_eps","pip_threshold","mean_support_size","mean_pip","selected_size","active_idx0","selected_idx0","precision","recall","f1","fdr","tp","fp","fn","tn","support_size","auroc","auprc"
+"mcmc","gse32448_tumor_genes40_noise30",400,400,80,70,48,16,16,0,1,12345,1000,1,5000,0.05,0.5,36.4936,0.521337142857143,37,"","1;2;3;4;6;7;8;10;11;18;19;21;22;23;24;26;27;28;29;30;31;32;35;36;37;38;39;40;44;52;53;54;55;57;58;65;68",0,0,0,1,0,37,0,33,37,NA,NA

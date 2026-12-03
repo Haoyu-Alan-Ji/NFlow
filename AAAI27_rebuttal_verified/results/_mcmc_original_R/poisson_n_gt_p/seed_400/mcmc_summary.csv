@@ -1,0 +1,2 @@
+"method","setting","seed","replicate_id","n","p","n_train","n_val","n_test","n_active","sigma2","split_seed","burnin","thin","n_kept","beta_eps","pip_threshold","mean_support_size","mean_pip","selected_size","active_idx0","selected_idx0","precision","recall","f1","fdr","tp","fp","fn","tn","support_size","auroc","auprc"
+"mcmc","n_gt_p",400,400,600,100,360,120,120,10,1,12345,1000,1,5000,0.05,0.5,6.2712,0.062712,4,"8;11;25;33;41;50;55;61;82;87","25;33;41;45",0.75,0.3,0.428571428571428,0.25,3,1,7,89,4,0.820555555555556,0.625803301870855

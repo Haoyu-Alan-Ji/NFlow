@@ -24,8 +24,7 @@ GAUSS_LIK = '''    sum(dnorm(
       log = TRUE
     ))'''
 NEW_LIK = {
-    'poisson': '''    eta <- as.numeric(X %*% theta)
-    sum(Y * eta - exp(eta) - lgamma(Y + 1))''',
+    'poisson': '''    sum(theta * XTy) - sum(exp(as.numeric(X %*% theta)))''',
     'logistic': '''    eta <- as.numeric(X %*% theta)
     sum(Y * eta - pmax(eta, 0) - log1p(exp(-abs(eta))))''',
 }
@@ -101,12 +100,31 @@ def reference(data, desired, *, output, rscript='Rscript', n_iter=10000,
         replacement = NEW_LIK[data.family].encode().replace(b'\n', line_end)
         if source.count(pattern) != 1:
             raise RuntimeError('Expected unique Gaussian likelihood block not found in untouched R file.')
+        source = source.replace(pattern, replacement, 1)
+        if data.family == 'poisson':
+            # Exact Poisson log-likelihood up to a constant independent of theta.
+            # Precompute X'Y once rather than evaluating Y*eta and lgamma(Y+1) at every ESS proposal.
+            anchor = b'  L.exa <- function(b) {'
+            if source.count(anchor) != 1:
+                raise RuntimeError('Expected unique original R likelihood function not found.')
+            source = source.replace(anchor, b'  XTy <- as.numeric(crossprod(X, Y))' + line_end + line_end + anchor, 1)
+            # Progress only: preserve all draws, proposal updates, and acceptance decisions.
+            loop = b'  for (i in seq_len(N)) {'
+            if source.count(loop) != 1:
+                raise RuntimeError('Expected unique ESS iteration loop not found.')
+            progress = (b'  for (i in seq_len(N)) {' + line_end
+                        + b'    if (i == 1L || i %% 100L == 0L || i == N) {' + line_end
+                        + b'      cat(sprintf("[ESS poisson] iteration %d/%d\\n", i, N), file=stderr())' + line_end
+                        + b'    }' + line_end)
+            source = source.replace(loop, progress, 1)
         script = folder / f'run_original_ESS_{data.family}_likelihood_extension.R'
-        script.write_bytes(source.replace(pattern, replacement, 1))
+        script.write_bytes(source)
     cmd = [rscript, str(script), str(manifest), '1', str(int(n_iter)),
            str(int(smax)), str(int(burn)), str(int(thin)),
            str(float(beta_eps)), str(int(split_seed))]
-    print('[MCMC] fresh original R ESS:', data.family, f'N={n_iter}', f'burn={burn}', f'beta_eps={beta_eps}')
+    print('[MCMC] fresh original R ESS:', data.family, f'N={n_iter}', f'burn={burn}', f'beta_eps={beta_eps}', flush=True)
+    if data.family == 'poisson':
+        print(f'[MCMC] Poisson ESS: {n_iter:,} iterations x {2*p+1:,} coordinates; it may be slow at high p.', flush=True)
     started = time.perf_counter()
     subprocess.run(cmd, check=True, cwd=ROOT)
     elapsed = time.perf_counter() - started

@@ -1,0 +1,14 @@
+{
+  "fingerprint": "320ecdfcc2a346f1cefe218799a09764c80369e1d4a84e8e17f923203e92f919",
+  "n_iter": 6000,
+  "burn": 1000,
+  "thin": 1,
+  "smax": 100,
+  "beta_eps": 0.05,
+  "split_seed": 12345,
+  "family": "gaussian",
+  "sampler": "original run(1).R ESS.Gibbs",
+  "initialization": "original: b0=beta_true; W=1; W0=0",
+  "selection": "original: abs(beta)>beta_eps; pip>0.5",
+  "wall_seconds": 81.9832850000821
+}

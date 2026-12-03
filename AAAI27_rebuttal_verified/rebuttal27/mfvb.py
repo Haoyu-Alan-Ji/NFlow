@@ -1,8 +1,7 @@
 """Traditional Bernoulli point-mass + Gaussian slab MFVB.
 
-Gaussian regression uses paired mean-field coordinate updates and variational EM
-(point-estimated pi and optionally slab variance). For other likelihoods the
-previous Adam implementation is retained, with its original Beta(1,1) prior.
+Gaussian: fully factorized variational q, optimized by gradient E-steps and
+empirical-Bayes EM updates; no CAVI. Non-Gaussian uses unchanged Adam MFVB.
 No latent threshold, RAT flow, or MCMC updates are used here.
 """
 from __future__ import annotations
@@ -85,112 +84,105 @@ def _fit_mfvb_adam(X, y, family='gaussian', sigma2=1., epochs=600, lr=.035,
             'logistic_bound': 'Jaakkola-Jordan' if family in {'logistic', 'bernoulli'} else 'exact expectation'}
 
 
-def _fit_mfvb_vem(X, y, sigma2=1., epochs=600, seed=400, draws=1000,
+def _fit_mfvb_vem(X, y, sigma2=1., epochs=600, lr=2e-5, seed=400, draws=1000,
                   slab_var=1., slab_mode='em', restarts=3, print_every=0):
-    """Gaussian paired mean-field CAVI + empirical-Bayes variational EM.
+    """Fully factorized Bernoulli-Gaussian q, optimized by gradient-based variational EM.
 
-    E-step (one coordinate at a time): exact Bernoulli-Gaussian CAVI updates.
-    M-step: empirical-Bayes pi and optionally active Gaussian slab variance.
-    No Gaussian VI, RAT, or MCMC source files are changed.
+    E-step: Adam optimizes all independent q_j parameters jointly (no CAVI sweeps).
+    M-step: pi=mean(phi), and optional slab variance = weighted second moment.
+    The Gaussian likelihood remains exact and uses the full design matrix.
     """
-    from scipy.special import expit
     if sigma2 <= 0 or slab_var <= 0:
         raise ValueError('sigma2 and slab_var must be positive')
     if slab_mode not in {'em', 'fixed'}:
         raise ValueError('slab_mode must be em or fixed')
-    X = np.asarray(X, dtype=np.float64)
-    y = np.asarray(y, dtype=np.float64).reshape(-1)
+    X = torch.as_tensor(np.asarray(X), dtype=torch.float64)
+    y = torch.as_tensor(np.asarray(y).reshape(-1), dtype=torch.float64)
     n, p = X.shape
-    if y.size != n:
+    if y.numel() != n:
         raise ValueError('X/y dimension mismatch')
-    col2 = np.einsum('ij,ij->j', X, X)
+    x2 = X.square()
+    col2 = x2.sum(0)
     rng = np.random.default_rng(int(seed))
-    t0 = time.perf_counter()
-    max_sweeps = max(1, int(epochs))
-    max_em = max(1, min(30, (max_sweeps + 9) // 10))
-    sweeps_per_em = max(1, (max_sweeps + max_em - 1) // max_em)
-    best_run = None
+    started = time.perf_counter()
+    n_steps = max(1, int(epochs))
+    em_interval = max(1, math.ceil(n_steps / min(30, max(1, math.ceil(n_steps / 10)))))
     best_elbo = -np.inf
-
-    def elbo(phi, mu, s2, pi, slab_v, residual):
-        eb = phi * mu
-        vb = phi * (s2 + mu * mu) - eb * eb
-        ll = -.5 * (n * np.log(2 * np.pi * sigma2)
-                    + (residual @ residual + col2 @ vb) / sigma2)
-        pc = np.clip(phi, 1e-12, 1 - 1e-12)
-        inclusion = np.sum(phi * np.log(pi) + (1 - phi) * np.log1p(-pi)
-                           - pc * np.log(pc) - (1 - pc) * np.log1p(-pc))
-        kl = .5 * ((mu * mu + s2) / slab_v - 1 + np.log(slab_v / s2))
-        return float(ll + inclusion - phi @ kl)
+    best = None
 
     for restart in range(max(1, int(restarts))):
+        torch.manual_seed(int(seed) + restart)
         pi = .1 if restart == 0 else float(rng.uniform(.03, .3))
         slab_v = float(slab_var)
-        phi = np.full(p, pi) if restart == 0 else rng.uniform(.01, min(.8, 2*pi), p)
-        mu = np.zeros(p) if restart == 0 else rng.normal(0, .01, p)
-        s2 = 1 / (col2 / sigma2 + 1 / slab_v)
-        residual = y - X @ (phi * mu)
-        prev = -np.inf
-        used_sweeps = 0
-        for em in range(max_em):
-            for _ in range(sweeps_per_em):
-                if used_sweeps >= max_sweeps:
-                    break
-                used_sweeps += 1
-                max_delta = 0.
-                for j in range(p):
-                    old = phi[j] * mu[j]
-                    sj2 = 1 / (col2[j] / sigma2 + 1 / slab_v)
-                    mj = sj2 * (X[:, j] @ residual + col2[j] * old) / sigma2
-                    logit = np.log(pi / (1 - pi)) + .5 * (np.log(sj2 / slab_v) + mj * mj / sj2)
-                    pj = float(expit(np.clip(logit, -700., 700.)))
-                    new = pj * mj
-                    residual += X[:, j] * (old - new)
-                    max_delta = max(max_delta, abs(new - old))
-                    phi[j], mu[j], s2[j] = pj, mj, sj2
-                if max_delta < 1e-7:
-                    break
-            # Empirical Bayes M-step. Uniform Beta(1,1) prior gives the same MAP pi update.
-            pi = float(np.clip(phi.mean(), 1e-9, 1 - 1e-9))
-            if slab_mode == 'em':
-                slab_v = float(max(np.dot(phi, mu * mu + s2) / max(phi.sum(), 1e-12), 1e-9))
-            score = elbo(phi, mu, s2, pi, slab_v, residual)
-            if print_every and ((em + 1) % print_every == 0):
-                print(f'[MFVB CAVI/EM] restart={restart+1} iter={em+1} ELBO={score:.5f} pi={pi:.5f} slab_var={slab_v:.5f}')
-            if np.isfinite(prev) and abs(score - prev) <= 1e-7 * (1 + abs(score)):
-                break
-            prev = score
-        # Finish E-step at final hyperparameters: variances must reflect last M-step.
+        phi0 = np.full(p, pi) if restart == 0 else rng.uniform(.01, min(.8, 2*pi), p)
+        mu0 = np.zeros(p) if restart == 0 else rng.normal(0, .01, p)
+        v0 = 1.0 / (col2.numpy() / sigma2 + 1.0 / slab_v)
+        logits = torch.nn.Parameter(torch.tensor(np.log(phi0 / (1 - phi0)), dtype=torch.float64))
+        means = torch.nn.Parameter(torch.tensor(mu0, dtype=torch.float64))
+        logsd = torch.nn.Parameter(torch.tensor(.5 * np.log(v0), dtype=torch.float64))
+        optimizer = torch.optim.Adam([logits, means, logsd], lr=lr)
+        em_iters = 0
+
+        def bound():
+            phi = torch.sigmoid(logits)
+            sd2 = torch.exp(2 * logsd.clamp(-8, 4))
+            eb = phi * means
+            vb = phi * (sd2 + means.square()) - eb.square()
+            resid = y - X @ eb
+            ll = -.5 * (n * math.log(2 * math.pi * sigma2) +
+                        (resid.square().sum() + col2 @ vb) / sigma2)
+            pc = phi.clamp(1e-12, 1 - 1e-12)
+            z = (phi * math.log(pi) + (1 - phi) * math.log1p(-pi) -
+                 pc * torch.log(pc) - (1 - pc) * torch.log1p(-pc)).sum()
+            kl = .5 * ((means.square() + sd2) / slab_v - 1 + math.log(slab_v) - torch.log(sd2))
+            return ll + z - (phi * kl).sum()
+
+        def step():
+            optimizer.zero_grad(set_to_none=True)
+            obj = -bound()
+            if not torch.isfinite(obj):
+                raise FloatingPointError('Nonfinite Gaussian MFVB ELBO')
+            obj.backward()
+            torch.nn.utils.clip_grad_norm_([logits, means, logsd], 50.)
+            optimizer.step()
+
+        for epoch in range(n_steps):
+            step()
+            if (epoch + 1) % em_interval == 0 or epoch + 1 == n_steps:
+                with torch.no_grad():
+                    phi = torch.sigmoid(logits)
+                    sd2 = torch.exp(2 * logsd.clamp(-8, 4))
+                    pi = float(np.clip(phi.mean().item(), 1e-9, 1 - 1e-9))
+                    if slab_mode == 'em':
+                        slab_v = float(max((phi * (means.square() + sd2)).sum().item() /
+                                           max(phi.sum().item(), 1e-12), 1e-9))
+                    em_iters += 1
+                if print_every and em_iters % print_every == 0:
+                    with torch.no_grad():
+                        print(f'[MFVB Adam/EM] restart={restart+1} iter={em_iters} '
+                              f'ELBO={bound().item():.5f} pi={pi:.5f} slab_var={slab_v:.5f}')
+        # Final E-step under the last M-step hyperparameters.
         for _ in range(10):
-            max_delta = 0.
-            for j in range(p):
-                old = phi[j] * mu[j]
-                sj2 = 1 / (col2[j] / sigma2 + 1 / slab_v)
-                mj = sj2 * (X[:, j] @ residual + col2[j] * old) / sigma2
-                logit = np.log(pi / (1 - pi)) + .5 * (np.log(sj2 / slab_v) + mj * mj / sj2)
-                pj = float(expit(np.clip(logit, -700., 700.)))
-                new = pj * mj
-                residual += X[:, j] * (old - new)
-                max_delta = max(max_delta, abs(new - old))
-                phi[j], mu[j], s2[j] = pj, mj, sj2
-            if max_delta < 1e-7:
-                break
-        score = elbo(phi, mu, s2, pi, slab_v, residual)
-        if score > best_elbo:
-            best_elbo = score
-            best_run = (phi.copy(), mu.copy(), s2.copy(), pi, slab_v, em+1, used_sweeps)
-    phi, mu, s2, pi, slab_v, em_iters, cavi_sweeps = best_run
+            step()
+        with torch.no_grad():
+            score = bound().item()
+            if score > best_elbo:
+                best_elbo = score
+                best = (torch.sigmoid(logits).numpy().copy(), means.numpy().copy(),
+                        torch.exp(logsd.clamp(-8, 4)).numpy().copy(), pi, slab_v, em_iters)
+
+    phi, mu, sd, pi, slab_v, em_iters = best
     rng = np.random.default_rng(int(seed) + 10713)
     z = rng.random((draws, p)) < phi
-    beta = z * rng.normal(mu, np.sqrt(s2), size=(draws, p))
+    beta = z * rng.normal(mu, sd, size=(draws, p))
     return {'method': 'traditional_spike_slab_mfvb', 'family': 'gaussian',
             'beta_draws': beta.astype(np.float32), 'active_draws': z.astype(np.float32),
-            'pip': phi, 'mean_active': mu, 'sd_active': np.sqrt(s2),
-            'runtime_sec': time.perf_counter() - t0, 'neg_elbo_bound': -best_elbo,
+            'pip': phi, 'mean_active': mu, 'sd_active': sd,
+            'runtime_sec': time.perf_counter() - started, 'neg_elbo_bound': -best_elbo,
             'slab_prior_var': slab_v, 'slab_prior_initial_var': slab_var,
             'slab_prior_match': 'empirical_bayes_learned' if slab_mode == 'em' else 'fixed_specified',
-            'pi_hat': pi, 'optimizer': 'gaussian_CAVI_variational_EM',
-            'em_iterations': em_iters, 'cavi_sweeps': cavi_sweeps,
+            'pi_hat': pi, 'optimizer': 'gaussian_Adam_variational_EM',
+            'em_iterations': em_iters, 'cavi_sweeps': 0,
             'restarts': max(1, int(restarts)), 'slab_mode': slab_mode,
             'logistic_bound': 'not_applicable'}
 
@@ -198,13 +190,13 @@ def _fit_mfvb_vem(X, y, sigma2=1., epochs=600, seed=400, draws=1000,
 def fit_mfvb(X, y, family='gaussian', sigma2=1., epochs=600, lr=.035,
              seed=400, draws=1000, print_every=0, slab_var=1.0,
              slab_mode='em', restarts=3):
-    """Gaussian: CAVI/variational EM; non-Gaussian: unchanged Adam MFVB.
+    """Gaussian: Adam E-step / variational EM; non-Gaussian: unchanged Adam MFVB.
 
     slab_var initializes EM or is the pre-specified variance when slab_mode=fixed.
     Non-Gaussian models retain the original implementation; no claim of EM for them.
     """
     if family == 'gaussian':
-        return _fit_mfvb_vem(X, y, sigma2=sigma2, epochs=epochs, seed=seed,
+        return _fit_mfvb_vem(X, y, sigma2=sigma2, epochs=epochs, lr=lr, seed=seed,
                              draws=draws, slab_var=slab_var, slab_mode=slab_mode,
                              restarts=restarts, print_every=print_every)
     if slab_mode == 'em':

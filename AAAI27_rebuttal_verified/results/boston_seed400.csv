@@ -1,0 +1,4 @@
+dataset,family,seed,method,original_feature_SKL,known_zero_JS,original_pairwise_SKL,original_SW2,PIP_RMSE_vs_MCMC,beta_mean_RMSE_vs_MCMC,joint_PIP_MAE_vs_MCMC,noise_FPR,noise_PIP_mean,test_nll,test_mse,test_classification_auroc,test_classification_auprc,n_original_features,n_known_zero,n_marginal_SKL_valid,n_pairwise_SKL_valid,wall_seconds
+boston_noise12,gaussian,400,MCMC_original_R_ESS,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,,,,,,13,12,,,21.751857899827883
+boston_noise12,gaussian,400,mfvb,0.21400730193980375,0.0018382674809481233,0.7855227202517312,0.027010649937350993,0.03372066165160794,0.00926606646044279,0.01766666666666667,,,,,,,13,12,13.0,10.0,0.5258122000377625
+boston_noise12,gaussian,400,rat_K8,0.3999081120680545,0.0034488618183877483,0.6939976181190549,0.022668410515698036,0.1124183788849097,0.01155404998777687,0.023839999999999997,,,,,,,13,12,13.0,10.0,18.403637647628784

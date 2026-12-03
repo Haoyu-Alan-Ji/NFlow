@@ -18,7 +18,7 @@ from sklearn.metrics import roc_auc_score, average_precision_score
 
 from Python import framework as fw, config as cfg
 from Python.utils import make_split
-from Python.metric import recovery_metrics
+from Python.metric import recovery_metrics, kde_skl_1d, kde_skl_2d, bernoulli_js
 from .data import ROOT, Dataset, synthetic, boston, gse32448, splits_for
 from .mfvb import fit_mfvb
 from .r_bridge import reference
@@ -33,11 +33,11 @@ PROFILES = {
                        eval_every=25, diag_R_train=64, diag_R_final=4000,
                        num_samples=128, base_lr=5e-5,
                        stage_lr_decay=0.7, min_lr_scale=0.2),
-    'pilot': dict(tau_start=0.5, tau_end=0.1,
+    'pilot': dict(tau_start=0.01, tau_end=0.01,
                   warmup_epochs=100, n_anneal_stages=6,
-                  min_stage_epochs=40, max_stage_epochs=100,
+                  min_stage_epochs=50, max_stage_epochs=100,
                   eval_every=25, diag_R_train=64, diag_R_final=600,
-                  num_samples=32, base_lr=2e-4,
+                  num_samples=64, base_lr=2e-4,
                   stage_lr_decay=0.9, min_lr_scale=0.5),
 }
 
@@ -99,9 +99,12 @@ def selection_stats(pip, data, cutoff=.5):
         out['TPR'] = float(np.mean(selected[active])) if np.any(active) else np.nan
         out['FPR'] = float(np.mean(selected[~active])) if np.any(~active) else np.nan
         out['AUROC_selection'] = float(roc_auc_score(active, pip)) if np.unique(active).size == 2 else np.nan
+        out['AUPRC_selection'] = float(average_precision_score(active, pip)) if np.unique(active).size == 2 else np.nan
     else:
         out['TPR'] = np.nan
         out['FPR'] = np.nan
+        out['AUROC_selection'] = np.nan
+        out['AUPRC_selection'] = np.nan
     if data.noise_start is not None:
         out['noise_FPR'] = float(np.mean(selected[data.noise_start:]))
         out['noise_PIP_mean'] = float(np.mean(pip[data.noise_start:]))
@@ -209,8 +212,69 @@ def posterior_distribution_metrics(B, active_draws, data, ref):
     }
 
 
+
+# REAL_KNOWN_ZERO_V2: use injected negative controls as known zeros.
+def real_known_zero_metrics(B, A, ref, beta_eps, seed, noise_start):
+    """Descriptive VI-to-MCMC distances, partitioned by feature provenance.
+
+    Original features are NOT known active; only appended noise features
+    are known zero. Pairwise comparisons are selected from original-feature
+    pairs by a fixed RNG seed, never by MCMC PIP.
+    """
+    b = np.asarray(B, dtype=float)
+    a = np.asarray(A, dtype=float)
+    rb = np.asarray(ref['beta'], dtype=float)
+    rp = np.asarray(ref['pip'], dtype=float)
+    p = b.shape[1]
+    n = int(noise_start)
+    if not (0 < n < p) or rb.shape[1] != p or a.shape[1] != p or rp.size != p:
+        raise ValueError('Real-data feature provenance or MCMC dimensions mismatch')
+    original = np.arange(n, dtype=int)
+    known_zero = np.arange(n, p, dtype=int)
+    pip = a.mean(0)
+
+    marginal = []
+    for j in original:
+        try:
+            marginal.append(kde_skl_1d(b[:, j], rb[:, j]))
+        except (ValueError, np.linalg.LinAlgError):
+            marginal.append(np.nan)
+    all_pairs = [(int(original[i]), int(original[j]))
+                 for i in range(n) for j in range(i + 1, n)]
+    rng = np.random.default_rng(int(seed) + 7482)
+    sampled = rng.choice(len(all_pairs), size=min(10, len(all_pairs)), replace=False)
+    pairs = [all_pairs[i] for i in sorted(sampled)]
+    pairwise = []
+    for j, k in pairs:
+        try:
+            pairwise.append(kde_skl_2d(b[:, [j, k]], rb[:, [j, k]]))
+        except (ValueError, np.linalg.LinAlgError):
+            pairwise.append(np.nan)
+    marginal = np.asarray(marginal, dtype=float)
+    pairwise = np.asarray(pairwise, dtype=float)
+    mv = marginal[np.isfinite(marginal)]
+    pv = pairwise[np.isfinite(pairwise)]
+    reference_on = np.abs(rb) > beta_eps
+    joint = [abs(np.mean((a[:, j] > 0.5) & (a[:, k] > 0.5)) -
+                 np.mean(reference_on[:, j] & reference_on[:, k])) for j, k in pairs]
+
+    return {
+        'original_feature_SKL': float(np.median(mv)) if len(mv) else np.nan,
+        'known_zero_JS': float(np.median([bernoulli_js(pip[j], rp[j])
+                                         for j in known_zero])),
+        'original_pairwise_SKL': float(np.median(pv)) if len(pv) else np.nan,
+        'original_SW2': active_joint_sw2(b, rb, original, seed),
+        'PIP_RMSE_vs_MCMC': float(np.sqrt(np.mean((pip - rp)**2))),
+        'beta_mean_RMSE_vs_MCMC': float(np.sqrt(np.mean((b.mean(0) - rb.mean(0))**2))),
+        'joint_PIP_MAE_vs_MCMC': float(np.mean(joint)) if joint else np.nan,
+        'n_original_features': n,
+        'n_known_zero': int(p - n),
+        'n_marginal_SKL_valid': int(len(mv)),
+        'n_pairwise_SKL_valid': int(len(pv)),
+    }
+
 def fit_one(data, desired, split_cfg, placement, method, depth, profile, threads, mfvb_epochs, ref,
-            beta_eps=0.5, mfvb_slab_var=1.0, mfvb_slab_mode="em", mfvb_restarts=3):
+            beta_eps=0.5, mfvb_slab_var=1.0, mfvb_slab_mode="em", mfvb_restarts=3,flow_overrides=None):
     set_threads(threads)
     started=time.perf_counter()
     if method=='mfvb':
@@ -231,6 +295,9 @@ def fit_one(data, desired, split_cfg, placement, method, depth, profile, threads
         coupling={'rat':'semantic','odd_even':'affine','thinner':'semantic_affine_control'}.get(method)
         if coupling is None: raise ValueError(method)
         c=PROFILES[profile]
+        # FLOW_ONLY_FIT_V1: override only the Flow schedule, never MFVB.
+        if flow_overrides:
+            c={**c, **flow_overrides}
         schedule=cfg.StagewiseAnnealConfig(
             tau_start=c['tau_start'],tau_end=c['tau_end'],warmup_epochs=c['warmup_epochs'],
             n_anneal_stages=c['n_anneal_stages'],min_stage_epochs=c['min_stage_epochs'],
@@ -265,30 +332,27 @@ def fit_one(data, desired, split_cfg, placement, method, depth, profile, threads
                        selected_epoch=int(fit['final']['selected_ckpt_meta']['epoch']),
                        selected_tau=float(fit['final']['tau_selected']))
         del fit
-    row=dict(dataset=data.setting, family=data.family, seed=data.seed,
-             method=method, depth=int(depth) if method!='mfvb' else 0,
-             n_coupling_transforms=(5 if method=='thinner' else 3)*int(depth) if method!='mfvb' else 0,
-             coefficient_map=('sigmoid_train_indicator_report' if method!='mfvb' else 'pointmass_gaussian'),
-             reference_coefficient_map='relu' if ref is not None else '',
-             same_posterior_target=False if ref is not None else None,
-             n=len(data.y),p=data.X.shape[1],profile=profile,
-             wall_seconds=float(elapsed),mcmc_beta_eps=float(beta_eps) if ref else np.nan,
-             pip_definition='original_gate_active' if method!='mfvb' else 'mfvb_bernoulli_inclusion',
-             **selection_stats(pip,data),**predictive(data,desired,B),
-             **(mfvb_meta if method=='mfvb' else flow_meta))
+    stats = selection_stats(pip, data)
+    row = dict(dataset=data.setting, family=data.family, seed=data.seed,
+               method=f'{method}_K{depth}' if method != 'mfvb' else 'mfvb',
+               wall_seconds=float(elapsed), TPR=stats['TPR'], FPR=stats['FPR'],
+               AUROC=stats['AUROC_selection'], AUPRC=stats['AUPRC_selection'])
     if ref is not None:
-        row.update(cross_target_diagnostics(B,ref,beta_eps))
-        row.update(posterior_distribution_metrics(B,A,data,ref))
-        row['MCMC_seconds']=ref['wall_seconds']
-    print(f'[result] {data.setting} {method} K={depth} time={elapsed:.2f}s '
-          f'support={row["support_size"]} test_nll={row["test_nll"]:.3f}')
+        rec = posterior_distribution_metrics(B, A, data, ref)
+        row.update(active_SKL=rec.get('cross_prior_active_marginal_SKL', np.nan),
+                   zero_JS=rec.get('cross_prior_zero_JS', np.nan),
+                   pairwise_SKL=rec.get('cross_prior_active_pairwise_SKL', np.nan),
+                   SW2=rec.get('cross_prior_active_joint_SW2', np.nan))
+    if data.beta_true is None and ref is not None and data.noise_start is not None:
+        row.update(real_known_zero_metrics(B, A, ref, beta_eps, data.seed, data.noise_start))
+    print(f'[result] {data.setting} {row["method"]} time={elapsed:.2f}s')
     return row
 
 
 def run_dataset(data, methods, *, profile='pilot',mcmc=True,
                 mcmc_n=10000,mcmc_burn=2000,mcmc_smax=100,mcmc_thin=1,beta_eps=.5,
                 mfvb_epochs=600,mfvb_slab_var=1.0,mfvb_slab_mode='em',mfvb_restarts=3,
-                threads=6,rscript='Rscript',output=None):
+                threads=6,rscript='Rscript',output=None,flow_overrides=None):
     verify_untouched_sources()
     if profile not in PROFILES: raise ValueError(profile)
     output = Path(output or ROOT/'results')
@@ -298,21 +362,37 @@ def run_dataset(data, methods, *, profile='pilot',mcmc=True,
                   thin=mcmc_thin,smax=mcmc_smax,beta_eps=beta_eps) if mcmc else None
     rows=[]
     if ref is not None:
-        rows.append(dict(dataset=data.setting,family=data.family,seed=data.seed,
-                         method='MCMC_original_R_ESS',depth=0,n_coupling_transforms=0,
-                         coefficient_map='relu',reference_coefficient_map='relu',
-                         same_posterior_target=True,profile='original_R',
-                         pip_definition=f'original_abs_beta_gt_{beta_eps}',
-                         n=len(data.y),p=data.X.shape[1],wall_seconds=ref['wall_seconds'],
-                         mcmc_beta_eps=float(beta_eps),
-                         **selection_stats(ref['pip'],data),**predictive(data,desired,ref['beta'])))
+        stats = selection_stats(ref['pip'], data)
+        rows.append(dict(dataset=data.setting, family=data.family, seed=data.seed,
+                         method='MCMC_original_R_ESS', wall_seconds=float(ref['wall_seconds']),
+                         TPR=stats['TPR'], FPR=stats['FPR'],
+                         AUROC=stats['AUROC_selection'], AUPRC=stats['AUPRC_selection']))
     for method,depth in methods:
         print(f'[run] {data.setting} {method} depth={depth} seed={data.seed} profile={profile}')
         rows.append(fit_one(data,desired,split_cfg,placement,method,depth,profile,
                             threads,mfvb_epochs,ref,beta_eps=beta_eps,
                             mfvb_slab_var=mfvb_slab_var,mfvb_slab_mode=mfvb_slab_mode,
-                            mfvb_restarts=mfvb_restarts))
-    return pd.DataFrame(rows)
+                            mfvb_restarts=mfvb_restarts,flow_overrides=flow_overrides))
+    if data.beta_true is None and data.noise_start is not None:
+        cols = ['dataset','family','seed','method',
+                'original_feature_SKL','known_zero_JS','original_pairwise_SKL','original_SW2',
+                'PIP_RMSE_vs_MCMC','beta_mean_RMSE_vs_MCMC','joint_PIP_MAE_vs_MCMC',
+                'noise_FPR','noise_PIP_mean','test_nll','test_mse',
+                'test_classification_auroc','test_classification_auprc',
+                'n_original_features','n_known_zero',
+                'n_marginal_SKL_valid','n_pairwise_SKL_valid','wall_seconds']
+        for row in rows:
+            if row.get('method') == 'MCMC_original_R_ESS' and ref is not None:
+                row.update(original_feature_SKL=0.,known_zero_JS=0.,
+                           original_pairwise_SKL=0.,original_SW2=0.,
+                           PIP_RMSE_vs_MCMC=0.,beta_mean_RMSE_vs_MCMC=0.,
+                           joint_PIP_MAE_vs_MCMC=0.,
+                           n_original_features=int(data.noise_start),
+                           n_known_zero=int(data.X.shape[1]-data.noise_start))
+        return pd.DataFrame(rows).reindex(columns=cols)
+    columns = ['dataset','family','seed','method','active_SKL','zero_JS',
+               'pairwise_SKL','SW2','wall_seconds','TPR','FPR','AUROC','AUPRC']
+    return pd.DataFrame(rows).reindex(columns=columns)
 
 
 def save(df,name,output=None):
@@ -326,34 +406,64 @@ def save(df,name,output=None):
     return df
 
 
-def run_depth(seed=400, depths=(4,8,16,32,64,68), setting='baseline', **kw):
-    data=synthetic(seed,setting)
-    return save(run_dataset(data,[('rat',int(k)) for k in depths],**kw),f'depth_seed{seed}.csv',kw.get('output'))
+def run_depth(seed=400, depths=(4,8,16,32,64,68), setting='baseline', active_layout='random', **kw):
+    data=synthetic(seed,setting,active_layout=active_layout)
+    suffix='' if active_layout=='random' else f'_{active_layout}'
+    return save(run_dataset(data,[('rat',int(k)) for k in depths],**kw),f'depth_seed{seed}{suffix}.csv',kw.get('output'))
 
-def run_mfvb(seed=400,setting='baseline',family='gaussian',depth=68,**kw):
-    data=synthetic(seed,setting,family=family)
-    return save(run_dataset(data,[('mfvb',0),('rat',depth)],**kw),f'mfvb_{family}_{setting}_seed{seed}.csv',kw.get('output'))
+def run_mfvb(seed=400,setting='baseline',family='gaussian',depth=8,active_layout='random',**kw):
+    data=synthetic(seed,setting,family=family,active_layout=active_layout)
+    suffix='' if active_layout=='random' else f'_{active_layout}'
+    return save(run_dataset(data,[('mfvb',0),('rat',depth)],**kw),f'mfvb_{family}_{setting}_seed{seed}{suffix}.csv',kw.get('output'))
 
-def run_difficult(seed=400,settings=('weak_signal','low_snr','p_gt_n'),depth=68,**kw):
+def run_difficult(seed=400,settings=('weak_signal','low_snr','p_gt_n'),depth=16,active_layout='random',**kw):
     methods=[('mfvb',0),('rat',depth),('odd_even',depth),('thinner',depth)]
-    parts=[run_dataset(synthetic(seed,s),methods,**kw) for s in settings]
-    return save(pd.concat(parts,ignore_index=True),f'difficult_4methods_seed{seed}.csv',kw.get('output'))
+    # FLOW_ONLY_DIFFICULT_V1: per-setting RAT/odd-even/thinner configuration.
+    specs = {
+        'weak_signal': dict(depth=16, n_anneal_stages=6,
+                            min_stage_epochs=100, max_stage_epochs=200),
+        'low_snr': dict(depth=32, n_anneal_stages=8,
+                        min_stage_epochs=200, max_stage_epochs=400,
+                        base_lr=1e-4, stage_lr_decay=0.8),
+        'p_gt_n': dict(depth=64, n_anneal_stages=10,
+                       min_stage_epochs=500, max_stage_epochs=1000,
+                       base_lr=5e-5, stage_lr_decay=0.7),
+    }
+    parts = []
+    suite_name = '_'.join(str(item) for item in settings)
+    for setting in settings:
+        setting = 'p_gt_n' if setting in ('hd', 'high_dim') else setting
+        spec = specs.get(setting)
+        flow_depth = spec['depth'] if spec is not None else int(depth)
+        flow_only = {key: val for key, val in spec.items() if key != 'depth'} if spec else None
+        chosen = [(method, flow_depth if method != 'mfvb' else old_depth)
+                  for method, old_depth in methods]
+        print(f'[difficult] {setting}: flow_depth={flow_depth}, flow_overrides={flow_only}, '
+              f'mfvb_epochs={kw.get("mfvb_epochs", 600)} (unchanged)', flush=True)
+        parts.append(run_dataset(synthetic(seed,setting,active_layout=active_layout), chosen, flow_overrides=flow_only, **kw))
+    suffix='' if active_layout=='random' else f'_{active_layout}'
+    return save(pd.concat(parts,ignore_index=True),f'difficult_4methods_custom_schedule_{suite_name}_seed{seed}{suffix}.csv',kw.get('output'))
 
-def run_correlation(seed=400,rhos=(.25,.5,.75),depth=68,**kw):
-    parts=[run_dataset(synthetic(seed,'baseline',rho=r),[('mfvb',0),('rat',depth)],**kw) for r in rhos]
-    return save(pd.concat(parts,ignore_index=True),f'correlation_seed{seed}.csv',kw.get('output'))
+def run_correlation(seed=400,rhos=(.25,.5,.75),depth=8,active_layout='random',**kw):
+    parts=[run_dataset(synthetic(seed,'baseline',rho=r,active_layout=active_layout),[('mfvb',0),('rat',depth)],**kw) for r in rhos]
+    suffix='' if active_layout=='random' else f'_{active_layout}'
+    return save(pd.concat(parts,ignore_index=True),f'correlation_seed{seed}{suffix}.csv',kw.get('output'))
 
-def run_poisson(seed=400,settings=('baseline','weak_signal','low_snr','n_gt_p','p_gt_n'),depth=68,**kw):
-    parts=[run_dataset(synthetic(seed,s,family='poisson'),[('mfvb',0),('rat',depth)],**kw) for s in settings]
-    return save(pd.concat(parts,ignore_index=True),f'poisson_seed{seed}.csv',kw.get('output'))
+def run_poisson(seed=400,settings=('baseline'),depth=8,active_layout='random',**kw):
+    suffix='' if active_layout=='random' else f'_{active_layout}'
+    parts=[]
+    for s in settings:
+        parts.append(run_dataset(synthetic(seed,s,family='poisson',active_layout=active_layout),[('mfvb',0),('rat',depth)],**kw))
+        save(pd.concat(parts,ignore_index=True),f'poisson_seed{seed}{suffix}.csv',kw.get('output'))
+    return pd.concat(parts,ignore_index=True)
 
 def run_boston(seed=400,data_dir=None,n_noise=12,rho_noise=.25,**kw):
     data=boston(seed,data_dir,n_noise,rho_noise,rscript=kw.get('rscript','Rscript'))
-    return save(run_dataset(data,[('mfvb',0),('rat',68)],**kw),f'boston_seed{seed}.csv',kw.get('output'))
+    return save(run_dataset(data,[('mfvb',0),('rat',8)],**kw),f'boston_seed{seed}.csv',kw.get('output'))
 
 def run_gse(seed=400,data_dir=None,n_genes=40,n_noise=30,outcome='tumor',rho_noise=.25,**kw):
     data=gse32448(seed,data_dir,n_genes,n_noise,rho_noise,rscript=kw.get('rscript','Rscript'),outcome=outcome)
-    return save(run_dataset(data,[('mfvb',0),('rat',68)],**kw),f'gse32448_{outcome}_seed{seed}.csv',kw.get('output'))
+    return save(run_dataset(data,[('mfvb',0),('rat',8)],**kw),f'gse32448_{outcome}_seed{seed}.csv',kw.get('output'))
 
 def run_task(task,**kwargs):
     handlers=dict(depth=run_depth,mfvb=run_mfvb,difficult=run_difficult,

@@ -53,7 +53,7 @@ def dimensions(setting):
     }[setting]
 
 
-def synthetic(seed=400, setting='baseline', family='gaussian', rho=0.0, n=None, p=None):
+def synthetic(seed=400, setting='baseline', family='gaussian', rho=0.0, n=None, p=None, active_layout='random'):
     n0, p0 = dimensions(setting)
     n, p = int(n or n0), int(p or p0)
     weak = setting == 'weak_signal'
@@ -65,13 +65,23 @@ def synthetic(seed=400, setting='baseline', family='gaussian', rho=0.0, n=None, 
                              center_y=True, device=torch.device('cpu'))
     X = X.cpu().numpy().astype(np.float64)
     bt = bt.cpu().numpy().astype(np.float64)
+    if active_layout not in {'random', 'first10'}:
+        raise ValueError('active_layout must be random or first10')
+    old_bt = bt.copy()
+    if active_layout == 'first10':
+        nz = old_bt[np.flatnonzero(old_bt)]
+        bt[:] = 0.0
+        bt[:len(nz)] = nz
     rng = np.random.default_rng(int(seed) + 991)
     if rho:
         X = ar1(n, p, float(rho), rng)
         X = (X - X.mean(0)) / (X.std(0) + 1e-12)
 
     if family == 'gaussian':
-        y = y0.cpu().numpy().astype(np.float64) if not rho else X @ bt + rng.normal(0, np.sqrt(sigma2), n)
+        if not rho:
+            y = y0.cpu().numpy().astype(np.float64) + X @ (bt - old_bt)
+        else:
+            y = X @ bt + rng.normal(0, np.sqrt(sigma2), n)
         if rho:
             y = y - y.mean()
     elif family == 'poisson':
@@ -93,12 +103,13 @@ def synthetic(seed=400, setting='baseline', family='gaussian', rho=0.0, n=None, 
     else:
         raise ValueError(f'Unsupported family: {family}')
 
-    info = {'rho': float(rho), 'setting': setting, 'seed': int(seed)}
+    info = {'rho': float(rho), 'setting': setting, 'seed': int(seed), 'active_layout': active_layout}
     if family == 'poisson':
         info.update(rate_min=float(np.exp(eta).min()), rate_max=float(np.exp(eta).max()),
                     rate_median=float(np.median(np.exp(eta))), zero_fraction=float(np.mean(y == 0)))
+    labelled = setting if active_layout == 'random' else f'{setting}_first10'
     return Dataset(X.astype('float32'), y.astype('float32'), bt.astype('float32'), family,
-                   setting if not rho else f'{setting}_rho{rho:g}', int(seed),
+                   labelled if not rho else f'{labelled}_rho{rho:g}', int(seed),
                    sigma2=sigma2, feature_names=[f'x{j + 1}' for j in range(p)], info=info)
 
 
