@@ -12,6 +12,8 @@
 | 优先浅层 matched MCMC | 深 BNN 的 multimodality、label switching 和链混合会影响 reference。跨目标结果可以作为描述性比较，需注明 gate 与 PIP 定义。 |
 | 以实际数据、配置和产物为实验锚点 | 保存 seed、split、参数和 source；以小型 matched pilot 定位失败，再讨论扩大规模。早期被替换的方案和现有结果作为历史记录。 |
 | 保留计时协议和不利结果 | 明确测量范围、设备、chain 数、预算、累计或 wall time。K=68/16/8 和 MH/ESS/projection 各按自身证据引用。 |
+| 当前 RAT 用一个可逆 flow、一个共享阈值 | 分角色 coupling 在同一 flow 内组合。保留原稿与历史实验的独立配置记录。 |
+| DSS-LVR 实验入口仅保留本方法 | 用户决定以后重新选择外部对照。含历史对照的混合结果表仍可支持稿件核对。 |
 | 科研方向由人确认 | Chat 用于推理和研究讨论，Codex 执行授权的技术工作。形成结论后再更新理论、状态与结果文档。 |
 
 决策依据见 [项目记忆 §6–7](../codex/PROJECT_MEMORY.md)。本次迁移确认的例外、证据和待决项见 [核验报告](../RECONCILIATION_REPORT.md)。

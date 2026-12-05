@@ -1,6 +1,9 @@
 # Full local simulation data
-data/
-data2/
+/data/*
+!/data/real/
+!/data/ratflow/
+/data/ratflow/*
+!/data/ratflow/_mcmc_original_R/
 
 # Keep aggregated results under version control
 !results/
@@ -16,4 +19,4 @@ __pycache__/
 *.pyc
 
 # IDE files
-.vscode/results/mlp_group_selection.zip
+.vscode/

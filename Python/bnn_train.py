@@ -8,7 +8,7 @@ import time
 import numpy as np
 import pandas as pd
 import torch
-from sklearn.metrics import roc_auc_score
+from .metric import selection_auc
 
 from . import bnn_metric as metric
 from . import model2 as md
@@ -440,7 +440,7 @@ def train_grouped_bnn_fast(
         brier_0 = float(np.mean(feature_pip[inactive] ** 2)) if inactive.any() else np.nan
         result.update({
             "tpr": float(np.mean(selected[active])),
-            "auroc": float(roc_auc_score(target.astype(int), feature_pip)) if np.unique(target).size == 2 else np.nan,
+            "auroc": selection_auc(target, feature_pip)[0],
             "brier_bal": float(0.5 * (brier_a + brier_0)) if inactive.any() else brier_a,
             "expected_support": float(feature_pip.sum()),
             "selected_support": int(selected.sum()),

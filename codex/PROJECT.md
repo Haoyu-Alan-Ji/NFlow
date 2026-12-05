@@ -16,4 +16,4 @@
 5. **BNN IAF 与投稿。** 9–10 月的 IAF 主线以 MADE 的坐标级三角依赖和角色轮换近似联合后验。20-replicate 汇总显示 baseline 有较好的支持恢复和压缩，paired product 的函数表现与 PIP 选集有明显落差，low-SNR 和高维有显著塌缩。
 6. **结构先验修订。** 11 月记录将问题推进到可交叠 groups、任意阈值分配、joint slab 与 outgoing 参数语义。已见代码覆盖若干特例。长期目标还包括 attention projection、context edge 和纵向结构，仍属科研讨论。
 
-接手时先读 [STATE](STATE.md) 确认代码和证据位置，再查 [THEORY](THEORY.md)、[ONGOING](ONGOING.md)、[DECISIONS](DECISIONS.md) 及 [REPORT](REPORT.md)。AAAI 包原有 [README](../AAAI27_rebuttal_verified/README.md) 保留为历史操作说明，[原稿补充材料](../RAT_Flow_CodeSupplement/code_data_supplement/README.md) 保留原有算法和表格说明。历史细节及材料清单见 [项目记忆](../codex/PROJECT_MEMORY.md)。
+接手时先读 [STATE](STATE.md) 确认代码和证据位置，再查 [THEORY](THEORY.md)、[ONGOING](ONGOING.md)、[DECISIONS](DECISIONS.md) 及 [REPORT](REPORT.md)。[原稿补充材料](../results/ratflow/submission/README.md) 保留原有算法和表格说明。历史细节及材料清单见 [项目记忆](../codex/PROJECT_MEMORY.md)。

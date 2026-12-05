@@ -1,0 +1,2 @@
+data_path,beta_path,out_dir,setting,seed,sigma2
+E:/positron/NFlow/data/ratflow/_mcmc_original_R/boston_noise12/seed_400/r_input.csv,E:/positron/NFlow/data/ratflow/_mcmc_original_R/boston_noise12/seed_400/r_beta.csv,E:/positron/NFlow/data/ratflow/_mcmc_original_R/boston_noise12/seed_400,boston_noise12,400,1.0

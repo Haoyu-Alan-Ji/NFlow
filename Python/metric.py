@@ -8,25 +8,13 @@ import pandas as pd
 from scipy.stats import gaussian_kde
 from sklearn.metrics import average_precision_score, roc_auc_score
 import torch
-try:
-    from .utils import to_numpy
-except ImportError:  # Standalone experiment bundle fallback.
-    def to_numpy(value):
-        if torch.is_tensor(value):
-            return value.detach().cpu().numpy()
-        return np.asarray(value)
+from .utils import to_numpy
 import matplotlib.pyplot as plt
 
 Array = np.ndarray
 
 
-def _torch():
-    import torch
-    return torch
-
-
 def _tensor(x):
-    torch = _torch()
     if torch.is_tensor(x):
         return x.detach().cpu().float()
     return torch.as_tensor(np.asarray(x), dtype=torch.float32)
@@ -38,7 +26,7 @@ def _vec(x) -> Array:
 
 def sample_posterior_latents(model, R: int = 2000) -> Dict[str, Any]:
     model.eval()
-    with _torch().no_grad():
+    with torch.no_grad():
         sample = model.q0.rsample(R)
         z0 = sample[1] if isinstance(sample, tuple) else sample
         out = model.posterior_flow(z0, return_logdet=True)
@@ -52,7 +40,6 @@ def sample_posterior_latents(model, R: int = 2000) -> Dict[str, Any]:
 
 
 def hard_support_from_draws(draws: Mapping[str, Any], support_threshold: float = 0.5) -> Dict[str, Any]:
-    torch = _torch()
     beta = _tensor(draws["beta"])
     active = _tensor(draws.get("active", (beta.abs() > 1e-12).float()))
     if "beta_hard" in draws:
@@ -106,34 +93,7 @@ def selection_metrics_from_support(
     }
 
 
-def ranking_metrics(*, support_score, beta_true=None, active_idx=None, p=None) -> Dict[str, float]:
-    score = np.asarray(support_score, dtype=float)
-
-    if beta_true is not None:
-        truth = (np.abs(np.asarray(beta_true, dtype=float)) > 1e-12).astype(int)
-    else:
-        truth = np.zeros(int(p or len(score)), dtype=int)
-        if active_idx is not None:
-            truth[np.asarray(active_idx, dtype=int)] = 1
-
-    prob = np.clip(score, 0.0, 1.0)
-
-    out = {
-        "br": float(np.mean((truth - prob) ** 2)),
-    }
-
-    if len(np.unique(truth)) < 2:
-        out["auroc"] = np.nan
-        out["auprc"] = np.nan
-    else:
-        out["auroc"] = float(roc_auc_score(truth, score))
-        out["auprc"] = float(average_precision_score(truth, score))
-
-    return out
-
-
 def predictive_metrics(X, y, beta_hard_samples, sigma2: Optional[float] = None, family: str = "gaussian") -> Dict[str, float]:
-    torch = _torch()
     X = _tensor(X)
     y = _tensor(y).view(-1)
     B = _tensor(beta_hard_samples)
@@ -177,12 +137,18 @@ def _skl_grid(p, q, eps=1e-12):
 
 
 def kde_skl_1d(x, y, n_grid=128):
-    x = np.asarray(x, dtype=float); y = np.asarray(y, dtype=float)
+    x = np.asarray(x, dtype=float).reshape(-1)
+    y = np.asarray(y, dtype=float).reshape(-1)
+    if x.size < 2 or y.size < 2:
+        return np.nan
     lo = min(np.quantile(x, 0.001), np.quantile(y, 0.001))
     hi = max(np.quantile(x, 0.999), np.quantile(y, 0.999))
     pad = 0.1 * (hi - lo + 1e-8)
-    grid = np.linspace(lo - pad, hi + pad, n_grid)
-    return _skl_grid(gaussian_kde(x)(grid), gaussian_kde(y)(grid))
+    grid = np.linspace(lo - pad, hi + pad, int(n_grid))
+    try:
+        return _skl_grid(gaussian_kde(x)(grid), gaussian_kde(y)(grid))
+    except (ValueError, np.linalg.LinAlgError):
+        return np.nan
 
 
 def kde_skl_2d(X, Y, n_grid=35):
@@ -203,6 +169,14 @@ def bernoulli_js(p, q, eps=1e-12):
     q = float(np.clip(q, eps, 1.0 - eps))
     P = np.array([1 - p, p]); Q = np.array([1 - q, q]); M = 0.5 * (P + Q)
     return float(0.5 * np.sum(P * np.log(P / M)) + 0.5 * np.sum(Q * np.log(Q / M)))
+
+
+def selection_auc(truth, scores):
+    truth = np.asarray(truth)
+    scores = np.asarray(scores)
+    if np.unique(truth).size != 2 or not np.all(np.isfinite(scores)):
+        return np.nan, np.nan
+    return float(roc_auc_score(truth, scores)), float(average_precision_score(truth, scores))
 
 
 def _active_pairs(beta_true, max_pairs=10):
@@ -266,16 +240,8 @@ def recovery_metrics(beta_last, active_last, beta_true, mcmc_ref, max_pairs: int
     br_mcmc = float(np.mean((truth - pip_ref) ** 2))
     br_rel = float(br_last / (br_mcmc + 1e-12))
 
-    if len(np.unique(truth)) < 2:
-        auroc_last = np.nan
-        auprc_last = np.nan
-        auroc_mcmc = np.nan
-        auprc_mcmc = np.nan
-    else:
-        auroc_last = float(roc_auc_score(truth, pip))
-        auprc_last = float(average_precision_score(truth, pip))
-        auroc_mcmc = float(roc_auc_score(truth, pip_ref))
-        auprc_mcmc = float(average_precision_score(truth, pip_ref))
+    auroc_last, auprc_last = selection_auc(truth, pip)
+    auroc_mcmc, auprc_mcmc = selection_auc(truth, pip_ref)
 
     out = {
         "active_marg_skl_n_total": int(len(active_skl)),
@@ -350,8 +316,6 @@ def flow_row_from_result(out_flow: Mapping[str, Any]) -> Dict[str, Any]:
         "coupling_type": model_config.get("coupling_type"),
         "conditioner_type": model_config.get("conditioner_type"),
         "beta_mode": model_config.get("beta_mode"),
-        "K_q": model_config.get("K_q"),
-        "K_g": model_config.get("K_g"),
         "K_flow": model_config.get("K_flow"),
         "reported_layers": model_config.get("reported_layers"),
         "total_coupling_transforms": model_config.get("total_coupling_transforms"),
@@ -408,54 +372,6 @@ def print_result(out: Mapping[str, Any], *, top_k: int = 20) -> None:
     if isinstance(vt, pd.DataFrame) and not vt.empty:
         print(f"\n===== Top {top_k} variables by PIP =====")
         print(vt.sort_values("pip", ascending=False).head(top_k).to_string(index=False))
-
-
-def summarize_ci(table, metrics=None, group_cols=None, level: float = 0.95):
-    """
-    Summarize per-seed recovery metrics across repeated runs.
-
-    Input is usually a concatenated summary_row.csv table.  The returned table
-    contains mean, sd, n, se, and a two-sided confidence interval for each metric.
-    """
-    from scipy.stats import t as student_t
-
-    df = pd.DataFrame(table).copy()
-    if metrics is None:
-        metrics = [
-            "joint_skl_median",
-            "active_marg_skl_median",
-            "zero_js_median",
-            "pip_js_median",
-        ]
-    group_cols = list(group_cols or [])
-    rows = []
-
-    grouped = [((), df)] if not group_cols else df.groupby(group_cols, dropna=False)
-    for key, g in grouped:
-        if group_cols and not isinstance(key, tuple):
-            key = (key,)
-        prefix = dict(zip(group_cols, key)) if group_cols else {}
-        for m in metrics:
-            if m not in g.columns:
-                continue
-            x = pd.to_numeric(g[m], errors="coerce").dropna().to_numpy(dtype=float)
-            n = int(len(x))
-            mean = float(np.mean(x)) if n else np.nan
-            sd = float(np.std(x, ddof=1)) if n > 1 else np.nan
-            se = float(sd / np.sqrt(n)) if n > 1 else np.nan
-            q = float(student_t.ppf(0.5 + level / 2.0, df=n - 1)) if n > 1 else np.nan
-            rows.append({
-                **prefix,
-                "metric": m,
-                "n": n,
-                "mean": mean,
-                "sd": sd,
-                "se": se,
-                "ci_level": float(level),
-                "ci_lower": mean - q * se if n > 1 else np.nan,
-                "ci_upper": mean + q * se if n > 1 else np.nan,
-            })
-    return pd.DataFrame(rows)
 
 
 @torch.no_grad()
@@ -534,16 +450,6 @@ def predict_draws(decoder, X, xi, batch_size: int = 500):
     return torch.cat(draws, dim=0)
 
 
-def _skl(x, y):
-    try:
-        return kde_skl_1d(
-            np.asarray(x, dtype=float),
-            np.asarray(y, dtype=float),
-        )
-    except (ValueError, np.linalg.LinAlgError):
-        return np.nan
-
-
 def posterior_metrics(
     last: Mapping[str, Any],
     mcmc: Mapping[str, Any],
@@ -563,7 +469,7 @@ def posterior_metrics(
     theta_mcmc = mcmc["theta_flat"].numpy()
 
     a_skl = [
-        _skl(theta_last[:, j], theta_mcmc[:, j])
+        kde_skl_1d(theta_last[:, j], theta_mcmc[:, j])
         for j in active_idx
     ]
 
@@ -601,7 +507,7 @@ def posterior_metrics(
         zero = np.flatnonzero(pip_m <= active_threshold)
 
         skl = [
-            _skl(theta_l[:, j], theta_m[:, j])
+            kde_skl_1d(theta_l[:, j], theta_m[:, j])
             for j in active
         ]
         js = [
@@ -955,90 +861,6 @@ def plot_function_1d(
     return fig, ax
 
 
-def plot_function_2d(
-    X,
-    signal,
-    mcmc_pred_draws,
-    last_pred_draws,
-):
-    """Four separate 3D surfaces with x1, x2, and f(x1,x2) axes."""
-    X = np.asarray(X, dtype=float)
-    signal = np.asarray(signal, dtype=float).reshape(-1)
-    mcmc_mean = np.asarray(mcmc_pred_draws, dtype=float).mean(axis=0)
-    last_mean = np.asarray(last_pred_draws, dtype=float).mean(axis=0)
-
-    if X.shape[1] != 2:
-        raise ValueError("plot_function_2d requires X with exactly two columns.")
-
-    surfaces = {
-        "truth": ("True function", signal),
-        "zero": ("Zero function", np.zeros_like(signal)),
-        "mcmc": ("MCMC mean", mcmc_mean),
-        "last": ("LaST mean", last_mean),
-    }
-
-    figures = {}
-
-    for key, (title, z) in surfaces.items():
-        fig = plt.figure()
-        ax = fig.add_subplot(111, projection="3d")
-
-        ax.plot_trisurf(X[:, 0], X[:, 1], z)
-        ax.set_xlabel("x1")
-        ax.set_ylabel("x2")
-        ax.set_zlabel("f(x1, x2)")
-        ax.set_title(title)
-        fig.tight_layout()
-
-        figures[key] = (fig, ax)
-
-    return figures
-
-
-@torch.no_grad()
-def sorted_unit_draws(decoder, xi, breakpoint_eps=1e-4):
-    """Order each direct-model draw by b_j / w_j; inactive w_j go last."""
-
-    params, semantics = decoder.unpack(xi, return_semantics=True)
-    valid = params["w"].abs() > float(breakpoint_eps)
-    breakpoint = torch.where(
-        valid,
-        params["b"] / params["w"],
-        torch.full_like(params["w"], torch.inf),
-    )
-    unit_id = torch.arange(
-        decoder.H,
-        device=xi.device,
-        dtype=xi.dtype,
-    )[None, :]
-    sort_key = torch.where(
-        valid,
-        breakpoint,
-        torch.full_like(breakpoint, 1e12) + unit_id,
-    )
-    order = torch.argsort(sort_key + unit_id * 1e-10, dim=1)
-
-    out = {
-        "beta0": params["beta0"],
-        "ell": params["ell"],
-        "order": order,
-        "breakpoint": torch.gather(breakpoint, 1, order),
-        "breakpoint_defined": torch.gather(valid, 1, order),
-    }
-
-    for role in decoder.role_names:
-        out[role] = {
-            key: (
-                value
-                if key == "t"
-                else torch.gather(value, 1, order)
-            )
-            for key, value in semantics[role].items()
-        }
-
-    return out
-
-
 def function_recovery_metrics(
     signal,
     pred_draws,
@@ -1092,626 +914,6 @@ def function_recovery_metrics(
         out = {f"{prefix}_{name}": value for name, value in out.items()}
 
     return out
-
-
-@torch.no_grad()
-def role_diagnostics(
-    decoder,
-    xi,
-    latent_grad=None,
-    base_loc_grad=None,
-    epoch=None,
-):
-    _, semantics = decoder.unpack(xi, return_semantics=True)
-    rows = []
-
-    for role in decoder.role_names:
-        item = semantics[role]
-        margin = item["margin"].reshape(-1)
-        gate = item["gate"].reshape(-1)
-        active = item["active"]
-        theta = item["theta"].abs().reshape(-1)
-        active_count = active.float().sum(dim=1)
-        active_gate = gate[active.reshape(-1)]
-        q = torch.quantile(
-            margin,
-            torch.tensor(
-                [0.025, 0.25, 0.50, 0.75, 0.975],
-                device=margin.device,
-                dtype=margin.dtype,
-            ),
-        )
-
-        row = {
-            "epoch": epoch,
-            "role": role,
-            "gate_learned": role in decoder.gate_roles,
-            "margin_mean": float(margin.mean()),
-            "margin_sd": float(margin.std(unbiased=False)),
-            "margin_q025": float(q[0]),
-            "margin_q25": float(q[1]),
-            "margin_q50": float(q[2]),
-            "margin_q75": float(q[3]),
-            "margin_q975": float(q[4]),
-            "mean_pip": float(active.float().mean()),
-            "active_count_mean": float(active_count.mean()),
-            "active_count_median": float(active_count.median()),
-            "active_count_p_zero": float(
-                (active_count == 0).float().mean()
-            ),
-            "gate_mean": float(gate.mean()),
-            "active_gate_mean": (
-                float(active_gate.mean()) if active_gate.numel() else np.nan
-            ),
-            "abs_theta_mean": float(theta.mean()),
-            "abs_theta_median": float(theta.median()),
-        }
-
-        if latent_grad is not None:
-            s_slice = decoder.s_role_slices[role]
-            u_slice = decoder.u_role_slices[role]
-            t_id = decoder.t_role_index[role]
-            grad_s = latent_grad[:, s_slice]
-            grad_u = latent_grad[
-                :,
-                decoder.s_dim + u_slice.start:
-                decoder.s_dim + u_slice.stop,
-            ]
-            grad_t = latent_grad[
-                :,
-                decoder.s_dim + decoder.u_dim + t_id:
-                decoder.s_dim + decoder.u_dim + t_id + 1,
-            ]
-
-            row.update({
-                "grad_s_norm": float(grad_s.norm(dim=1).mean()),
-                "grad_u_norm": float(grad_u.norm(dim=1).mean()),
-                "grad_t_norm": float(grad_t.norm(dim=1).mean()),
-            })
-
-        if base_loc_grad is not None:
-            s_slice = decoder.s_role_slices[role]
-            u_slice = decoder.u_role_slices[role]
-            t_id = decoder.t_role_index[role]
-
-            row.update({
-                "q0_loc_grad_s_norm": float(base_loc_grad[s_slice].norm()),
-                "q0_loc_grad_u_norm": float(
-                    base_loc_grad[
-                        decoder.s_dim + u_slice.start:
-                        decoder.s_dim + u_slice.stop
-                    ].norm()
-                ),
-                "q0_loc_grad_t_norm": float(
-                    base_loc_grad[
-                        decoder.s_dim + decoder.u_dim + t_id
-                    ].abs()
-                ),
-            })
-
-        rows.append(row)
-
-    return pd.DataFrame(rows)
-
-
-@torch.no_grad()
-def unit_path_diagnostics(
-    decoder,
-    xi,
-    epoch=None,
-    breakpoint_eps=1e-4,
-):
-    draws = sorted_unit_draws(
-        decoder,
-        xi,
-        breakpoint_eps=breakpoint_eps,
-    )
-    z_in = draws["input"]["active"]
-    z_b = draws["breakpoint"]["active"]
-    z_out = draws["output"]["active"]
-    rows = []
-
-    for j in range(decoder.H):
-        p_in = float(z_in[:, j].float().mean())
-        p_b = float(z_b[:, j].float().mean())
-        p_out = float(z_out[:, j].float().mean())
-        p_joint = float(
-            (z_in[:, j] & z_out[:, j]).float().mean()
-        )
-        p_product = p_in * p_out
-
-        rows.append({
-            "epoch": epoch,
-            "unit_rank": j + 1,
-            "input_pip": p_in,
-            "breakpoint_pip": p_b,
-            "output_pip": p_out,
-            "path_probability": p_joint,
-            "input_output_joint": p_joint,
-            "input_output_product": p_product,
-            "joint_minus_product": p_joint - p_product,
-            "joint_over_product": p_joint / (p_product + 1e-12),
-            "breakpoint_defined_prob": float(
-                draws["breakpoint_defined"][:, j].float().mean()
-            ),
-        })
-
-    return pd.DataFrame(rows)
-
-
-@torch.no_grad()
-def contribution_diagnostics(
-    decoder,
-    X_grid,
-    xi,
-    epoch=None,
-    epsilon_C=1e-6,
-    breakpoint_eps=1e-4,
-):
-    draws = sorted_unit_draws(
-        decoder,
-        xi,
-        breakpoint_eps=breakpoint_eps,
-    )
-    x = torch.as_tensor(
-        X_grid,
-        device=xi.device,
-        dtype=xi.dtype,
-    )[:, 0]
-    w = draws["input"]["theta"]
-    b = draws["breakpoint"]["theta"]
-    a = draws["output"]["theta"]
-    units = a[:, None, :] * torch.relu(
-        w[:, None, :] * x[None, :, None] - b[:, None, :]
-    )
-    energy = units.square().mean(dim=1)
-    energy_sum = energy.sum(dim=1)
-    total_energy = units.sum(dim=2).square().mean(dim=1)
-    cancellation = total_energy / (energy_sum + 1e-12)
-    rows = []
-
-    for j in range(decoder.H):
-        q = torch.quantile(
-            energy[:, j],
-            torch.tensor(
-                [0.025, 0.25, 0.50, 0.75, 0.975],
-                device=xi.device,
-                dtype=xi.dtype,
-            ),
-        )
-
-        rows.append({
-            "epoch": epoch,
-            "unit_rank": j + 1,
-            "energy_mean": float(energy[:, j].mean()),
-            "energy_median": float(energy[:, j].median()),
-            "energy_q025": float(q[0]),
-            "energy_q25": float(q[1]),
-            "energy_q50": float(q[2]),
-            "energy_q75": float(q[3]),
-            "energy_q975": float(q[4]),
-            "energy_active_prob": float(
-                (energy[:, j] > epsilon_C).float().mean()
-            ),
-        })
-
-    q = torch.quantile(
-        cancellation,
-        torch.tensor(
-            [0.025, 0.25, 0.50, 0.75, 0.975],
-            device=xi.device,
-            dtype=xi.dtype,
-        ),
-    )
-    summary = {
-        "epoch": epoch,
-        "unit_energy_sum_mean": float(energy_sum.mean()),
-        "unit_energy_sum_median": float(energy_sum.median()),
-        "total_unit_energy_mean": float(total_energy.mean()),
-        "total_unit_energy_median": float(total_energy.median()),
-        "cancellation_ratio_mean": float(cancellation.mean()),
-        "cancellation_ratio_median": float(cancellation.median()),
-        "cancellation_ratio_q025": float(q[0]),
-        "cancellation_ratio_q25": float(q[1]),
-        "cancellation_ratio_q50": float(q[2]),
-        "cancellation_ratio_q75": float(q[3]),
-        "cancellation_ratio_q975": float(q[4]),
-    }
-
-    return pd.DataFrame(rows), summary
-
-
-@torch.no_grad()
-def spike_slab_metrics(
-    rat_decoder,
-    rat_xi,
-    mcmc_decoder,
-    mcmc_xi,
-    reference_threshold=0.5,
-    min_active_draws=50,
-    breakpoint_eps=1e-4,
-):
-    """Permutation-aware spike mass and conditional active-slab recovery."""
-
-    rat = sorted_unit_draws(
-        rat_decoder,
-        rat_xi,
-        breakpoint_eps=breakpoint_eps,
-    )
-    mcmc = sorted_unit_draws(
-        mcmc_decoder,
-        mcmc_xi,
-        breakpoint_eps=breakpoint_eps,
-    )
-    rows = []
-
-    for role in rat_decoder.role_names:
-        for j in range(rat_decoder.H):
-            rat_active = rat[role]["active"][:, j]
-            mcmc_active = mcmc[role]["active"][:, j]
-            rat_pip = float(rat_active.float().mean())
-            mcmc_pip = float(mcmc_active.float().mean())
-            rat_theta = (
-                rat[role]["theta"][:, j][rat_active]
-                .detach().cpu().numpy()
-            )
-            mcmc_theta = (
-                mcmc[role]["theta"][:, j][mcmc_active]
-                .detach().cpu().numpy()
-            )
-
-            if (
-                len(rat_theta) >= min_active_draws
-                and len(mcmc_theta) >= min_active_draws
-            ):
-                try:
-                    slab_skl = kde_skl_1d(rat_theta, mcmc_theta)
-                except (ValueError, np.linalg.LinAlgError):
-                    slab_skl = np.nan
-            else:
-                slab_skl = np.nan
-
-            rat_gate = rat[role]["gate"][:, j][rat_active]
-            mcmc_gate = mcmc[role]["gate"][:, j][mcmc_active]
-            rat_slab = rat[role]["s"][:, j][rat_active].abs()
-            mcmc_slab = mcmc[role]["s"][:, j][mcmc_active].abs()
-
-            rows.append({
-                "role": role,
-                "unit_rank": j + 1,
-                "rat_pip": rat_pip,
-                "mcmc_pip": mcmc_pip,
-                "zero_mass_js": bernoulli_js(rat_pip, mcmc_pip),
-                "reference_group": (
-                    "reference-active"
-                    if mcmc_pip > reference_threshold
-                    else "reference-inactive"
-                ),
-                "rat_active_draws": int(len(rat_theta)),
-                "mcmc_active_draws": int(len(mcmc_theta)),
-                "conditional_slab_skl": slab_skl,
-                "rat_active_gate_mean": (
-                    float(rat_gate.mean()) if rat_gate.numel() else np.nan
-                ),
-                "mcmc_active_gate_mean": (
-                    float(mcmc_gate.mean()) if mcmc_gate.numel() else np.nan
-                ),
-                "rat_active_slab_abs_mean": (
-                    float(rat_slab.mean()) if rat_slab.numel() else np.nan
-                ),
-                "mcmc_active_slab_abs_mean": (
-                    float(mcmc_slab.mean()) if mcmc_slab.numel() else np.nan
-                ),
-            })
-
-    table = pd.DataFrame(rows)
-    ref_active = table["reference_group"] == "reference-active"
-    ref_inactive = ~ref_active
-    valid_skl = table["conditional_slab_skl"].notna()
-    summary = {
-        "zero_mass_js_mean": float(table["zero_mass_js"].mean()),
-        "zero_mass_js_median": float(table["zero_mass_js"].median()),
-        "n_ref_active": int(ref_active.sum()),
-        "n_ref_inactive": int(ref_inactive.sum()),
-        "ref_active_js_mean": (
-            float(table.loc[ref_active, "zero_mass_js"].mean())
-            if ref_active.any() else np.nan
-        ),
-        "ref_active_js_median": (
-            float(table.loc[ref_active, "zero_mass_js"].median())
-            if ref_active.any() else np.nan
-        ),
-        "ref_inactive_js_mean": (
-            float(table.loc[ref_inactive, "zero_mass_js"].mean())
-            if ref_inactive.any() else np.nan
-        ),
-        "ref_inactive_js_median": (
-            float(table.loc[ref_inactive, "zero_mass_js"].median())
-            if ref_inactive.any() else np.nan
-        ),
-        "conditional_slab_skl_mean": (
-            float(table.loc[valid_skl, "conditional_slab_skl"].mean())
-            if valid_skl.any() else np.nan
-        ),
-        "conditional_slab_skl_median": (
-            float(table.loc[valid_skl, "conditional_slab_skl"].median())
-            if valid_skl.any() else np.nan
-        ),
-        "n_conditional_slab_valid": int(valid_skl.sum()),
-        "rat_breakpoint_defined_prob": float(
-            rat["breakpoint_defined"].float().mean()
-        ),
-        "mcmc_breakpoint_defined_prob": float(
-            mcmc["breakpoint_defined"].float().mean()
-        ),
-    }
-
-    return summary, table
-
-
-def summarize_seeds(table, metrics, group_cols=None):
-    """NaN-aware cross-seed means with the effective seed count."""
-
-    table = pd.DataFrame(table)
-    group_cols = list(group_cols or [])
-    groups = (
-        [((), table)]
-        if not group_cols
-        else table.groupby(group_cols, dropna=False)
-    )
-    rows = []
-
-    for key, group in groups:
-        if group_cols and not isinstance(key, tuple):
-            key = (key,)
-        prefix = dict(zip(group_cols, key)) if group_cols else {}
-
-        for name in metrics:
-            values = pd.to_numeric(
-                group[name],
-                errors="coerce",
-            ).to_numpy(dtype=float)
-            valid = np.isfinite(values)
-            rows.append({
-                **prefix,
-                "metric": name,
-                "mean": (
-                    float(np.nanmean(values)) if valid.any() else np.nan
-                ),
-                "n_valid_seed": int(valid.sum()),
-                "n_seed": int(len(values)),
-            })
-
-    return pd.DataFrame(rows)
-
-
-def print_spike_slab_summary(summary):
-    print(
-        "reference-active JS:",
-        (
-            f"{summary['ref_active_js_mean']:.6f}"
-            if summary["n_ref_active"] > 0
-            else "NA (empty group)"
-        ),
-    )
-    print(
-        "reference-inactive JS:",
-        (
-            f"{summary['ref_inactive_js_mean']:.6f}"
-            if summary["n_ref_inactive"] > 0
-            else "NA (empty group)"
-        ),
-    )
-
-
-@torch.no_grad()
-def residual_path_metrics(
-    decoder,
-    xi,
-    x_grid,
-    method,
-    eps_w=0.05,
-    eps_a=0.05,
-    eps_l=0.05,
-    eps_c=1e-4,
-    sigmoid_zero_threshold=0.05,
-):
-    """Effective paths for a one-block, one-dimensional residual BNN."""
-
-    params = decoder.unpack(xi)
-    E = params["E"][..., 0]
-    e = params["e"]
-    W1 = params["W1_0"]
-    b1 = params["b1_0"]
-    W2 = params["W2_0"].transpose(1, 2)
-    Wout = params["Wout"][:, 0, :]
-    ell = (Wout * E).sum(dim=1)
-    w_eff = (W1 * E[:, None, :]).sum(dim=2)
-    b_eff = -(W1 * e[:, None, :]).sum(dim=2) - b1
-    a_eff = (W2 * Wout[:, None, :]).sum(dim=2)
-
-    x = torch.as_tensor(
-        x_grid,
-        device=xi.device,
-        dtype=xi.dtype,
-    )[:, 0]
-    units = a_eff[:, None, :] * torch.relu(
-        w_eff[:, None, :] * x[None, :, None]
-        - b_eff[:, None, :]
-    )
-    energy = units.square().mean(dim=1)
-    energy_sum = energy.sum(dim=1)
-    total_energy = units.sum(dim=2).square().mean(dim=1)
-    cancellation = total_energy / (energy_sum + 1e-12)
-    functional = (w_eff.abs() > eps_w) & (a_eff.abs() > eps_a)
-
-    u = xi[:, decoder.s_dim:decoder.s_dim + decoder.u_dim]
-    t = xi[:, decoder.s_dim + decoder.u_dim:]
-    margin_active = {}
-    connected = {}
-    gates = {}
-
-    for item in decoder.param_specs:
-        name = item["name"]
-        sl = slice(item["start"], item["end"])
-        margin = u[:, sl] - t[:, item["t"]:item["t"] + 1]
-        gate = decoder.gate(name, margin)
-        gates[name] = gate.reshape(xi.shape[0], *item["shape"])
-        margin_active[name] = decoder.active(
-            name,
-            margin,
-            sigmoid_threshold=0.5,
-        ).reshape(xi.shape[0], *item["shape"])
-        connected[name] = (
-            gate > sigmoid_zero_threshold
-            if name in decoder.sigmoid_params
-            else margin > 0.0
-        ).reshape(xi.shape[0], *item["shape"])
-
-    zE = connected["E"][..., 0]
-    zW1 = connected["W1_0"]
-    zW2 = connected["W2_0"].transpose(1, 2)
-    zWout = connected["Wout"][:, 0, :]
-    structural = (
-        (zW1 & zE[:, None, :]).any(dim=2)
-        & (zW2 & zWout[:, None, :]).any(dim=2)
-    )
-    E_margin = margin_active["E"][..., 0]
-    Wout_margin = margin_active["Wout"][:, 0, :]
-    E_gate = gates["E"][..., 0]
-    Wout_gate = gates["Wout"][:, 0, :]
-
-    summary = pd.DataFrame([{
-        "method": method,
-        "sigmoid_zero_threshold": float(sigmoid_zero_threshold),
-        "E_margin_all_off_prob": float(
-            (~E_margin.any(dim=1)).float().mean()
-        ),
-        "Wout_margin_all_off_prob": float(
-            (~Wout_margin.any(dim=1)).float().mean()
-        ),
-        "E_gate_all_below_cutoff_prob": float(
-            (E_gate.amax(dim=1) <= sigmoid_zero_threshold).float().mean()
-        ),
-        "Wout_gate_all_below_cutoff_prob": float(
-            (Wout_gate.amax(dim=1) <= sigmoid_zero_threshold).float().mean()
-        ),
-        "E_effectively_zero_prob": float(
-            (E.abs().amax(dim=1) <= eps_w).float().mean()
-        ),
-        "Wout_effectively_zero_prob": float(
-            (Wout.abs().amax(dim=1) <= eps_a).float().mean()
-        ),
-        "E_gate_mean": float(E_gate.mean()),
-        "Wout_gate_mean": float(Wout_gate.mean()),
-        "mean_abs_skip": float(ell.abs().mean()),
-        "skip_path_prob": float((ell.abs() > eps_l).float().mean()),
-        "expected_structural_paths": float(
-            structural.float().sum(dim=1).mean()
-        ),
-        "expected_functional_paths": float(
-            functional.float().sum(dim=1).mean()
-        ),
-        "zero_functional_path_prob": float(
-            (functional.sum(dim=1) == 0).float().mean()
-        ),
-        "unit_energy_sum_median": float(energy_sum.median()),
-        "total_unit_energy_median": float(total_energy.median()),
-        "cancellation_ratio_median": float(cancellation.median()),
-    }])
-
-    units_table = pd.DataFrame({
-        "method": method,
-        "unit": torch.arange(
-            1,
-            w_eff.shape[1] + 1,
-        ).cpu().numpy(),
-        "structural_path_prob": (
-            structural.float().mean(dim=0).cpu().numpy()
-        ),
-        "functional_path_prob": (
-            functional.float().mean(dim=0).cpu().numpy()
-        ),
-        "mean_abs_w_eff": w_eff.abs().mean(dim=0).cpu().numpy(),
-        "mean_abs_a_eff": a_eff.abs().mean(dim=0).cpu().numpy(),
-        "energy_mean": energy.mean(dim=0).cpu().numpy(),
-        "energy_median": energy.median(dim=0).values.cpu().numpy(),
-        "energy_active_prob": (
-            (energy > eps_c).float().mean(dim=0).cpu().numpy()
-        ),
-    })
-
-    return {"summary": summary, "units": units_table}
-
-
-def group_posterior_summary(decoder, xi, method="RaT", epoch=None):
-    """Posterior PIP, gate, margin, and slab norm for each LVR group."""
-
-    with torch.no_grad():
-        semantics = decoder.group_semantics(xi)
-        slab_norm = decoder.group_slab_norms(xi)
-
-    rows = []
-    for meta in decoder.group_meta:
-        group_id = int(meta["group_id"])
-        rows.append({
-            "method": method,
-            "epoch": epoch,
-            **meta,
-            "pip": float(semantics["active"][:, group_id].float().mean()),
-            "gate_mean": float(semantics["gate"][:, group_id].mean()),
-            "margin_mean": float(semantics["margin"][:, group_id].mean()),
-            "margin_sd": float(semantics["margin"][:, group_id].std()),
-            "slab_norm_mean": float(slab_norm[:, group_id].mean()),
-            "slab_norm_median": float(slab_norm[:, group_id].median()),
-        })
-
-    return pd.DataFrame(rows)
-
-
-def unit_group_summary(decoder, xi, method="RaT", epoch=None):
-    """Single-gate diagnostics for each hidden unit across all layers."""
-
-    if not getattr(decoder, "has_unit_gates", False):
-        return pd.DataFrame()
-
-    with torch.no_grad():
-        units = decoder.unit_semantics(xi)
-
-    rows = []
-    for index, meta in enumerate(decoder.unit_groups):
-        rows.append({
-            "method": method,
-            "epoch": epoch,
-            "block": meta["block"],
-            "layer": meta.get("layer", meta["block"]),
-            "unit": meta["unit"],
-            "global_unit": meta.get("global_unit", index),
-            "group_id": meta["group_id"],
-            "unit_pip": float(units["active"][:, index].float().mean()),
-            "gate_mean": float(units["gate"][:, index].mean()),
-            "margin_mean": float(units["margin"][:, index].mean()),
-            "margin_sd": float(units["margin"][:, index].std()),
-            "input_slab_norm_mean": float(
-                units["input_slab_norm"][:, index].mean()
-            ),
-            "output_slab_norm_mean": float(
-                units["output_slab_norm"][:, index].mean()
-            ),
-            "slab_strength_mean": float(
-                units["slab_strength"][:, index].mean()
-            ),
-            "effective_strength_mean": float(
-                units["effective_strength"][:, index].mean()
-            ),
-        })
-
-    table = pd.DataFrame(rows)
-    if not table.empty:
-        rank = table["unit_pip"].rank(method="first", ascending=False).astype(int)
-        table.insert(7, "posterior_rank", rank)
-        table = table.sort_values(["layer", "posterior_rank"]).reset_index(drop=True)
-    return table
 
 
 def _ranked_unit_selection_draws(decoder, xi):
@@ -1777,158 +979,6 @@ def _truth_mask(decoder, truth):
     if feature_true.size != decoder.input_dim:
         raise ValueError("feature_true length does not match decoder.input_dim.")
     return feature_true > 0.5, [f"x{j}" for j in range(feature_true.size)]
-
-
-def _safe_nan_summary(values, reducer):
-    values = np.asarray(values, dtype=float)
-    finite = values[np.isfinite(values)]
-    return float(reducer(finite)) if finite.size else np.nan
-
-
-def grouped_recovery_metrics(
-    rat_decoder,
-    rat_xi,
-    mcmc_decoder,
-    mcmc_xi,
-    truth,
-    min_active_draws=50,
-    compatibility="exact",
-):
-    """
-    Group-selection recovery against the exactly matched MCMC model.
-
-    For feature/unit modes, ``true_active_skl`` is the VI--MCMC conditional
-    slab-strength SKL on teacher-active coordinates. For edge-related modes it
-    is computed on MCMC-active ranked effective edge strengths from the first
-    selectable linear layer. It is never a KL divergence to a point truth.
-    """
-
-    if compatibility not in {"exact", "structural"}:
-        raise ValueError("compatibility must be exact or structural.")
-    rat_signature = (
-        rat_decoder.compatibility_signature()
-        if compatibility == "exact" else rat_decoder.structural_signature()
-    )
-    mcmc_signature = (
-        mcmc_decoder.compatibility_signature()
-        if compatibility == "exact" else mcmc_decoder.structural_signature()
-    )
-    if rat_signature != mcmc_signature:
-        adjective = "exactly" if compatibility == "exact" else "structurally"
-        raise ValueError(f"MCMC and VI decoders are not {adjective} compatible.")
-
-    if rat_decoder.selection_mode == "unit_group":
-        rat = _ranked_unit_selection_draws(rat_decoder, rat_xi)
-        mcmc = _ranked_unit_selection_draws(mcmc_decoder, mcmc_xi)
-        target_type = "unit_rank"
-        reference_partition = False
-    elif rat_decoder.selection_mode == "feature_group":
-        rat = _feature_selection_draws(rat_decoder, rat_xi)
-        mcmc = _feature_selection_draws(mcmc_decoder, mcmc_xi)
-        target_type = "feature"
-        reference_partition = False
-    elif rat_decoder.selection_mode in {
-        "feature_unit_induced_edge", "edge_group"
-    }:
-        rat = _ranked_primary_edge_draws(rat_decoder, rat_xi)
-        mcmc = _ranked_primary_edge_draws(mcmc_decoder, mcmc_xi)
-        target_type = (
-            "induced_edge_rank"
-            if rat_decoder.selection_mode == "feature_unit_induced_edge"
-            else "independent_edge_rank"
-        )
-        reference_partition = True
-    else:
-        raise ValueError(f"Unsupported selection mode: {rat_decoder.selection_mode}")
-
-    rat_active = rat["pip_draws"].detach().cpu().numpy().astype(bool)
-    mcmc_active = mcmc["pip_draws"].detach().cpu().numpy().astype(bool)
-    strength_key = (
-        "effective_strength" if reference_partition else "slab_strength"
-    )
-    rat_strength = rat[strength_key].detach().cpu().numpy()
-    mcmc_strength = mcmc[strength_key].detach().cpu().numpy()
-    rat_pip = rat_active.mean(axis=0)
-    mcmc_pip = mcmc_active.mean(axis=0)
-    if reference_partition:
-        truth_active = mcmc_pip > 0.5
-        labels = [
-            f"{target_type}_{rank + 1}" for rank in range(len(mcmc_pip))
-        ]
-        partition_source = "matched_mcmc_pip_gt_0.5"
-    else:
-        truth_active, labels = _truth_mask(rat_decoder, truth)
-        partition_source = "teacher_truth"
-    rows = []
-    active_skl = []
-    zero_js = []
-
-    for target, label in enumerate(labels):
-        rat_values = rat_strength[rat_active[:, target], target]
-        mcmc_values = mcmc_strength[mcmc_active[:, target], target]
-        skl = np.nan
-        js = np.nan
-
-        if truth_active[target]:
-            if (
-                rat_values.size >= int(min_active_draws)
-                and mcmc_values.size >= int(min_active_draws)
-            ):
-                skl = _skl(rat_values, mcmc_values)
-            active_skl.append(skl)
-        else:
-            js = bernoulli_js(rat_pip[target], mcmc_pip[target])
-            zero_js.append(js)
-
-        rows.append({
-            "target_type": target_type,
-            "target": target,
-            "label": label,
-            "truth_active": bool(truth_active[target]),
-            "truth_pip": (
-                np.nan if reference_partition else float(truth_active[target])
-            ),
-            "partition_source": partition_source,
-            "rat_pip": float(rat_pip[target]),
-            "mcmc_pip": float(mcmc_pip[target]),
-            "pip_error_truth": (
-                np.nan if reference_partition else float(
-                    rat_pip[target] - truth_active[target]
-                )
-            ),
-            "pip_error": float(rat_pip[target] - mcmc_pip[target]),
-            "conditional_slab_skl": skl,
-            "zero_mass_js": js,
-            "n_rat_active_draws": int(rat_values.size),
-            "n_mcmc_active_draws": int(mcmc_values.size),
-        })
-
-    active_skl = np.asarray(active_skl, dtype=float)
-    zero_js = np.asarray(zero_js, dtype=float)
-    summary = {
-        "pip_rmse_truth": (
-            np.nan if reference_partition else float(np.sqrt(np.mean(
-                (rat_pip - truth_active.astype(float)) ** 2
-            )))
-        ),
-        "pip_rmse_mcmc": float(np.sqrt(np.mean((rat_pip - mcmc_pip) ** 2))),
-        "true_active_skl": _safe_nan_summary(active_skl, np.median),
-        "true_active_skl_mean": _safe_nan_summary(active_skl, np.mean),
-        "zero_js": _safe_nan_summary(zero_js, np.median),
-        "zero_js_mean": _safe_nan_summary(zero_js, np.mean),
-        "n_truth_active": int(truth_active.sum()),
-        "n_truth_zero": int((~truth_active).sum()),
-        "n_valid_true_active_skl": int(np.isfinite(active_skl).sum()),
-        "selection_mode": rat_decoder.selection_mode,
-        "target_type": target_type,
-        "partition_source": partition_source,
-        "reference_compatibility": compatibility,
-    }
-    summary["active_skl"] = summary["true_active_skl"]
-    summary["rmse_with_mcmc"] = summary["pip_rmse_mcmc"]
-    summary["true_skl"] = summary["true_active_skl"]
-
-    return summary, pd.DataFrame(rows)
 
 
 @torch.no_grad()
@@ -2011,179 +1061,6 @@ def grouped_selection_draws(decoder, xi):
     raise ValueError("grouped_selection_draws requires a grouped decoder.")
 
 
-@torch.no_grad()
-def mlp_structure_summary(decoder, xi, method="VI"):
-    """PIP tables and the mode-specific expected structure density."""
-
-    payload = {
-        "feature": pd.DataFrame(),
-        "unit": pd.DataFrame(),
-        "edges": {},
-    }
-    if decoder.has_feature_gates:
-        feature = decoder.feature_semantics(xi)
-        payload["feature"] = pd.DataFrame({
-            "method": method,
-            "feature": np.arange(decoder.input_dim),
-            "pip": feature["active"].float().mean(dim=0).cpu().numpy(),
-            "gate_mean": feature["gate"].mean(dim=0).cpu().numpy(),
-            "slab_strength_mean": (
-                feature["slab_strength"].mean(dim=0).cpu().numpy()
-            ),
-        })
-
-    if decoder.has_unit_gates:
-        units = decoder.unit_semantics(xi)
-        rows = []
-        for global_unit, meta in enumerate(decoder.unit_groups):
-            rows.append({
-                "method": method,
-                "layer": int(meta["layer"]) + 1,
-                "unit": int(meta["unit"]),
-                "global_unit": int(global_unit),
-                "pip": float(
-                    units["active"][:, global_unit].float().mean()
-                ),
-                "gate_mean": float(units["gate"][:, global_unit].mean()),
-                "slab_strength_mean": float(
-                    units["slab_strength"][:, global_unit].mean()
-                ),
-            })
-        payload["unit"] = pd.DataFrame(rows)
-
-    if decoder.selection_mode in {
-        "feature_unit_induced_edge", "edge_group"
-    }:
-        edge_blocks = decoder.edge_semantics(xi)
-        active_parts = []
-        for name, block in edge_blocks.items():
-            active = block["active"].float()
-            gate = block["gate"]
-            strength = block["effective_strength"]
-            active_parts.append(active.reshape(xi.shape[0], -1))
-            rows = []
-            for target in range(active.shape[1]):
-                for source in range(active.shape[2]):
-                    rows.append({
-                        "method": method,
-                        "parameter": name,
-                        "layer": int(block["layer"]),
-                        "target": target,
-                        "source": source,
-                        "pip": float(active[:, target, source].mean()),
-                        "gate_mean": float(gate[:, target, source].mean()),
-                        "effective_strength_mean": float(
-                            strength[:, target, source].mean()
-                        ),
-                    })
-            payload["edges"][name] = pd.DataFrame(rows)
-        all_active = torch.cat(active_parts, dim=1)
-        payload["expected_structure_density"] = float(all_active.mean())
-    else:
-        feature = decoder.feature_semantics(xi)
-        payload["expected_structure_density"] = float(
-            feature["active"].float().mean()
-        )
-    payload["n_candidate_edges"] = int(decoder.n_candidate_edges)
-    return payload
-
-
-def _induced_binary_edge_masks(decoder, feature_mask, unit_mask):
-    feature_mask = np.asarray(feature_mask, dtype=bool)
-    unit_mask = np.asarray(unit_mask, dtype=bool)
-    masks = {}
-    for item in decoder.layout.linear_weight_specs:
-        role = item["role"]
-        shape = item["shape"]
-        if role == "embedding_weight":
-            mask = np.broadcast_to(feature_mask[None, :], shape)
-        elif role == "hidden_weight":
-            layer = int(item["layer"])
-            current = unit_mask[decoder.layer_slices[layer]]
-            if layer == 0 and decoder.architecture_mode == "stacked":
-                mask = current[:, None] & feature_mask[None, :]
-            elif layer == 0:
-                mask = np.broadcast_to(current[:, None], shape)
-            else:
-                previous = unit_mask[decoder.layer_slices[layer - 1]]
-                mask = current[:, None] & previous[None, :]
-        elif role == "output_weight":
-            last = unit_mask[decoder.layer_slices[-1]]
-            mask = np.broadcast_to(last[None, :], shape)
-        elif role == "linear":
-            mask = np.broadcast_to(feature_mask[None, :], shape)
-        else:
-            raise RuntimeError(f"Unsupported linear-map role: {role}")
-        masks[item["name"]] = np.asarray(mask, dtype=bool)
-    return masks
-
-
-@torch.no_grad()
-def mse_edge_density_curve(
-    decoder,
-    xi,
-    X,
-    signal,
-    thresholds=tuple(np.arange(0.1, 1.0, 0.1)),
-    method="VI",
-):
-    """Posterior-mean function MSE after PIP-thresholded sparsification."""
-
-    if decoder.selection_mode not in {
-        "feature_unit_induced_edge", "edge_group"
-    }:
-        raise ValueError("MSE--density curves require an edge-related mode.")
-    X = torch.as_tensor(X, device=xi.device, dtype=xi.dtype)
-    signal = torch.as_tensor(signal, device=xi.device, dtype=xi.dtype)
-    structure = mlp_structure_summary(decoder, xi, method=method)
-    rows = []
-
-    for threshold in thresholds:
-        threshold = float(threshold)
-        if decoder.selection_mode == "feature_unit_induced_edge":
-            feature_pip = structure["feature"].sort_values("feature")["pip"].to_numpy()
-            unit_pip = structure["unit"].sort_values("global_unit")["pip"].to_numpy()
-            feature_mask = feature_pip > threshold
-            unit_mask = unit_pip > threshold
-            edge_masks = _induced_binary_edge_masks(
-                decoder, feature_mask, unit_mask
-            )
-            structural_mask = {
-                "feature": feature_mask,
-                "unit": unit_mask,
-            }
-        else:
-            edge_masks = {}
-            for name, table in structure["edges"].items():
-                shape = next(
-                    item["shape"] for item in decoder.layout.linear_weight_specs
-                    if item["name"] == name
-                )
-                edge_masks[name] = (
-                    table.sort_values(["target", "source"])["pip"]
-                    .to_numpy().reshape(shape) > threshold
-                )
-            structural_mask = {"edge": edge_masks}
-
-        n_active = int(sum(mask.sum() for mask in edge_masks.values()))
-        prediction = decoder(
-            X, xi, structural_mask=structural_mask
-        ).mean(dim=0)
-        mse = float((prediction - signal).square().mean())
-        rows.append({
-            "method": method,
-            "pip_threshold": threshold,
-            "median_probability_structure": bool(
-                abs(threshold - 0.5) < 1e-12
-            ),
-            "n_active_edges": n_active,
-            "n_candidate_edges": int(decoder.n_candidate_edges),
-            "edge_density": float(n_active / decoder.n_candidate_edges),
-            "signal_mse": mse,
-        })
-    return pd.DataFrame(rows)
-
-
 def plot_mse_edge_density_curve(vi_curve, mcmc_curve, title=None):
     """Overlay VI and matched-MCMC sparsification paths."""
 
@@ -2217,59 +1094,6 @@ def plot_mse_edge_density_curve(vi_curve, mcmc_curve, title=None):
     ax.legend()
     fig.tight_layout()
     return fig, ax
-
-
-def true_active_joint_skl(
-    rat_decoder,
-    rat_xi,
-    mcmc_decoder,
-    mcmc_xi,
-    truth,
-    min_draws=50,
-    compatibility="exact",
-    max_draws=None,
-    random_seed=123,
-):
-    """Conditional joint SKL for two truth-active targets, or NaN."""
-
-    if compatibility == "exact":
-        rat_signature = rat_decoder.compatibility_signature()
-        mcmc_signature = mcmc_decoder.compatibility_signature()
-    elif compatibility == "structural":
-        rat_signature = rat_decoder.structural_signature()
-        mcmc_signature = mcmc_decoder.structural_signature()
-    else:
-        raise ValueError("compatibility must be exact or structural.")
-    if rat_signature != mcmc_signature:
-        raise ValueError("MCMC and VI decoder structures do not match.")
-
-    rat = true_active_joint_draws(rat_decoder, rat_xi, truth)
-    mcmc = true_active_joint_draws(mcmc_decoder, mcmc_xi, truth)
-    value = np.nan
-    if (
-        rat["n_joint_active"] >= int(min_draws)
-        and mcmc["n_joint_active"] >= int(min_draws)
-    ):
-        try:
-            rat_values, mcmc_values = _subsample_joint_values(
-                rat["values"],
-                mcmc["values"],
-                max_draws=max_draws,
-                min_draws=min_draws,
-                random_seed=random_seed,
-            )
-            value = float(kde_skl_2d(rat_values, mcmc_values))
-        except (ValueError, np.linalg.LinAlgError):
-            value = np.nan
-    return {
-        "conditional_joint_skl": value,
-        "rat_joint_active_draws": rat["n_joint_active"],
-        "mcmc_joint_active_draws": mcmc["n_joint_active"],
-        "rat_joint_active_prob": rat["joint_active_prob"],
-        "mcmc_joint_active_prob": mcmc["joint_active_prob"],
-        "joint_density_max_draws": max_draws,
-        "joint_density_random_seed": int(random_seed),
-    }
 
 
 def _subsample_joint_values(

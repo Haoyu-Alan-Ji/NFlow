@@ -62,18 +62,11 @@ class ModelConfig:
     conditioner_type: str = "mlp"
     hidden_units: int = 64
     num_hidden_layers: int = 2
-    K_q: int = 8
-    K_g: int = 8
+    K_flow: int = 16
     scale_clip: float = 2.0
     affine_layers_per_step: int = 3
     group_ids: Any = None
     group_sizes: Any = None
-    implementation_structure: str = "double_flow"
-    reported_structure: str = "single_flow"
-
-    @property
-    def reported_layers(self) -> int:
-        return int(self.K_q) + int(self.K_g)
 
 
 @dataclass

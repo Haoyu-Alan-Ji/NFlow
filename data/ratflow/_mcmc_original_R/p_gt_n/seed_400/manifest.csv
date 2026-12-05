@@ -1,0 +1,2 @@
+data_path,beta_path,out_dir,setting,seed,sigma2
+E:/positron/NFlow/data/ratflow/_mcmc_original_R/p_gt_n/seed_400/r_input.csv,E:/positron/NFlow/data/ratflow/_mcmc_original_R/p_gt_n/seed_400/r_beta.csv,E:/positron/NFlow/data/ratflow/_mcmc_original_R/p_gt_n/seed_400,p_gt_n,400,1.0

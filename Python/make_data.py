@@ -15,7 +15,7 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 # Project root
 # ------------------------------------------------------------
 
-NFLOW_ROOT = Path(r"E:\positron\NFlow")
+NFLOW_ROOT = Path(__file__).resolve().parents[1]
 
 if str(NFLOW_ROOT) not in sys.path:
     sys.path.insert(0, str(NFLOW_ROOT))

@@ -13,8 +13,8 @@ from itertools import combinations
 
 import numpy as np
 import pandas as pd
-from scipy.stats import gaussian_kde
-from sklearn.metrics import average_precision_score, roc_auc_score
+from .metric import bernoulli_js, kde_skl_1d
+from .metric import selection_auc
 import torch
 
 
@@ -22,44 +22,6 @@ def _np(x):
     if torch.is_tensor(x):
         return x.detach().cpu().numpy()
     return np.asarray(x)
-
-
-def bernoulli_js(p, q, eps=1e-12):
-    p = float(np.clip(p, eps, 1.0 - eps))
-    q = float(np.clip(q, eps, 1.0 - eps))
-    P = np.array([1.0 - p, p])
-    Q = np.array([1.0 - q, q])
-    M = 0.5 * (P + Q)
-    return float(
-        0.5 * np.sum(P * np.log(P / M))
-        + 0.5 * np.sum(Q * np.log(Q / M))
-    )
-
-
-def _skl_grid(p, q, eps=1e-12):
-    p = np.maximum(np.asarray(p, dtype=float), eps)
-    q = np.maximum(np.asarray(q, dtype=float), eps)
-    p /= p.sum()
-    q /= q.sum()
-    return float(
-        0.5 * np.sum(p * np.log(p / q))
-        + 0.5 * np.sum(q * np.log(q / p))
-    )
-
-
-def kde_skl_1d(x, y, n_grid=128):
-    x = np.asarray(x, dtype=float).reshape(-1)
-    y = np.asarray(y, dtype=float).reshape(-1)
-    if x.size < 2 or y.size < 2:
-        return np.nan
-    lo = min(np.quantile(x, 0.001), np.quantile(y, 0.001))
-    hi = max(np.quantile(x, 0.999), np.quantile(y, 0.999))
-    pad = 0.1 * (hi - lo + 1e-8)
-    grid = np.linspace(lo - pad, hi + pad, int(n_grid))
-    try:
-        return _skl_grid(gaussian_kde(x)(grid), gaussian_kde(y)(grid))
-    except (ValueError, np.linalg.LinAlgError):
-        return np.nan
 
 
 @torch.no_grad()
@@ -113,12 +75,7 @@ def feature_selection_metrics(decoder, xi, truth, threshold=0.5):
     tn = int(np.sum(~selected & ~target))
     tpr = tp / max(tp + fn, 1)
     fpr = fp / max(fp + tn, 1)
-    if np.unique(target.astype(int)).size < 2:
-        auroc = np.nan
-        auprc = np.nan
-    else:
-        auroc = float(roc_auc_score(target.astype(int), pip))
-        auprc = float(average_precision_score(target.astype(int), pip))
+    auroc, auprc = selection_auc(target, pip)
     return {
         "tpr": float(tpr),
         "fpr": float(fpr),

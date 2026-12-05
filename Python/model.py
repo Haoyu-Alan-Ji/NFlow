@@ -80,24 +80,6 @@ def make_net(in_dim, out_dim, hidden_units, num_hidden_layers, conditioner_type)
     return cls(in_dim, out_dim, hidden_units, num_hidden_layers, init_zeros=True)
 
 
-class Identity(nn.Module):
-    def __init__(self, s_dim, u_dim):
-        super().__init__()
-        self.s_dim = int(s_dim)
-        self.u_dim = int(u_dim)
-        self.dim = self.s_dim + self.u_dim + 1
-
-    def forward(self, x, return_logdet=False):
-        if return_logdet:
-            return x, x.new_zeros(x.shape[0])
-        return x
-
-    def inverse(self, x, return_logdet=False):
-        if return_logdet:
-            return x, x.new_zeros(x.shape[0])
-        return x
-
-
 class Affine(nn.Module):
     def __init__(
         self,
@@ -341,7 +323,8 @@ class RelaxedSAS(nn.Module):
         y,
         sigma2,
         tau,
-        g_theta,
+        s_dim,
+        u_dim,
         family="gaussian",
         beta_mode="sigmoid",
         group_ids=None,
@@ -354,10 +337,9 @@ class RelaxedSAS(nn.Module):
         self.family = family
         self.beta_mode = beta_mode
         self.n, self.p = X.shape
-        self.g_theta = g_theta
-        self.s_dim = int(g_theta.s_dim)
-        self.u_dim = int(g_theta.u_dim)
-        self.dim = int(g_theta.dim)
+        self.s_dim = s_dim
+        self.u_dim = u_dim
+        self.dim = s_dim + u_dim + 1
 
         if beta_mode == "group_relu":
             self.register_buffer("group_ids", torch.as_tensor(group_ids, dtype=torch.long, device=X.device))
@@ -377,8 +359,7 @@ class RelaxedSAS(nn.Module):
         u_end = self.s_dim + self.u_dim
         return xi[:, :s_end], xi[:, s_end:u_end], xi[:, u_end:u_end + 1]
 
-    def decode(self, z):
-        xi = self.g_theta(z)
+    def decode(self, xi):
         s, u, t = self.split(xi)
 
         if self.beta_mode == "sigmoid":
@@ -387,7 +368,7 @@ class RelaxedSAS(nn.Module):
             active = (margin > 0).to(gate.dtype)
             beta = s * gate
             beta_hard = s * active
-            return {"eps": z, "xi": xi, "s": s, "u": u, "t": t, "margin": margin,
+            return {"eps": xi, "xi": xi, "s": s, "u": u, "t": t, "margin": margin,
                     "gate": gate, "active": active, "beta": beta,
                     "beta_hard": beta_hard}
 
@@ -396,7 +377,7 @@ class RelaxedSAS(nn.Module):
             gate = F.relu(margin)
             active = (margin > 0).to(gate.dtype)
             beta = s * gate
-            return {"eps": z, "xi": xi, "s": s, "u": u, "t": t, "margin": margin,
+            return {"eps": xi, "xi": xi, "s": s, "u": u, "t": t, "margin": margin,
                     "gate": gate, "active": active, "beta": beta,
                     "beta_hard": beta}
 
@@ -407,7 +388,7 @@ class RelaxedSAS(nn.Module):
         gate = group_gate[:, self.group_ids]
         active = group_active[:, self.group_ids]
         beta = s * gate
-        return {"eps": z, "xi": xi, "s": s, "u": u, "t": t, "margin": margin,
+        return {"eps": xi, "xi": xi, "s": s, "u": u, "t": t, "margin": margin,
                 "gate": gate, "active": active, "group_margin": group_margin,
                 "group_gate": group_gate, "group_active": group_active,
                 "group_ids": self.group_ids, "beta": beta, "beta_hard": beta}
@@ -497,9 +478,7 @@ def build_flow_vi(
     beta_mode="sigmoid",
     group_ids=None,
     group_sizes=None,
-    K_q=8,
-    K_g=8,
-    K_flow=None,
+    K_flow=16,
     coupling_type="semantic",
     conditioner_type="mlp",
     hidden_units=64,
@@ -515,14 +494,8 @@ def build_flow_vi(
         device=X.device,
     )
 
-    K_q = int(K_q)
-    K_g = int(K_g)
-    if K_q < 1 or K_g < 1:
-        raise ValueError("K_q and K_g must both be positive; the single-flow depth is K_q + K_g.")
-    if K_flow is None:
-        K_flow = K_q + K_g
-    elif int(K_flow) != K_q + K_g:
-        raise ValueError("K_flow must equal K_q + K_g.")
+    if K_flow < 1 and coupling_type != "meanfield":
+        raise ValueError("K_flow must be positive for coupling flows")
 
     q0 = NBase(dim=dim, init_loc=0.0, init_log_scale=-2.5)
 
@@ -543,7 +516,8 @@ def build_flow_vi(
         y=y,
         sigma2=sigma2,
         tau=tau,
-        g_theta=Identity(s_dim=s_dim, u_dim=u_dim),
+        s_dim=s_dim,
+        u_dim=u_dim,
         family=family,
         beta_mode=beta_mode,
         group_ids=gids,

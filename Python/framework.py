@@ -554,8 +554,7 @@ def simflow_stagewise(
     show_start=True,
     show_final=True,
     tau_end=0.40,
-    K_q=8,
-    K_g=8,
+    K_flow=16,
     schedule_cfg: Optional[StagewiseAnnealConfig] = None,
     split_cfg: Optional[SplitConfig] = None,
     save_cfg: Optional[SaveConfig] = None,
@@ -586,12 +585,7 @@ def simflow_stagewise(
     if compare_mcmc:
         mcmc_ref, mcmc_info = read_mcmc_ref_auto(mcmc_root, sim_info, mcmc_setting, mcmc_seed)
 
-    K_q = int(K_q)
-    K_g = int(K_g)
-    if K_q < 1 or K_g < 1:
-        raise ValueError("K_q and K_g must both be positive; the single-flow depth is K_q + K_g.")
-    K_total = K_q + K_g
-    effective_layers = 0 if coupling_type == "meanfield" else K_total
+    effective_layers = 0 if coupling_type == "meanfield" else int(K_flow)
     transforms_per_layer = {
         "meanfield": 0,
         "semantic": 3,
@@ -610,16 +604,12 @@ def simflow_stagewise(
         "num_hidden_layers": int(num_hidden_layers),
         "scale_clip": float(scale_clip),
         "affine_layers_per_step": int(affine_layers_per_step),
-        "K_q": K_q,
-        "K_g": K_g,
         "K_flow": effective_layers,
-        "requested_layer_sum": K_total,
         "reported_layers": effective_layers,
         "transforms_per_layer": transforms_per_layer,
         "total_coupling_transforms": effective_layers * transforms_per_layer,
         "reported_structure": "single_flow",
         "implementation_structure": "single_flow",
-        "structure_note": "K_q and K_g are retained as positive compatibility fields; only their sum sets posterior-flow depth.",
     }
     run_manifest = {
         "experiment_group": experiment_group,
@@ -645,8 +635,7 @@ def simflow_stagewise(
         beta_mode=beta_mode,
         group_ids=group_ids,
         group_sizes=group_sizes,
-        K_q=K_q,
-        K_g=K_g,
+        K_flow=effective_layers,
         coupling_type=coupling_type,
         conditioner_type=conditioner_type,
         hidden_units=hidden_units,

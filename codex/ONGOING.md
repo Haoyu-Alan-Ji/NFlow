@@ -4,13 +4,13 @@
 
 ## NF28-experiment1 · 浅层后验及结构 estimand
 
-已从根目录 PDF 找到 seed 569 的 selected best pair，joint SKL 0.167，边际 0.062/0.090。原记忆的 20 replicates、Active SKL 均值/中位 0.203/0.200、Zero JS 均值 0.0298 及八条 50,000/10,000 MH 协议仍需原始材料支持。HEAD 中的 BNN ESS 可以使用 matched decoder，但样本、算法和论文 MH 的绑定待查。
+已从 [BNN 成图](../figures/bnn/best_true_pair_joint_density.pdf) 找到 seed 569 的 selected best pair，joint SKL 0.167，边际 0.062/0.090。原记忆的 20 replicates、Active SKL 均值/中位 0.203/0.200、Zero JS 均值 0.0298 及八条 50,000/10,000 MH 协议仍需原始材料支持。浅层 v2 包给出 matched ESS 和成图规则。默认四链 6,000/1,000，正式输出实际使用的采样器与预算仍待逐链记录确认。
 
 科学问题是 predictor 和 unit 的 slab-only strength、effective strength 与 inclusion 如何在 label switching、ReLU 重参数化及参考误差下稳定估计。原讨论考虑按同一 likelihood/prior 比较 matched reference、限定 conditional-active 样本、报告 split-R-hat/ESS 与函数一致性，并用联合事件验证依赖。早期 attention、spline 和 unit ablation 已有归档，需与最终浅层 IAF 协议分别看。下一次讨论可从定位 seed manifest、合适的 group functional 与选图规则开始。
 
 ## NF29-experiment2 · 深 MLP 与弱信息塌缩
 
-已确认汇总的 low SNR 和 $p=4000$ 的函数恢复接近空模型，baseline/paired product 有更好的函数恢复，paired product 的 TPR 仍低。训练样本约 4000 的 high-dimensional 实验中 $p$ 约等于训练样本数。历史 fan-in pilot 的具体日志与改善幅度尚缺来源，HEAD 的 q0 初始化实现可供解释和对照。现有 $p=50$ 历史结果和早期 10-seed、600 样本、200/240 fits 规划需与最终四主场景及 20 replicates 分开理解。
+已确认汇总的 low SNR 和 $p=4000$ 的函数恢复接近空模型，baseline/paired product 有更好的函数恢复，paired product 的 TPR 仍低。训练样本约 4000 的 high-dimensional 实验中 $p$ 约等于训练样本数。历史 fan-in pilot 的具体日志与改善幅度尚缺来源，HEAD 的 q0 初始化实现可供解释和对照。240-fit 包确认了包括 $p=50$ 和 shallow predictor 的六种配置，每种有 20 个 seeds。论文实际呈现的场景仍待最终稿确认。
 
 讨论中的候选机制包括较宽初始 slab、dead ReLU、门控从 all-on 切换时的预测尺度、负 margin 平坦区、结构 prior 和变分/优化误差。保留原始 DGP、split、seed、counterfactual 和真值效应定义后，才可比较 dense、latent mean-field 与 IAF、q0 initialization 与真正 dimension-aware prior。此前提出按层记录 margins、activation variance、dead-unit/gradient 比例和 ELBO 项。Paired-product 的函数/PIP 差异仍需检查 joint draws、硬选后预测及 $f_{\rm raw}$ 各分量。Baseline 在 200 个特征仅 10 active，应再看 precision、FDP、选中数量和 exact support。
 
@@ -18,7 +18,7 @@
 
 10 月稿报告 20-replicate baseline，11 月历史评审指出 appendix 缺失、baseline estimand 与 tuning 可比性、两类 DGP 覆盖、弱信号/高维失败、role ordering 与 smooth gate 消融、预测 NLL/calibration 和真实数据缺口。已见汇总支持 baseline 的六个 comparator 各 20 成功，SS-GL/GHS 的 predictor 指标缺失。论文运行环境、最终原始结果、各对照的公平计时和最终会议决定仍待原件。备选 DART、sparse SBART、Bayesian-TPNN、以及更多 nonlinear DGP 是历史讨论提议。
 
-继续点是确认最新版作者稿、评审原件和 venue 决定，再逐一把核心主张连到定义、证明、匹配结果与失败边界。已有 `file/methid.tex` 的 longitudinal/attention-spline 段落是历史草案。两篇主线的稿件与实验由各自主张对应。
+继续点是确认最新版作者稿、评审原件和 venue 决定，再逐一把核心主张连到定义、证明、匹配结果与失败边界。已有 `papers/notes/methid.tex` 的 longitudinal/attention-spline 段落是历史草案。两篇主线的稿件与实验由各自主张对应。
 
 ## NF31-NN revise · 通用先验、门控和计数
 

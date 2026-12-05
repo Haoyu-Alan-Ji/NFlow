@@ -1,7 +1,0 @@
-"setting","family","method","seed","n_train","p","benchmark_sweeps","target_sweeps","warmup_target","thin_target","draws_if_full_run","measured_s","multiplier","projected_MH_s","input_csv"
-"AR(1) rho=0.25","gaussian","MH hard-DSS (projected)",400,96,100,1000,50000,10000,10,4000,2.58,50,129,"E:/positron/NFlow/AAAI27_rebuttal_verified/results/_mcmc_original_R/baseline_rho0.25/seed_400/r_input.csv"
-"AR(1) rho=0.50","gaussian","MH hard-DSS (projected)",400,96,100,1000,50000,10000,10,4000,2.58,50,129,"E:/positron/NFlow/AAAI27_rebuttal_verified/results/_mcmc_original_R/baseline_rho0.5/seed_400/r_input.csv"
-"AR(1) rho=0.75","gaussian","MH hard-DSS (projected)",400,96,100,1000,50000,10000,10,4000,2.56,50,128,"E:/positron/NFlow/AAAI27_rebuttal_verified/results/_mcmc_original_R/baseline_rho0.75/seed_400/r_input.csv"
-"Poisson","poisson","MH hard-DSS (projected)",400,96,100,1000,50000,10000,10,4000,3.47,50,173.5,"E:/positron/NFlow/AAAI27_rebuttal_verified/results/_mcmc_original_R/poisson_baseline/seed_400/r_input.csv"
-"Boston +12 noise","gaussian","MH hard-DSS (projected)",400,303,25,1000,50000,10000,10,4000,0.52,50,26,"E:/positron/NFlow/AAAI27_rebuttal_verified/results/_mcmc_original_R/boston_noise12/seed_400/r_input.csv"
-"GSE32448 +30 noise","logistic","MH hard-DSS (projected)",400,48,70,1000,50000,10000,10,4000,2.81,50,140.5,"E:/positron/NFlow/AAAI27_rebuttal_verified/results/_mcmc_original_R/logistic_gse32448_tumor_genes40_noise30/seed_400/r_input.csv"
