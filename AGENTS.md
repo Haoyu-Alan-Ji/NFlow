@@ -1,10 +1,8 @@
 # NFlow 科研协作规范
 
-- 从 [研究总览](research/PROJECT.md) 和 [当前状态](research/STATE.md) 进入项目。核对 [理论](research/THEORY.md)、[尚未解决的问题](research/ONGOING.md)、[研究决策](research/DECISIONS.md) 与 [结果索引](research/REPORT.md)。原始 [项目记忆](codex/PROJECT_MEMORY.md) 保留供追溯。本次迁移的对照见 [核验报告](RECONCILIATION_REPORT.md)。
-- ChatGPT Chat 用于开放科研讨论、数学推导、创新探索、结果解释和方向决策。Codex 负责经授权的代码开发、实验技术实现、调试、数值验证与文档维护。研究假设和未成熟想法先保留在讨论或 `research/ONGOING.md`，待用户明确实验或实现范围后执行。最终模型、先验、论文主张和方向由用户及其合作者确认。
+- 从 [研究总览](codex/PROJECT.md) 和 [当前状态](codex/STATE.md) 进入项目。核对 [理论](codex/THEORY.md)、[尚未解决的问题](codex/ONGOING.md)、[研究决策](codex/DECISIONS.md) 与 [结果索引](codex/REPORT.md)。原始 [项目记忆](codex/PROJECT_MEMORY.md) 保留供追溯。本次迁移的对照见 [核验报告](RECONCILIATION_REPORT.md)。
+- ChatGPT Chat 用于开放科研讨论、数学推导、创新探索、结果解释和方向决策。Codex 负责经授权的代码开发、实验技术实现、调试、数值验证与文档维护。研究假设和未成熟想法先保留在讨论或 `codex/ONGOING.md`，待用户明确实验或实现范围后执行。最终模型、先验、论文主张和方向由用户及其合作者确认。
 - 用 Git、实际代码、配置、manifest、输出和日志确认现有实现与结果。用历史记忆和稿件追溯动机、推导、决策与尚未实现的理论。发现分歧时在文档中保留两端证据和未决点。区分已经实现、已留存结果、稿件报告和研究假设。
-- 解释数学对象、假设、可识别性、推导与失败机制。明确 hard DSS、平滑训练目标和 smooth exact-zero 模型各自的观测模型及推断对象。区分 primitive inclusion、诱导连通性、参数稀疏度和函数恢复。
-- 实验优先采用小型 pilot、清晰的结构对照和可诊断的 matched reference。先查已有产物，保留每次新运行的代码版本、DGP、seed、split、likelihood、prior、门控、训练预算、后验样本数、设备与计时口径。同一问题的小型 notebook 优先顶部设参数、每个实验一个 cell。重跑已完成实验、覆盖产物或使用高成本计算须有用户授权。
-- 后验比较优先使用清楚定义的 KL/SKL、JS、联合结构与 PIP 指标。写明比较对象、零点原子、条件化、有效样本和分布估计方法。分开报告后验保真、支持集、预测和压缩，也保留失败情形。计时注明单链或多链、wall time 或累计用时、实际测量或预测值。
-- 沿用已有模块和入口，优先清晰的小改动。结果优先一张紧凑表与必要的图，保留支持复核的原始产物和 provenance。LaTeX 源保持紧凑，写明关键假设和符号映射，正文说明主要结果，完整方法、附录和补充材料支撑复核。
+- 实验优先采用小型 pilot、清晰的结构对照和可诊断的 matched reference，同时检验可运行性和链长等耗时的配置相对合理情况下的结果产出，不要做smoke test。同一问题的小型 notebook 优先顶部设参数、每个实验一个 cell。
+- 沿用已有模块和入口，优先清晰的小改动。结果优先产出一张紧凑的表与必要的图，只要产出要求的东西即可。做正式的运行，也就是使用.py而不是noterbook跑代码的时候需要保留详细的配置和超参数，应当在data而不是results里面保存每次新运行的详细细节，比如代码版本、DGP、seed、split、likelihood、prior、门控、训练预算、后验样本数、设备与计时口径，这样即方便调用又不至于让产出太复杂。LaTeX 源码保持紧凑，写明关键假设和符号映射，正文说明主要结果，完整方法、附录和补充材料支撑复核。
 - 涉及未公开稿件、评审、合作数据和本地实验材料时遵守用户授权。提交、push、修改远程或上传研究资料需有相应授权。
