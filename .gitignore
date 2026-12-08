@@ -8,6 +8,13 @@
 # Keep aggregated results under version control
 !results/
 
+# Camera-ready seed 400 run files live under data/ratflow/.
+/results/ratflow/camera_ready_preflight_seed400/
+/results/ratflow/tuning_seed400/
+/results/ratflow/camera_ready_100C/*
+!/results/ratflow/camera_ready_100C/experiment_matrix.csv
+!/results/ratflow/camera_ready_100C/experiment_matrix.md
+
 # Archives and logs
 *.tgz
 *.out

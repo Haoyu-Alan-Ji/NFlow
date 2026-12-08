@@ -2,6 +2,12 @@
 
 基线为 2026-12-03 的本地核验。这里的数值直接转录自现有表或图；每种结果沿用其运行协议和统计对象。代码、训练和 Git 位置见 [STATE](STATE.md)。
 
+## RAT-Flow Camera Ready · seed 400
+
+最终确认的 11 个设置共 28 个拟合，每个拟合抽取 5,000 个后验样本。这个 seed 上，RAT-Flow 的成对 SKL 在 11 个设置中均低于传统 MFVB-DSS，边际 SKL 在其中 10 个设置中较低。弱信号是唯一例外，RAT 与 MFVB 的边际 SKL 分别为 0.245 和 0.187。[配置与实测结果总表](../results/ratflow/camera_ready_100C/experiment_matrix.md) · [完整数值与参数 CSV](../results/ratflow/camera_ready_100C/experiment_matrix.csv)
+
+本机的预实验、参考链和计时记录位于 `data/ratflow/camera_ready_preflight_seed400/`。调参和初始化对照的阶段性汇总位于 `data/ratflow/camera_ready_tuning_seed400/`。最终配置与对应的 seed 400 数值以总表为准。
+
 ## RAT-Flow 原始基准
 
 补充表确认了 Gaussian 五环境、400–499 和 60/20/20 split。Baseline 为 $n=160,p=100$、10 active、$\sigma^2=1$；low-SNR 为 $\sigma^2=10$，weak signal 幅度 0.1–0.5；大样本和高维分别为 1000×100 和 100×500。Supplement 的四个配置在五环境均有 $N=100$。原有 `postprocess_tables` 也保存 ablation、partition、sensitivity 和逐 seed metrics。来源为 [原始实验 manifest](../results/ratflow/submission/experiment_manifest.csv)、[补充结果](../results/ratflow/submission/posterior_support_summary.csv) 和 [旧结果目录](../results/ratflow/postprocess_tables/)。
@@ -19,7 +25,7 @@
 
 RAT 的 [seed 429 联合密度图](../figures/ratflow/last_recovery/n160p100/fig1_true_active_joint_density.png) 展示选出的已知 active 对，候选选择、变量及 PIP 对照在 [selected figure specs](../results/ratflow/posterior_figure_candidates/n160p100_last/selected_figure_specs.csv)。另有 marginal、PIP、selection 与 local recovery check 成品。
 
-## AAAI rebuttal 已落盘结果
+## AAAI rebuttal 原稿的历史结果
 
 下列比较表均为 seed 400。列中的 marginal/pairwise SKL 是相对于 R ESS 的跨目标描述；代码按 truth-active 变量或 pair 做 KDE，再取成功估计值的中位数，Zero JS 对应 truth-inactive PIP 的 Bernoulli JS。联合 SW2 对 active vector 做投影。Real-data 表改按已知特征来源报告（original-feature SKL 和注入噪声的 known-zero JS）。这些指标的 estimand 和参考协议见 [THEORY](THEORY.md)。
 
