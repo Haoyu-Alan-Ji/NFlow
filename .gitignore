@@ -14,6 +14,21 @@
 /results/ratflow/camera_ready_100C/*
 !/results/ratflow/camera_ready_100C/experiment_matrix.csv
 !/results/ratflow/camera_ready_100C/experiment_matrix.md
+!/results/ratflow/camera_ready_100C/paper_tables/
+/results/ratflow/camera_ready_100C/paper_tables/*
+!/results/ratflow/camera_ready_100C/paper_tables/table[1-5]_*.csv
+!/results/ratflow/camera_ready_100C/paper_tables/table[1-5]_*.md
+!/results/ratflow/camera_ready_100C/paper_tables/figure_pairwise_candidates.csv
+!/results/ratflow/camera_ready_100C/paper_tables/camera_ready_tables.tex
+!/results/ratflow/camera_ready_100C/config_audit/
+/results/ratflow/camera_ready_100C/config_audit/*
+!/results/ratflow/camera_ready_100C/config_audit/configuration_comparison.csv
+!/results/ratflow/camera_ready_100C/config_audit/configuration_comparison.md
+!/results/ratflow/camera_ready_100C/config_audit/setting_summary.csv
+!/results/ratflow/camera_ready_100C/config_audit/setting_summary.md
+!/results/ratflow/camera_ready_100C/config_audit/reference_audit.md
+!/results/ratflow/camera_ready_100C/config_audit/runtime_audit.md
+!/results/ratflow/camera_ready_100C/config_audit/selected_checkpoints.csv
 
 # Archives and logs
 *.tgz

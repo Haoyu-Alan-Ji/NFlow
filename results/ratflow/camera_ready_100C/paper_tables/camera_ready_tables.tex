@@ -1,0 +1,216 @@
+% NFlow camera-ready experiments. All five tables and their values are in this file.
+% Standalone preview: select camera_ready_tables.tex as the Overleaf Main document.
+% To embed in an existing manuscript, put the following line in its document body:
+%   \begingroup\def\NFlowTablesInManuscript{}\input{camera_ready_tables}\endgroup
+% The embedded tables use the manuscript's width, numbering and captions.
+% No extra packages, external CSV files or shell escape are required.
+%
+% Data: formal MSI camera_ready_100C run, simulation seeds 400--499;
+% Boston Housing and GSE32448 each use the frozen seed-400 fit.
+% Precision and intervals follow table1_baseline.md through table5_selection.md.
+
+\ifdefined\NFlowTablesInManuscript
+  \let\NFnextpage\relax
+  \let\NFfinish\relax
+\else
+  \documentclass[10pt,letterpaper]{article}
+  \setlength{\textwidth}{7.1in}
+  \setlength{\oddsidemargin}{-0.30in}
+  \setlength{\textheight}{9.4in}
+  \setlength{\topmargin}{-0.6in}
+  \setlength{\headheight}{0pt}
+  \setlength{\headsep}{0pt}
+  \setlength{\footskip}{24pt}
+  \newcommand{\NFnextpage}{\clearpage}
+  \newcommand{\NFfinish}{\end{document}}
+  \begin{document}
+\fi
+
+\begingroup
+\newcommand{\NFformat}{\fontsize{8}{10}\selectfont
+  \setlength{\tabcolsep}{0.7pt}\renewcommand{\arraystretch}{1.06}}
+\newcommand{\NFCI}[3]{\shortstack[c]{#1\\{\fontsize{7}{8}\selectfont [#2,\,#3]}}}
+\newcommand{\NFhead}[1]{{\bfseries\shortstack[c]{#1}}}
+\newcommand{\NFtop}{\noalign{\hrule height .7pt\vskip 3pt}}
+\newcommand{\NFmid}{\noalign{\vskip 2pt\hrule height .35pt\vskip 2pt}}
+\newcommand{\NFbottom}{\noalign{\vskip 2pt\hrule height .7pt}}
+\newcommand{\NFpanel}[2]{\noalign{\vskip 4pt}\multicolumn{#1}{@{}l}{\bfseries #2}\\}
+\newcommand{\NFgroup}[2]{\noalign{\vskip 2pt}\multicolumn{#1}{@{}l}{\itshape #2}\\}
+\newcommand{\NFnote}[1]{\par\vspace{4pt}{\raggedright\fontsize{8}{10}\selectfont #1\par}}
+\begin{table*}[!htbp]
+\centering\NFformat
+\caption{Gaussian baseline. Posterior recovery and computational cost.}\label{tab:nflow-baseline}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{8}{c}@{}}
+\NFtop
+ & \multicolumn{4}{c}{Posterior recovery} & \multicolumn{4}{c}{Computation} \\
+\NFhead{Method} & \NFhead{Pairwise\\SKL $\downarrow$} & \NFhead{Marginal\\SKL $\downarrow$} & \NFhead{Marginal\\$W_1$ $\downarrow$} & \NFhead{PIP\\RMSE $\downarrow$} & \NFhead{Fit\\(s)} & \NFhead{5,000 draws\\(s)} & \NFhead{Total\\(s)} & \NFhead{Peak RSS\\(MiB)} \\
+\NFmid
+\shortstack[l]{Traditional\\MFVB-DSS} & \NFCI{0.1687}{0.161}{0.1767} & \NFCI{0.082}{0.0783}{0.0857} & \NFCI{0.0232}{0.0223}{0.0241} & \NFCI{0.0672}{0.0592}{0.076} & \NFCI{12.105}{10.488}{16.063} & \NFCI{0.0223}{0.0198}{0.0254} & \NFCI{12.13}{10.502}{16.095} & \NFCI{414.5}{414.4}{414.6} \\
+Generic affine & NA & NA & NA & NA & NA & NA & NA & NA \\
+RAT-Flow & \NFCI{0.4861}{0.2672}{0.785} & \NFCI{0.1987}{0.1321}{0.3003} & \NFCI{0.0404}{0.0339}{0.049} & \NFCI{0.1278}{0.0902}{0.1722} & \NFCI{20.928}{19.882}{21.682} & \NFCI{0.2017}{0.1888}{0.22} & \NFCI{21.13}{20.173}{21.949} & \NFCI{464.1}{461.4}{465.7} \\
+\shortstack[l]{Thinner /\\signal-partition} & NA & NA & NA & NA & NA & NA & NA & NA \\
+MCMC (MH) & --- & --- & --- & --- & --- & --- & 127.4 & 987.6 \\
+\NFbottom\end{tabular*}
+\NFnote{100 simulation seeds (400--499). Recovery and selection are means across seeds. Times and peak RSS are medians. Brackets give paired-seed 95\% percentile bootstrap intervals (5,000 resamples).}
+\NFnote{Within each seed, pairwise SKL is the median valid score over ten prespecified active--active pairs. Marginal $W_1$ is the median coordinate-wise empirical Wasserstein-1 distance over the true active coefficients, including posterior draws at zero. SKL and $W_1$ use the matched R ESS posterior. PIP RMSE uses the true 0/1 support.}
+\NFnote{Fit includes checkpoint evaluation. Sampling covers 5,000 posterior draws. VI total is formed within seed; peak RSS is measured for the fit and draw process. MH uses the formal seed-400 Metropolis--Hastings benchmark. Total sums wall times over eight chains, including warmup and any extensions. MH peak memory is the largest benchmark job-step MaxRSS.}
+\NFnote{NA denotes the two architectures absent from the formal baseline run. A dash marks an inapplicable or unevaluated entry.}
+\end{table*}
+\NFnextpage
+\begin{table*}[!htbp]
+\centering\NFformat
+\caption{Robustness to predictor correlation and outcome family.}\label{tab:nflow-robustness}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{8}{c}@{}}
+\NFtop
+ & \multicolumn{4}{c}{Posterior recovery} & \multicolumn{4}{c}{Computation} \\
+\NFhead{Method} & \NFhead{Pairwise\\SKL $\downarrow$} & \NFhead{Marginal\\SKL $\downarrow$} & \NFhead{Marginal\\$W_1$ $\downarrow$} & \NFhead{PIP\\RMSE $\downarrow$} & \NFhead{Fit\\(s)} & \NFhead{5,000 draws\\(s)} & \NFhead{Total\\(s)} & \NFhead{Peak RSS\\(MiB)} \\
+\NFmid
+\NFpanel{9}{A. Correlated predictors}
+\NFgroup{9}{$\rho=0.25$}
+\shortstack[l]{Traditional\\MFVB-DSS} & \NFCI{0.1855}{0.1744}{0.1982} & \NFCI{0.0913}{0.0849}{0.0982} & \NFCI{0.0254}{0.0241}{0.0268} & \NFCI{0.0634}{0.0565}{0.071} & \NFCI{11.976}{10.331}{14.915} & \NFCI{0.019}{0.018}{0.0209} & \NFCI{11.991}{10.355}{14.941} & \NFCI{414.5}{414.3}{414.7} \\
+RAT-Flow & \NFCI{0.3324}{0.2179}{0.5466} & \NFCI{0.1706}{0.1227}{0.2566} & \NFCI{0.0416}{0.0369}{0.0489} & \NFCI{0.0733}{0.0563}{0.0946} & \NFCI{27.18}{24.841}{30.578} & \NFCI{0.1205}{0.1064}{0.145} & \NFCI{27.598}{25.014}{31.307} & \NFCI{466.4}{464.4}{468.1} \\
+\NFgroup{9}{$\rho=0.50$}
+\shortstack[l]{Traditional\\MFVB-DSS} & \NFCI{0.2915}{0.2639}{0.3219} & \NFCI{0.1387}{0.1261}{0.1558} & \NFCI{0.0347}{0.0325}{0.0371} & \NFCI{0.0683}{0.0602}{0.0772} & \NFCI{10.144}{8.781}{11.626} & \NFCI{0.0187}{0.0179}{0.0195} & \NFCI{10.162}{8.796}{11.647} & \NFCI{414.3}{414.1}{414.5} \\
+RAT-Flow & \NFCI{0.3475}{0.316}{0.38} & \NFCI{0.1729}{0.1614}{0.1844} & \NFCI{0.0446}{0.0425}{0.0467} & \NFCI{0.0705}{0.0583}{0.083} & \NFCI{22.713}{21.859}{25.855} & \NFCI{0.1075}{0.0959}{0.1204} & \NFCI{22.895}{22.004}{26.013} & \NFCI{463.7}{461.7}{466.5} \\
+\NFgroup{9}{$\rho=0.75$}
+\shortstack[l]{Traditional\\MFVB-DSS} & \NFCI{1.309}{1.051}{1.663} & \NFCI{0.5435}{0.4722}{0.6291} & \NFCI{0.0727}{0.067}{0.0789} & \NFCI{0.1194}{0.107}{0.1321} & \NFCI{10.385}{9.14}{11.764} & \NFCI{0.0195}{0.019}{0.0207} & \NFCI{10.405}{9.164}{11.778} & \NFCI{414.4}{414.3}{414.5} \\
+RAT-Flow & \NFCI{1.397}{1.128}{1.748} & \NFCI{0.6036}{0.5022}{0.7244} & \NFCI{0.0842}{0.0761}{0.0935} & \NFCI{0.1327}{0.1181}{0.1473} & \NFCI{25.799}{23.4}{28.081} & \NFCI{0.1088}{0.0995}{0.1232} & \NFCI{26.467}{23.605}{28.369} & \NFCI{466.8}{463.2}{468.5} \\
+\NFpanel{9}{B. Outcome family}
+\NFgroup{9}{Poisson}
+\shortstack[l]{Traditional\\MFVB-DSS} & \NFCI{0.8175}{0.7147}{0.9388} & \NFCI{0.4779}{0.4453}{0.5116} & \NFCI{0.0093}{0.0077}{0.011} & \NFCI{0.2939}{0.2904}{0.2974} & \NFCI{10.507}{8.821}{12.102} & \NFCI{0.021}{0.0192}{0.0239} & \NFCI{10.528}{8.84}{12.126} & \NFCI{415.5}{415.3}{415.6} \\
+RAT-Flow & \NFCI{2.71}{2.201}{3.261} & \NFCI{1.109}{0.9349}{1.314} & \NFCI{0.0127}{0.0106}{0.0151} & \NFCI{0.2985}{0.2947}{0.3025} & \NFCI{22.437}{20.786}{24.031} & \NFCI{0.1044}{0.0902}{0.1137} & \NFCI{22.557}{20.878}{24.118} & \NFCI{465.5}{462.3}{467.4} \\
+\NFgroup{9}{Synthetic logistic}
+\shortstack[l]{Traditional\\MFVB-DSS} & \NFCI{9.514}{9.081}{9.933} & \NFCI{5.887}{5.471}{6.32} & \NFCI{0.825}{0.7387}{0.9145} & \NFCI{0.2517}{0.2459}{0.2571} & \NFCI{6.047}{5.602}{6.882} & \NFCI{0.0201}{0.0193}{0.0209} & \NFCI{6.066}{5.62}{6.906} & \NFCI{415}{414.9}{415.1} \\
+RAT-Flow & \NFCI{6.926}{6.325}{7.542} & \NFCI{3.817}{3.312}{4.363} & \NFCI{0.7753}{0.6921}{0.8651} & \NFCI{0.2634}{0.2552}{0.2712} & \NFCI{81.19}{79.98}{82.448} & \NFCI{0.5904}{0.5672}{0.6093} & \NFCI{81.766}{80.461}{83.024} & \NFCI{523.8}{522.6}{525} \\
+\NFbottom\end{tabular*}
+\NFnote{100 scheduled seeds per setting. Recovery and selection are means across seeds. Times and peak RSS are medians. Brackets give paired-seed 95\% percentile bootstrap intervals (5,000 resamples). Both Poisson pairwise SKL entries use the 94 paired seeds with a valid RAT-Flow pairwise KDE score.}
+\NFnote{Within each seed, pairwise SKL is the median valid score over ten prespecified active--active pairs. Marginal $W_1$ is the median coordinate-wise empirical Wasserstein-1 distance over the true active coefficients, including posterior draws at zero. SKL and $W_1$ use the matched R ESS posterior. PIP RMSE uses the true 0/1 support.}
+\NFnote{Fit includes checkpoint evaluation. Sampling covers 5,000 posterior draws. VI total is formed within seed; peak RSS is measured for the fit and draw process.}
+\end{table*}
+\NFnextpage
+\begin{table*}[!htbp]
+\centering\NFformat
+\caption{Real-world applications. Posterior recovery, held-out prediction and computation.}\label{tab:nflow-realworld}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{8}{c}@{}}
+\NFtop
+\NFpanel{10}{Posterior recovery and held-out prediction}
+\NFhead{Dataset} & \NFhead{Method} & \NFhead{Pairwise\\SKL $\downarrow$} & \NFhead{Marginal\\SKL $\downarrow$} & \NFhead{Marginal\\$W_1$ $\downarrow$} & \NFhead{PIP\\RMSE $\downarrow$} & \NFhead{Test\\MSE $\downarrow$} & \NFhead{Test\\NLL $\downarrow$} & \NFhead{Test\\AUROC $\uparrow$} & \NFhead{Test\\AUPRC $\uparrow$} \\
+\NFmid
+Boston Housing & Traditional MFVB-DSS & 0.9187 & 0.3989 & 0.0042 & --- & 0.3164 & NA & --- & --- \\
+ & RAT-Flow & 0.729 & 0.4983 & 0.0123 & --- & 0.3207 & NA & --- & --- \\
+ & MCMC (MH) & --- & --- & --- & --- & --- & --- & --- & --- \\
+GSE32448 & Traditional MFVB-DSS & 7.331 & 5.061 & 0.4857 & --- & --- & 0.6134 & 0.8594 & 0.9219 \\
+ & RAT-Flow & 1.121 & 0.4952 & 0.325 & --- & --- & 0.4951 & 0.8125 & 0.826 \\
+ & MCMC (MH) & --- & --- & --- & --- & --- & --- & --- & --- \\
+\NFbottom\end{tabular*}
+\par\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{4}{c}@{}}
+\NFtop
+\NFpanel{6}{Computation}
+\NFhead{Dataset} & \NFhead{Method} & \NFhead{Fit\\(s)} & \NFhead{5,000 draws\\(s)} & \NFhead{Total\\(s)} & \NFhead{Peak RSS\\(MiB)} \\
+\NFmid
+Boston Housing & Traditional MFVB-DSS & 8.918 & 0.005 & 8.923 & 409.3 \\
+ & RAT-Flow & 44.942 & 0.0624 & 45.005 & 429.5 \\
+ & MCMC (MH) & --- & --- & 79.386 & 544.5 \\
+GSE32448 & Traditional MFVB-DSS & 8.469 & 0.0149 & 8.484 & 414 \\
+ & RAT-Flow & 25.807 & 5.032 & 39.308 & 451 \\
+ & MCMC (MH) & --- & --- & 134.2 & 818.5 \\
+\NFbottom\end{tabular*}
+\NFnote{One frozen seed-400 fit per method and dataset. SKL and $W_1$ use the matched R ESS posterior. $W_1$ is the median empirical distance over the original predictors, including draws at zero.}
+\NFnote{Boston reports test MSE. Its frozen protocol did not define test NLL (NA). For GSE, AUROC and average precision (AUPRC) use held-out tumor labels and posterior predictive probabilities. Original predictor support is unknown, so PIP RMSE is undefined. Table~\ref{tab:nflow-selection} reports negative controls. MH prediction scores were not saved.}
+\NFnote{Fit includes checkpoint evaluation. Sampling covers 5,000 posterior draws. VI total is formed within seed; peak RSS is measured for the fit and draw process. GSE RAT-Flow total includes its MFVB initialization fit once. MH uses the formal seed-400 Metropolis--Hastings benchmark. Total sums wall times over eight chains, including warmup and any extensions. MH peak memory is the largest benchmark job-step MaxRSS.}
+\end{table*}
+\NFnextpage
+\begin{table*}[!htbp]
+\centering\NFformat
+\caption{Architecture comparison under weak signal, low SNR and high dimension.}\label{tab:nflow-challenging}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{8}{c}@{}}
+\NFtop
+ & \multicolumn{4}{c}{Posterior recovery} & \multicolumn{4}{c}{Computation} \\
+\NFhead{Method} & \NFhead{Pairwise\\SKL $\downarrow$} & \NFhead{Marginal\\SKL $\downarrow$} & \NFhead{Marginal\\$W_1$ $\downarrow$} & \NFhead{PIP\\RMSE $\downarrow$} & \NFhead{Fit\\(s)} & \NFhead{5,000 draws\\(s)} & \NFhead{Total\\(s)} & \NFhead{Peak RSS\\(MiB)} \\
+\NFmid
+\NFgroup{9}{Weak signal}
+\shortstack[l]{Traditional\\MFVB-DSS} & \NFCI{0.3808}{0.3268}{0.442} & \NFCI{0.1281}{0.1094}{0.1484} & \NFCI{0.027}{0.0237}{0.0304} & \NFCI{0.2317}{0.2249}{0.2389} & \NFCI{8.35}{7.448}{9.493} & \NFCI{0.019}{0.0186}{0.0201} & \NFCI{8.374}{7.475}{9.511} & \NFCI{414.4}{414.2}{414.6} \\
+Generic affine & \NFCI{2.148}{1.669}{2.677} & \NFCI{0.7424}{0.6437}{0.8454} & \NFCI{0.0452}{0.0409}{0.0496} & \NFCI{0.2465}{0.2393}{0.2535} & \NFCI{87.627}{82.227}{99.397} & \NFCI{0.271}{0.2482}{0.2862} & \NFCI{87.96}{82.453}{99.683} & \NFCI{490.7}{490.3}{491.1} \\
+RAT-Flow & \NFCI{1.567}{1.159}{2.072} & \NFCI{0.5962}{0.525}{0.6748} & \NFCI{0.0401}{0.0362}{0.0442} & \NFCI{0.245}{0.2378}{0.2522} & \NFCI{59.493}{58.289}{60.084} & \NFCI{0.3466}{0.3357}{0.3739} & \NFCI{59.864}{58.642}{60.593} & \NFCI{479.4}{477.8}{481.8} \\
+\shortstack[l]{Thinner /\\signal-partition} & \NFCI{2.028}{1.561}{2.564} & \NFCI{0.7329}{0.6332}{0.8437} & \NFCI{0.0486}{0.044}{0.0533} & \NFCI{0.2447}{0.2372}{0.2519} & \NFCI{128.1}{120.1}{144.7} & \NFCI{0.3692}{0.3145}{0.3944} & \NFCI{128.5}{120.4}{145.1} & \NFCI{490.9}{490.3}{491.4} \\
+\NFgroup{9}{Low SNR}
+\shortstack[l]{Traditional\\MFVB-DSS} & \NFCI{0.3339}{0.2999}{0.3742} & \NFCI{0.1578}{0.1421}{0.1776} & \NFCI{0.0942}{0.0873}{0.1016} & \NFCI{0.2055}{0.1981}{0.213} & \NFCI{11.76}{9.153}{17.293} & \NFCI{0.0192}{0.0187}{0.02} & \NFCI{11.78}{9.171}{17.321} & \NFCI{414.4}{414.1}{414.6} \\
+Generic affine & \NFCI{0.6012}{0.5121}{0.7058} & \NFCI{0.2951}{0.2546}{0.3399} & \NFCI{0.1248}{0.1169}{0.1333} & \NFCI{0.2123}{0.2041}{0.2206} & \NFCI{355.4}{344}{372.6} & \NFCI{0.4677}{0.4278}{0.5447} & \NFCI{355.8}{344.4}{373.1} & \NFCI{522.9}{522.1}{523.4} \\
+RAT-Flow & \NFCI{0.381}{0.3466}{0.4194} & \NFCI{0.1399}{0.1282}{0.1516} & \NFCI{0.0916}{0.0862}{0.0971} & \NFCI{0.2341}{0.2258}{0.2426} & \NFCI{289.1}{286.6}{291.7} & \NFCI{0.6859}{0.6717}{0.7402} & \NFCI{289.9}{287.3}{292.6} & \NFCI{512.2}{511}{513.4} \\
+\shortstack[l]{Thinner /\\signal-partition} & \NFCI{0.4076}{0.3689}{0.4491} & \NFCI{0.16}{0.1433}{0.1788} & \NFCI{0.104}{0.095}{0.114} & \NFCI{0.2648}{0.2371}{0.3002} & \NFCI{565.5}{553.3}{600.1} & \NFCI{0.6655}{0.5523}{0.7253} & \NFCI{566}{553.8}{601.1} & \NFCI{533.2}{532.6}{534.2} \\
+\NFgroup{9}{High-dimensional ($p>n$)}
+\shortstack[l]{Traditional\\MFVB-DSS} & \NFCI{3.677}{2.695}{4.763} & \NFCI{1.844}{1.337}{2.397} & \NFCI{0.1521}{0.125}{0.1823} & \NFCI{0.0849}{0.0754}{0.0944} & \NFCI{11.22}{9.979}{12.56} & \NFCI{0.0832}{0.0798}{0.0851} & \NFCI{11.306}{10.048}{12.656} & \NFCI{438}{437.8}{438.2} \\
+Generic affine & \NFCI{9.233}{7.601}{10.979} & \NFCI{5.154}{4.132}{6.221} & \NFCI{0.3267}{0.2817}{0.3725} & \NFCI{0.1373}{0.1293}{0.1445} & \NFCI{4176.9}{3904.2}{4621.7} & \NFCI{3.216}{3.12}{3.292} & \NFCI{4180.9}{3907.2}{4623.9} & \NFCI{1154.9}{1146.4}{1160.7} \\
+RAT-Flow & \NFCI{2.876}{2.04}{3.815} & \NFCI{1.608}{1.13}{2.161} & \NFCI{0.1542}{0.1304}{0.1811} & \NFCI{0.0794}{0.07}{0.0888} & \NFCI{2987.4}{2831.4}{3423} & \NFCI{1.923}{1.862}{2.026} & \NFCI{3014.9}{2841.8}{3434.9} & \NFCI{1042.9}{1037.3}{1045.7} \\
+\shortstack[l]{Thinner /\\signal-partition} & \NFCI{9.453}{7.86}{11.124} & \NFCI{5.623}{4.52}{6.808} & \NFCI{0.3436}{0.2927}{0.3951} & \NFCI{0.1396}{0.1318}{0.1471} & \NFCI{5894.8}{5473.5}{6277.6} & \NFCI{3.847}{3.652}{4.167} & \NFCI{5899.3}{5477.2}{6284} & \NFCI{1225.6}{1224.1}{1226.2} \\
+\NFbottom\end{tabular*}
+\NFnote{100 seeds per setting. Recovery and selection are means across seeds. Times and peak RSS are medians. Brackets give paired-seed 95\% percentile bootstrap intervals (5,000 resamples).}
+\NFnote{Within each seed, pairwise SKL is the median valid score over ten prespecified active--active pairs. Marginal $W_1$ is the median coordinate-wise empirical Wasserstein-1 distance over the true active coefficients, including posterior draws at zero. SKL and $W_1$ use the matched R ESS posterior. PIP RMSE uses the true 0/1 support.}
+\NFnote{Fit includes checkpoint evaluation. Sampling covers 5,000 posterior draws. VI total is formed within seed; peak RSS is measured for the fit and draw process. The high-dimensional RAT-Flow total includes the same-seed MFVB initialization fit once.}
+\NFnote{RAT-Flow settings: weak signal $K=16$, $T=0.02$, learning rate $10^{-4}$; low SNR $K=32$, $T=0.075$, learning rate $10^{-4}$; high dimension $K=64$, $T=0.1$, learning rate $5\times10^{-5}$ with MFVB support/slab initialization.}
+\end{table*}
+\NFnextpage
+\begin{table*}[!htbp]
+\centering\NFformat
+\caption{Variable selection in simulations and false inclusion among injected negative controls.}\label{tab:nflow-selection}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{7}{c}@{}}
+\NFtop
+\NFpanel{9}{A. Simulations}
+\NFhead{Setting} & \NFhead{Method} & \NFhead{Brier $\downarrow$} & \NFhead{PIP RMSE $\downarrow$} & \NFhead{TPR $\uparrow$} & \NFhead{FPR $\downarrow$} & \NFhead{AUROC $\uparrow$} & \NFhead{AUPRC $\uparrow$} & \NFhead{Support size} \\
+\NFmid
+\noalign{\vskip 2pt}
+Gaussian & MFVB-DSS & \NFCI{0.0063}{0.0048}{0.0079} & \NFCI{0.0672}{0.0592}{0.076} & \NFCI{0.972}{0.958}{0.984} & \NFCI{0.0046}{0.003}{0.0062} & \NFCI{0.9972}{0.9952}{0.9989} & \NFCI{0.9902}{0.9842}{0.9952} & \NFCI{10.13}{9.95}{10.32} \\
+ & RAT-Flow & \NFCI{0.0598}{0.025}{0.1021} & \NFCI{0.1278}{0.0902}{0.1722} & \NFCI{0.971}{0.958}{0.983} & \NFCI{0.0691}{0.0288}{0.1189} & \NFCI{0.9826}{0.9753}{0.9896} & \NFCI{0.9672}{0.9529}{0.9799} & \NFCI{15.93}{12.29}{20.38} \\
+\noalign{\vskip 2pt}
+$\rho=0.25$ & MFVB-DSS & \NFCI{0.0054}{0.0042}{0.007} & \NFCI{0.0634}{0.0565}{0.071} & \NFCI{0.967}{0.954}{0.978} & \NFCI{0.0026}{0.0014}{0.0039} & \NFCI{0.9982}{0.997}{0.9992} & \NFCI{0.9923}{0.9878}{0.996} & \NFCI{9.9}{9.76}{10.03} \\
+ & RAT-Flow & \NFCI{0.0152}{0.0063}{0.0309} & \NFCI{0.0733}{0.0563}{0.0946} & \NFCI{0.966}{0.953}{0.978} & \NFCI{0.0169}{0.0056}{0.0373} & \NFCI{0.9865}{0.9785}{0.9925} & \NFCI{0.9748}{0.9635}{0.9841} & \NFCI{11.18}{10.15}{13.05} \\
+\noalign{\vskip 2pt}
+$\rho=0.50$ & MFVB-DSS & \NFCI{0.0065}{0.005}{0.0082} & \NFCI{0.0683}{0.0602}{0.0772} & \NFCI{0.965}{0.953}{0.976} & \NFCI{0.004}{0.0027}{0.0056} & \NFCI{0.9965}{0.9945}{0.9982} & \NFCI{0.9886}{0.9836}{0.9934} & \NFCI{10.01}{9.86}{10.16} \\
+ & RAT-Flow & \NFCI{0.0088}{0.0068}{0.011} & \NFCI{0.0705}{0.0583}{0.083} & \NFCI{0.962}{0.949}{0.974} & \NFCI{0.0077}{0.0057}{0.0099} & \NFCI{0.9834}{0.9765}{0.9897} & \NFCI{0.9714}{0.9607}{0.981} & \NFCI{10.31}{10.11}{10.52} \\
+\noalign{\vskip 2pt}
+$\rho=0.75$ & MFVB-DSS & \NFCI{0.0186}{0.0154}{0.0221} & \NFCI{0.1194}{0.107}{0.1321} & \NFCI{0.905}{0.885}{0.924} & \NFCI{0.0113}{0.0089}{0.0139} & \NFCI{0.9756}{0.9687}{0.9821} & \NFCI{0.9375}{0.9206}{0.9533} & \NFCI{10.07}{9.88}{10.26} \\
+ & RAT-Flow & \NFCI{0.0233}{0.0191}{0.0278} & \NFCI{0.1327}{0.1181}{0.1473} & \NFCI{0.893}{0.874}{0.912} & \NFCI{0.0169}{0.0134}{0.0208} & \NFCI{0.9414}{0.9306}{0.9521} & \NFCI{0.9109}{0.8946}{0.9268} & \NFCI{10.45}{10.18}{10.73} \\
+\noalign{\vskip 2pt}
+Weak signal & MFVB-DSS & \NFCI{0.055}{0.0518}{0.0584} & \NFCI{0.2317}{0.2249}{0.2389} & \NFCI{0.495}{0.46}{0.529} & \NFCI{0.0117}{0.0091}{0.0143} & \NFCI{0.8814}{0.8686}{0.8936} & \NFCI{0.695}{0.6694}{0.7196} & \NFCI{6}{5.57}{6.44} \\
+ & Generic affine & \NFCI{0.0621}{0.0586}{0.0656} & \NFCI{0.2465}{0.2393}{0.2535} & \NFCI{0.429}{0.397}{0.46} & \NFCI{0.007}{0.0053}{0.0089} & \NFCI{0.7046}{0.6849}{0.7238} & \NFCI{0.524}{0.4946}{0.5531} & \NFCI{4.92}{4.55}{5.28} \\
+ & RAT-Flow & \NFCI{0.0614}{0.0579}{0.0648} & \NFCI{0.245}{0.2378}{0.2522} & \NFCI{0.46}{0.426}{0.492} & \NFCI{0.0101}{0.0079}{0.0124} & \NFCI{0.7232}{0.7019}{0.7431} & \NFCI{0.5447}{0.5148}{0.5746} & \NFCI{5.51}{5.09}{5.93} \\
+ & Signal-partition & \NFCI{0.0613}{0.0578}{0.0647} & \NFCI{0.2447}{0.2372}{0.2519} & \NFCI{0.438}{0.405}{0.471} & \NFCI{0.0069}{0.0052}{0.0086} & \NFCI{0.7097}{0.6854}{0.7326} & \NFCI{0.5284}{0.4964}{0.56} & \NFCI{5}{4.62}{5.38} \\
+\noalign{\vskip 2pt}
+Low SNR & MFVB-DSS & \NFCI{0.0437}{0.0407}{0.0467} & \NFCI{0.2055}{0.1981}{0.213} & \NFCI{0.588}{0.554}{0.621} & \NFCI{0.0106}{0.0082}{0.0131} & \NFCI{0.9133}{0.9014}{0.9246} & \NFCI{0.7733}{0.7487}{0.7962} & \NFCI{6.83}{6.45}{7.22} \\
+ & Generic affine & \NFCI{0.0468}{0.0436}{0.0501} & \NFCI{0.2123}{0.2041}{0.2206} & \NFCI{0.584}{0.55}{0.618} & \NFCI{0.0099}{0.0079}{0.0122} & \NFCI{0.8352}{0.8149}{0.8551} & \NFCI{0.7035}{0.6743}{0.7314} & \NFCI{6.73}{6.35}{7.12} \\
+ & RAT-Flow & \NFCI{0.0567}{0.0529}{0.0609} & \NFCI{0.2341}{0.2258}{0.2426} & \NFCI{0.664}{0.632}{0.696} & \NFCI{0.0334}{0.0287}{0.0383} & \NFCI{0.8985}{0.8863}{0.9102} & \NFCI{0.7557}{0.7313}{0.7794} & \NFCI{9.65}{9.05}{10.24} \\
+ & Signal-partition & \NFCI{0.0954}{0.0632}{0.1348} & \NFCI{0.2648}{0.2371}{0.3002} & \NFCI{0.661}{0.627}{0.695} & \NFCI{0.0778}{0.0397}{0.1238} & \NFCI{0.8927}{0.8806}{0.9045} & \NFCI{0.7494}{0.727}{0.7711} & \NFCI{13.61}{10.04}{17.82} \\
+\noalign{\vskip 2pt}
+$p>n$ & MFVB-DSS & \NFCI{0.0095}{0.0077}{0.0113} & \NFCI{0.0849}{0.0754}{0.0944} & \NFCI{0.749}{0.708}{0.787} & \NFCI{0.0051}{0.0039}{0.0064} & \NFCI{0.9539}{0.9405}{0.966} & \NFCI{0.7807}{0.7337}{0.8253} & \NFCI{9.97}{9.54}{10.42} \\
+ & Generic affine & \NFCI{0.0203}{0.0183}{0.0224} & \NFCI{0.1373}{0.1293}{0.1445} & \NFCI{0.549}{0.514}{0.583} & \NFCI{0.0131}{0.0114}{0.0148} & \NFCI{0.7699}{0.7482}{0.7905} & \NFCI{0.5169}{0.4759}{0.5591} & \NFCI{11.9}{11.23}{12.58} \\
+ & RAT-Flow & \NFCI{0.0085}{0.0069}{0.0102} & \NFCI{0.0794}{0.07}{0.0888} & \NFCI{0.741}{0.7}{0.779} & \NFCI{0.004}{0.0029}{0.0052} & \NFCI{0.8757}{0.8541}{0.8963} & \NFCI{0.7405}{0.6976}{0.782} & \NFCI{9.36}{9}{9.74} \\
+ & Signal-partition & \NFCI{0.021}{0.019}{0.0231} & \NFCI{0.1396}{0.1318}{0.1471} & \NFCI{0.524}{0.492}{0.557} & \NFCI{0.0139}{0.0122}{0.0158} & \NFCI{0.7714}{0.7501}{0.7928} & \NFCI{0.4968}{0.455}{0.5379} & \NFCI{12.07}{11.4}{12.77} \\
+\noalign{\vskip 2pt}
+Logistic & MFVB-DSS & \NFCI{0.0641}{0.0613}{0.0668} & \NFCI{0.2517}{0.2459}{0.2571} & \NFCI{0.311}{0.273}{0.348} & \NFCI{0.0029}{0.0018}{0.0041} & \NFCI{0.8666}{0.8551}{0.8778} & \NFCI{0.6845}{0.6649}{0.7044} & \NFCI{3.37}{2.98}{3.8} \\
+ & RAT-Flow & \NFCI{0.071}{0.067}{0.0751} & \NFCI{0.2634}{0.2552}{0.2712} & \NFCI{0.215}{0.169}{0.261} & \NFCI{0.0016}{0.000778}{0.0024} & \NFCI{0.842}{0.8271}{0.8564} & \NFCI{0.6443}{0.6202}{0.6703} & \NFCI{2.29}{1.8}{2.8} \\
+\noalign{\vskip 2pt}
+Poisson & MFVB-DSS & \NFCI{0.0867}{0.0846}{0.0888} & \NFCI{0.2939}{0.2904}{0.2974} & \NFCI{0.104}{0.084}{0.125} & \NFCI{0.0027}{0.0017}{0.0038} & \NFCI{0.7477}{0.7325}{0.7634} & \NFCI{0.4273}{0.401}{0.4532} & \NFCI{1.28}{1.06}{1.5} \\
+ & RAT-Flow & \NFCI{0.0895}{0.0872}{0.0918} & \NFCI{0.2985}{0.2947}{0.3025} & \NFCI{0.149}{0.127}{0.171} & \NFCI{0.0086}{0.0066}{0.0108} & \NFCI{0.574}{0.5532}{0.5941} & \NFCI{0.2758}{0.2524}{0.299} & \NFCI{2.26}{1.96}{2.58} \\
+\NFbottom\end{tabular*}
+\par\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc@{}}
+\NFtop
+\NFpanel{5}{B. Real-world negative controls}
+\NFhead{Dataset} & \NFhead{Method} & \NFhead{Injected controls} & \NFhead{Falsely included} & \NFhead{False inclusion proportion} \\
+\NFmid
+Boston Housing & MFVB-DSS & 12 & 0 & 0 \\
+ & RAT-Flow & 12 & 0 & 0 \\
+GSE32448 & MFVB-DSS & 30 & 0 & 0 \\
+ & RAT-Flow & 30 & 30 & 1 \\
+\NFbottom\end{tabular*}
+\NFnote{MFVB-DSS denotes Traditional MFVB-DSS; signal-partition denotes Thinner / signal-partition. Panel A gives means and paired-seed 95\% bootstrap intervals across 100 seeds (5,000 resamples). Brier is the mean squared error of PIP against true inclusion across predictors; PIP RMSE is its square root within seed.}
+\NFnote{Synthetic logistic uses the largest tied-PIP selection set with expected false-discovery proportion $\leq 20\%$. Other simulations and both real datasets use $\mathrm{PIP}>0.5$. In Panel B only injected controls have known null status.}
+\end{table*}
+\endgroup
+\NFfinish

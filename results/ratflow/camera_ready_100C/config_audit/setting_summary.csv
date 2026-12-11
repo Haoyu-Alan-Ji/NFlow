@@ -1,0 +1,12 @@
+﻿Setting,setting_id,scientific_config_match,all_listed_seed400_checkpoints_match,seed400_discrepancies,formal_result_use,frozen_seed400_pairwise_RAT_MFVB,HPC_seed400_pairwise_RAT_MFVB,HPC_mean_pairwise_RAT_MFVB,paired_valid_n,seeds_with_RAT_lower
+Gaussian baseline,baseline,YES,NO,RAT-Flow 600→575,可报告正式多 seed 汇总。,0.090 / 0.132,0.103 / 0.132,0.486 / 0.169,100,30
+Correlated ρ=.25,rho025,YES,YES,矩阵列出的选点一致,可报告正式多 seed 汇总。,0.098 / 0.126,0.097 / 0.126,0.332 / 0.185,100,32
+Correlated ρ=.50,rho050,YES,YES,矩阵列出的选点一致,可报告正式多 seed 汇总。,0.171 / 0.189,0.169 / 0.188,0.348 / 0.291,100,26
+Correlated ρ=.75,rho075,YES,YES,矩阵列出的选点一致,可报告正式多 seed 汇总。,0.583 / 0.739,0.583 / 0.739,1.397 / 1.309,100,49
+Weak signal,weak_signal,YES,NO,RAT-Flow 1175→1200；Generic affine 1175→775,可报告正式多 seed 汇总。,0.343 / 0.519,0.332 / 0.519,1.567 / 0.381,100,5
+Low SNR,low_snr,YES,YES,矩阵列出的选点一致,可报告正式多 seed 汇总。,0.186 / 0.345,0.187 / 0.345,0.381 / 0.334,100,40
+High-dimensional (p>n),p_gt_n,YES,NO,Generic affine 5300→8826；Thinner / signal-partition 10100→9025；RAT 仍选 8475 步，MFVB 同 seed 的 slab SD 最大数值差 8.32×10⁻⁶,可报告正式多 seed 汇总。,2.279 / 4.455,2.282 / 4.455,2.876 / 3.677,100,64
+Synthetic binary / logistic,logistic_raw_scale,YES,YES,矩阵列出的选点一致,可报告正式多 seed 汇总。,5.103 / 12.071,5.110 / 12.071,6.926 / 9.514,100,84
+Synthetic Poisson,poisson,YES,NO,RAT-Flow 200→600,可报告正式汇总；成对 SKL 使用 94 个有效配对 seed。旧单 seed 优势未复现。,0.467 / 0.992,1.765 / 0.992,2.710 / 0.818,94,15
+Boston Housing,boston,YES,NO,RAT-Flow 125→475,可报告正式 seed 400 观测。,0.857 / 0.919,0.729 / 0.919,,1,1
+GSE32448,gse32448,YES,NO,RAT-Flow 400→500；原始基因 5/40→40/40，负对照 0/30→30/30,可报告正式的 40/40、30/30；冻结的 5/40、0/30 仅可作为本地结果。,1.551 / 7.331,1.121 / 7.331,,1,1

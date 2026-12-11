@@ -1,0 +1,3 @@
+# Preserve the exact matrix bytes hashed by the formal HPC run.
+/results/ratflow/camera_ready_100C/experiment_matrix.csv -text diff whitespace=cr-at-eol
+/results/ratflow/camera_ready_100C/experiment_matrix.md -text diff whitespace=cr-at-eol
