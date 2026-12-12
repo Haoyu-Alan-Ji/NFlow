@@ -1,0 +1,30 @@
+{
+  "setting": "p_gt_n",
+  "purpose": "Local tuning panel, including checkpoint selection",
+  "seeds": [400,401,402,403,404,405,406,407,408,409],
+  "starting_protocol": "test/AAAI/unified_camera_ready/protocol.json",
+  "method": "rat",
+  "budget": 800,
+  "posterior_draws": 5000,
+  "checkpoint_epochs": [100,200,300,400,500,600,700,800],
+  "checkpoint_selection": "Use checkpoints with scores on the ten prescribed active pairs and ten active marginals. Minimize pairwise SKL, then marginal SKL, then epoch. Use the same posterior sample seed at each epoch.",
+  "panel_ranking": "Require a comparable result on every seed. Order by arithmetic mean pairwise SKL, then mean marginal SKL. Report coverage and any exclusions. Also compare common fixed epochs across the panel.",
+  "capacity": {
+    "K": [8,16,24,32],
+    "T": 0.075,
+    "LR": 0.000005,
+    "optional_K48": "Only if K32 is best, still above a mean pairwise SKL of 1.5, and at least 10 percent below the K24 mean on the same ten seeds."
+  },
+  "temperature": [0.05,0.075,0.1],
+  "learning_rate": [0.0000025,0.000005,0.00001],
+  "initialization": {
+    "gate_logit_slope": 1.15,
+    "gate_logit_offset": 0.75,
+    "slab_mean_factor": 1.0,
+    "slab_sd_factor": 1.18,
+    "local_followup": "If the complete best K/T/LR panel remains above mean pairwise SKL 1.5, inspect the slab dispersion and support; test at most two nearby one-factor adjustments."
+  },
+  "reuse": "A cell shared by successive stages contributes the same measured run, draws and scores.",
+  "reference": "The matched R ReLU ESS is used for selection and scoring. The ten tuning scores do not constitute independent validation.",
+  "benchmarks": "2.1120 and 2.2838 are the two observed seed-400 controls. Counts over 2.2838 on this panel are descriptive and do not compare paired control fits on other seeds."
+}
