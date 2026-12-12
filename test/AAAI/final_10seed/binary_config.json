@@ -1,0 +1,18 @@
+{
+  "id": "broad",
+  "K": 4,
+  "T_start": 0.1,
+  "T_end": 0.1,
+  "lr": 7.5e-06,
+  "epochs": 150,
+  "min_epoch": 50,
+  "spacing": 50,
+  "warmup": 0,
+  "anneal_end": 0,
+  "elbo": 64,
+  "threshold_sd": 0.25,
+  "a": 0.65,
+  "b": 2.0,
+  "m": 2.5,
+  "s": 5.0
+}

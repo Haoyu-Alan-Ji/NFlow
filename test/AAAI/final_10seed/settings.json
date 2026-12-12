@@ -1,0 +1,234 @@
+{
+  "baseline": {
+    "candidate": "b10_shift_sharp",
+    "adapter": "stage_donor",
+    "fit_script": "fit_baseline.py",
+    "template_file": "templates/baseline.json",
+    "options": {
+      "initialization": "conditional",
+      "init_strength": 1.0,
+      "slab_sd_factor": 1.18,
+      "slab_mean_factor": 0.995,
+      "gate_logit_slope": 1.25,
+      "gate_logit_offset": 1.8,
+      "checkpoint_spacing": 25,
+      "checkpoint_min_epoch": 25,
+      "temperature_start": 0.075,
+      "temperature_end": 0.075,
+      "selection_statistic": "checkpoint_score",
+      "elbo_samples": 64,
+      "fixed_endpoint_evaluation": null
+    },
+    "row_overrides": {
+      "K": "4",
+      "temperature": "0.075",
+      "learning rate": "5e-06",
+      "training budget": "Fixed 100 + 6 stages = 160; ELBO 64",
+      "lr_stage_decay": "0.9",
+      "lr_floor_fraction": "0.5",
+      "initialization": "same-seed Traditional MFVB-DSS (conditional); strength 1; transferred slab SD ×1.18; transferred slab location ×0.995; gate logit 1.25 × donor logit + 1.8",
+      "checkpoint rule": "minimum archived LASSO recovery score from epoch 25, ties by loss then epoch",
+      "special configuration": "b10_shift_sharp"
+    }
+  },
+  "rho025": {
+    "candidate": "e_tilt",
+    "adapter": "stage_donor",
+    "fit_script": "fit_rho025.py",
+    "template_file": "templates/rho025.json",
+    "options": {
+      "initialization": "conditional",
+      "init_strength": 1.0,
+      "slab_sd_factor": 1.22,
+      "slab_mean_factor": 0.995,
+      "gate_logit_slope": 1.15,
+      "gate_logit_offset": 2.1,
+      "checkpoint_spacing": 25,
+      "checkpoint_min_epoch": 25,
+      "temperature_start": 0.075,
+      "temperature_end": 0.075,
+      "selection_statistic": "checkpoint_score",
+      "elbo_samples": 64,
+      "fixed_endpoint_evaluation": null
+    },
+    "row_overrides": {
+      "K": "4",
+      "temperature": "0.075",
+      "learning rate": "5e-06",
+      "training budget": "Warmup 100 + 6×10–10 adaptive; ELBO 64",
+      "lr_stage_decay": "0.9",
+      "lr_floor_fraction": "0.5",
+      "initialization": "same-seed Traditional MFVB-DSS (conditional); strength 1; transferred slab SD ×1.22; transferred slab location ×0.995; gate logit 1.15 × donor logit + 2.1",
+      "checkpoint rule": "minimum archived LASSO recovery score from epoch 25, ties by loss then epoch",
+      "special configuration": "e_tilt"
+    }
+  },
+  "rho050": {
+    "candidate": "e_tilt",
+    "adapter": "stage_donor",
+    "fit_script": "fit_rho050.py",
+    "template_file": "templates/rho050.json",
+    "options": {
+      "initialization": "conditional",
+      "init_strength": 1.0,
+      "slab_sd_factor": 1.31,
+      "slab_mean_factor": 0.995,
+      "gate_logit_slope": 1.02,
+      "gate_logit_offset": 2.15,
+      "checkpoint_spacing": 25,
+      "checkpoint_min_epoch": 25,
+      "temperature_start": 0.075,
+      "temperature_end": 0.075,
+      "selection_statistic": "checkpoint_score",
+      "elbo_samples": 64,
+      "fixed_endpoint_evaluation": null
+    },
+    "row_overrides": {
+      "K": "4",
+      "temperature": "0.075",
+      "learning rate": "5e-06",
+      "training budget": "Warmup 100 + 6×10–10 adaptive; ELBO 64",
+      "lr_stage_decay": "0.9",
+      "lr_floor_fraction": "0.5",
+      "initialization": "same-seed Traditional MFVB-DSS (conditional); strength 1; transferred slab SD ×1.31; transferred slab location ×0.995; gate logit 1.02 × donor logit + 2.15",
+      "checkpoint rule": "minimum archived LASSO recovery score from epoch 25, ties by loss then epoch",
+      "special configuration": "e_tilt"
+    }
+  },
+  "rho075": {
+    "candidate": "e_tilt",
+    "adapter": "stage_donor",
+    "fit_script": "fit_rho075.py",
+    "template_file": "templates/rho075.json",
+    "options": {
+      "initialization": "conditional",
+      "init_strength": 1.0,
+      "slab_sd_factor": 1.7,
+      "slab_mean_factor": 1.02,
+      "gate_logit_slope": 0.9,
+      "gate_logit_offset": 2.3,
+      "checkpoint_spacing": 25,
+      "checkpoint_min_epoch": 25,
+      "temperature_start": 0.075,
+      "temperature_end": 0.075,
+      "selection_statistic": "checkpoint_score",
+      "elbo_samples": 64,
+      "fixed_endpoint_evaluation": null
+    },
+    "row_overrides": {
+      "K": "4",
+      "temperature": "0.075",
+      "learning rate": "5e-06",
+      "training budget": "Warmup 100 + 6×10–10 adaptive; ELBO 64",
+      "lr_stage_decay": "0.9",
+      "lr_floor_fraction": "0.5",
+      "initialization": "same-seed Traditional MFVB-DSS (conditional); strength 1; transferred slab SD ×1.7; transferred slab location ×1.02; gate logit 0.9 × donor logit + 2.3",
+      "checkpoint rule": "minimum archived LASSO recovery score from epoch 25, ties by loss then epoch",
+      "special configuration": "e_tilt"
+    }
+  },
+  "poisson": {
+    "candidate": "p04_calm",
+    "adapter": "stage_donor",
+    "fit_script": "fit_poisson.py",
+    "template_file": "templates/poisson.json",
+    "options": {
+      "initialization": "conditional",
+      "init_strength": 1.0,
+      "slab_sd_factor": 1.1,
+      "slab_mean_factor": 0.86,
+      "gate_logit_slope": 0.7,
+      "gate_logit_offset": 0.3,
+      "checkpoint_spacing": 25,
+      "checkpoint_min_epoch": 25,
+      "temperature_start": 0.075,
+      "temperature_end": 0.075,
+      "selection_statistic": "checkpoint_score",
+      "elbo_samples": 64,
+      "fixed_endpoint_evaluation": null
+    },
+    "row_overrides": {
+      "K": "4",
+      "temperature": "0.075",
+      "learning rate": "5e-06",
+      "training budget": "Warmup 100 + 6×10–10 adaptive; ELBO 64",
+      "lr_stage_decay": "0.9",
+      "lr_floor_fraction": "0.5",
+      "initialization": "same-seed Traditional MFVB-DSS (conditional); strength 1; transferred slab SD ×1.1; transferred slab location ×0.86; gate logit 0.7 × donor logit + 0.3",
+      "checkpoint rule": "minimum archived LASSO recovery score from epoch 25, ties by loss then epoch",
+      "special configuration": "p04_calm"
+    }
+  },
+  "logistic_raw_scale": {
+    "candidate": "broad",
+    "adapter": "binary",
+    "fit_script": "fit_logistic.py",
+    "binary_config": "binary_config.json",
+    "options": {},
+    "row_overrides": {}
+  },
+  "weak_signal": {
+    "candidate": "cond8_offset_slow",
+    "adapter": "stage_donor",
+    "fit_script": "fit_weak_signal.py",
+    "template_file": "templates/weak_signal.json",
+    "options": {
+      "initialization": "conditional",
+      "init_strength": 1.0,
+      "slab_sd_factor": 1.15,
+      "slab_mean_factor": 1.08,
+      "gate_logit_slope": 1.0,
+      "gate_logit_offset": -0.45,
+      "checkpoint_spacing": 25,
+      "checkpoint_min_epoch": 100,
+      "temperature_start": 0.05,
+      "temperature_end": 0.05,
+      "selection_statistic": "loss_ema",
+      "elbo_samples": 64,
+      "fixed_endpoint_evaluation": "each_stage_cap"
+    },
+    "row_overrides": {
+      "K": "8",
+      "temperature": "0.05",
+      "learning rate": "2.5e-06",
+      "training budget": "Fixed 100 + 6 stages = 150; ELBO 64",
+      "lr_stage_decay": "0.9",
+      "lr_floor_fraction": "0.5",
+      "initialization": "same-seed Traditional MFVB-DSS (conditional); strength 1; transferred slab SD ×1.15; transferred slab location ×1.08; gate logit 1 × donor logit + -0.45",
+      "checkpoint rule": "minimum smoothed negative ELBO from epoch 100, ties by loss then epoch",
+      "special configuration": "cond8_offset_slow"
+    }
+  },
+  "low_snr": {
+    "candidate": "l08_shallow",
+    "adapter": "stage_donor",
+    "fit_script": "fit_low_snr.py",
+    "template_file": "templates/low_snr.json",
+    "options": {
+      "initialization": "conditional",
+      "init_strength": 1.0,
+      "slab_sd_factor": 1.25,
+      "slab_mean_factor": 1.0,
+      "gate_logit_slope": 1.0,
+      "gate_logit_offset": 0.0,
+      "checkpoint_spacing": 25,
+      "checkpoint_min_epoch": 25,
+      "temperature_start": 0.1,
+      "temperature_end": 0.1,
+      "selection_statistic": "checkpoint_score",
+      "elbo_samples": 64,
+      "fixed_endpoint_evaluation": null
+    },
+    "row_overrides": {
+      "K": "4",
+      "temperature": "0.1",
+      "learning rate": "1.25e-05",
+      "training budget": "Fixed 100 + 8 stages = 180; ELBO 64",
+      "lr_stage_decay": "0.8",
+      "lr_floor_fraction": "0.5",
+      "initialization": "same-seed Traditional MFVB-DSS (conditional); strength 1; transferred slab SD ×1.25",
+      "checkpoint rule": "minimum archived LASSO recovery score from epoch 25, ties by loss then epoch",
+      "special configuration": "l08_shallow"
+    }
+  }
+}
