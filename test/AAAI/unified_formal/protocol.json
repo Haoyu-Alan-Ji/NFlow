@@ -28,8 +28,7 @@
     "fitter": "test/AAAI/camera_ready_hpc/vi.py:mean_field",
     "learning_rate": 0.035,
     "gaussian": "700 Adam steps, 30 EM updates and 10 final E steps; one start, final E-step solution",
-    "poisson_logistic": "700 Adam steps, one start, checkpoint by minimum training negative variational bound",
-    "seed400_inputs": "data/ratflow/unified_camera_ready/seed400_inputs.csv"
+    "poisson_logistic": "700 Adam steps, one start, checkpoint by minimum training negative variational bound"
   },
   "training": {
     "optimizer": "Adam",
@@ -759,7 +758,7 @@
     "test/AAAI/final_10seed/common.py": "67ebb0f732adfa42f14615865e749b5b141bd5a26e84f66e91097e3d68eecb4e",
     "test/AAAI/final_10seed/fit_baseline.py": "c741f9e176aa2a159fbec649c43e6a54ce1b8af2521629ef25a4fbd826709366",
     "test/AAAI/final_10seed/fit_logistic.py": "5ce8f84fc2faac393d0cd9a7a28bc622048294057ca7732f71beaef8003f7766",
-    "test/AAAI/final_10seed/source_hashes.json": "f509d851ed482c98619eb6779d548d7366f66cc07af6821e284acff7f92136bc",
+    "test/AAAI/final_10seed/source_hashes.json": "58f57ef77401a851a3d5aed1fdf6bed38d9fef5c54638fc5e995bda3f646dcee",
     "test/AAAI/final_10seed/templates/baseline.json": "154b56eac23b27bda23825b0b092b040d6ae22c287835b6ec68d7bc9a9e7302f",
     "test/AAAI/final_10seed/templates/low_snr.json": "fa805d8f69f0014e53be8bd9274d23d2306b931981ef3bc2ae30e958bee70114",
     "test/AAAI/final_10seed/templates/poisson.json": "4cef7707dd2f599b5b3105aa5dffa560ecb1ae6dae07664b666ba08d09018f97",
@@ -768,10 +767,10 @@
     "test/AAAI/final_10seed/templates/rho075.json": "4cef7707dd2f599b5b3105aa5dffa560ecb1ae6dae07664b666ba08d09018f97",
     "test/AAAI/final_10seed/templates/weak_signal.json": "976fe0b4a9405965982b2247e02f847e7f8cb0c791c359c19d100ebeee980dc2",
     "test/AAAI/unified_camera_ready/fit.py": "d84cfde17c9c60ece484e0375f32d2e177e9906e8af8c5c69e4afebec1b87fc8",
-    "test/AAAI/unified_camera_ready/protocol.json": "6d4869d77ecbcc7c31ebded9d0800bc163947539e3bc8bd52da4013914e63465",
-    "test/AAAI/unified_camera_ready/score.py": "7c675e0db7063d7a369a50ac0949382185ff252b54edd37deac11455b8d08e98",
+    "test/AAAI/unified_camera_ready/protocol.json": "c531dca3b20819790983b07f081fbcf2b78dd4e426744ce66618a662269a5eab",
+    "test/AAAI/unified_camera_ready/score.py": "4d3d7996fcb5193391ab0b825def884ba064a327a4461f6f3f73c37f2d4f8896",
     "test/AAAI/unified_formal/freeze.py": "57a2b4ce82a741d0f810d37ca6f271ac1315b36b90a367f17174e070e573e566",
     "test/AAAI/unified_formal/vi.py": "0cc5579f56707c8fa863e7755153d25e49faca2f92710fd9f017c742e7d731ad",
-    "test/AAAI/unified_revision/protocol.json": "94d87e27defa0b3effc14495594cda06b077f8684c12f59848dcf5d591a7f5fb"
+    "test/AAAI/unified_revision/protocol.json": "181d4a51ca663716f09c091538daa37c2e42f4cd3ba7131cbf9248a49b221681"
   }
 }

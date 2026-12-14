@@ -6,7 +6,7 @@
   "posterior_decoder": "hard s*I(u>t)",
   "initialization": "same-seed Traditional MFVB-DSS donor; apply the four setting-specific transform parameters",
   "case_protocol": "test/AAAI/unified_camera_ready/protocol.json",
-  "case_protocol_sha256": "6d4869d77ecbcc7c31ebded9d0800bc163947539e3bc8bd52da4013914e63465",
+  "case_protocol_sha256": "c531dca3b20819790983b07f081fbcf2b78dd4e426744ce66618a662269a5eab",
   "readout": "Retain weights immediately after the specified global optimizer step. Complete all 800 epochs. Restore the retained weights for the 5000 posterior draws. For p_gt_n on seeds 400-409 use the stored epoch for each seed.",
   "first_eight_epoch_choice": "Lowest matched Pairwise SKL on seed 400 among eligible original diagnostic checkpoints; ties by Marginal SKL, then earlier epoch.",
   "p_gt_n_candidate": "k32_t100_lr5",

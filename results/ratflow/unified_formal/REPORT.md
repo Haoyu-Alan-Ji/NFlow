@@ -1,8 +1,10 @@
 # Unified camera-ready rerun
 
+[Appendix A1 and A2 supplement](APPENDIX_SUPPLEMENT.md) gives MFVB-DSS Marginal W1, eight-chain parallel-equivalent MH times and observed R-process peak RSS for all nine settings.
+
 Seeds 400–409 completed all 270 VI fits and 50 slow-MH benchmarks (400 sequential chains in total). RAT trained for 800 epochs and the two controls for 1,100. Each reported posterior contains 5,000 draws. High-dimensional RAT uses epoch 300 on every seed. Thinner partition retains the pilot’s five blocks (first and second contiguous halves of s, first and second contiguous halves of u, and t).
 
-[Frozen protocol](../../../test/AAAI/unified_formal/protocol.json) · SHA-256 `1345461e226fb26da81d910294d99924e58da2a6b0bfd8c77bc20696babb71dc`
+The [original HPC bundle](../../../data/ratflow/unified_formal/frozen.zip) contains the protocol used for these fits (SHA-256 `1345461e226fb26da81d910294d99924e58da2a6b0bfd8c77bc20696babb71dc`). The [working protocol](../../../test/AAAI/unified_formal/protocol.json) retains the same 27 method configurations after removal of the seed-400 pilot inputs and scripts. Use the original bundle to verify historical fit hashes.
 
 ## VI results
 

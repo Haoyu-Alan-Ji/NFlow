@@ -51,7 +51,7 @@ def initialize(model, mode, x, y):
     meta = dict(initial_inclusion_rate=rate, initial_gate_sd=1., initial_threshold_sd=.5,
                 initial_threshold_mean=t_mean, initial_slab_sd=1., initial_slab_and_gate_means=0.)
     if mode == 'laplace':
-        # Same coordinatewise training-only null logistic expansion as binary_fit.py.
+        # Coordinatewise null logistic expansion using only the training observations.
         xc = x - x.mean(0)
         event_rate = y.mean()
         info = event_rate * (1 - event_rate) * xc.square().sum(0)
