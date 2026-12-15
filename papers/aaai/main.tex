@@ -1,0 +1,731 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+%\usepackage[submission]{aaai2027} % DO NOT CHANGE THIS
+\usepackage{aaai2027} % DO NOT CHANGE THIS
+\usepackage[hyphens]{url} % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm} % DO NOT CHANGE THIS
+\usepackage{natbib} % DO NOT CHANGE THIS AND DO NOT ADD OPTIONS
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD OPTIONS
+\frenchspacing % DO NOT CHANGE THIS
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\usepackage{placeins}
+\usepackage{dblfloatfix}
+\usepackage{colortbl}
+
+\definecolor{controlblue}{RGB}{255,255,255}
+\definecolor{methodgreen}{RGB}{255,255,255}
+\definecolor{referencegray}{RGB}{255,255,255}
+
+\newcommand{\chBL}{}
+\newcommand{\chG}{}
+\newcommand{\chR}{}
+\definecolor{typogreen}{RGB}{0,128,0}
+\newcommand{\chGN}{}
+\definecolor{darkblue}{RGB}{0,0,139}
+\newcommand{\chDB}{}
+\newcommand{\ratcell}[1]{%
+  \cellcolor{methodgreen}#1%
+}
+
+\newcommand{\mci}[3]{%
+  \mbox{#1\, [#2, #3]}%
+}
+
+\newcommand{\bmci}[3]{%
+  \mbox{\textbf{#1\, [#2, #3]}}%
+}
+
+\setcounter{secnumdepth}{1}
+
+\title{Role-Aware Threshold Flow: Flow-Based Variational Inference for Bayesian Variable Selection}
+
+\author{Haoyu Ji and Steffen Ventz}
+\affiliations{Division of Biostatistics \& Health Data Science, University of Minnesota Twin Cities, Minneapolis, MN, 55414}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Many data science applications, including high-dimensional genomic and proteomic data analyses, assume that the parameter vector $\beta$ of the generative model is sparse, so that only a small subset of the components of $\beta$ contribute meaningfully to the generative model. Discrete spike-and-slab (DSS) priors, which are a cornerstone of Bayesian machine learning, assign positive prior probability to the event that each component of $\beta$ is null while using a slab distribution for the active components. Beyond simple generative models, exact Bayesian inference using DSS is intractable, and requires approximations such as Markov chain Monte Carlo (MCMC) and mean-field variational Bayes. We introduce Role-Aware Threshold Flow (RAT-Flow), a flow-based approach to approximate posterior inference for DSS priors. RAT-Flow leverages a novel, general latent variable representation (LVR-DSS) for DSS priors, in which each component of $\beta$ is represented through local slab and activation random variables, and a global random variable  that controls the average sparsity of $\beta$. 
+The activation status of each component of $\beta$ is jointly determined by its local activation and global threshold, whose continuous prior enables the LVR-DSS to dynamically adapt to the unknown sparsity of the data-generating system. RAT-Flow then uses role-aware affine coupling transformations to approximate the joint posterior over the LVR-DSS variables. Our experiments show that RAT-Flow closely reproduces the posterior obtained via MCMC at a fraction of the computational cost. Moreover, compared with traditional mean-field variational Bayes (MFVB) posterior approximations for DSS priors, RAT-Flow captures joint posterior dependencies substantially better.
+
+\end{abstract}
+
+\begin{links}
+\link{Code}{https://github.com/Haoyu-Alan-Ji/Role-Aware-Threshold-Flow}
+\link{Supplemental Material}{https://github.com/Haoyu-Alan-Ji/Role-Aware-Threshold-Flow/blob/main/Supplemental_Material.pdf}
+\end{links}
+
+\section{Introduction}
+\label{sec:introduction}
+Bayesian variable selection seeks to identify a parsimonious subset of predictors while jointly quantifying uncertainty on the selected variables and their effects on the outcome \citep{tadesse2021handbook}. 
+Discrete spike-and-slab (DSS) priors provide a 
+probabilistic formulation of this objective by placing a positive prior probability {on} the event that the effect of a predictor is null and leveraging a continuous slab prior probability for the effect of the  active, non-null predictors \citep{mitchell1988bayesian}.
+The DSS prior provides optimal posterior estimates, interpretable posterior variable inclusion probabilities, and proper uncertainty quantification on the magnitudes of the non-null effects \citep{castillo2015bayesian, george2000variable}. 
+
+However, beyond very simple generative outcome models, the resulting posterior for a DSS prior is typically not available in closed form. Moreover, the posterior distribution is defined over a multi-modal mixed discrete--continuous parameter space over non-null predictors  and their effect size.  The geometry of this space can be highly non-trivial,
+particularly when predictors are correlated, signals are weak, or several
+sparse model configurations provide similar model fit. This phenomenon makes standard posterior approximations in {high-dimensional} models with {a} DSS prior, such as {Markov chain Monte Carlo (MCMC),} challenging, and typically requires running multiple long {Markov chains} to explore the full { multi-modal} model space \citep{tadesse2021handbook}. Moreover, naive approximations such as {mean-field variational Bayes (MFVB)} can significantly underestimate posterior uncertainty and fail to quantify {joint} posterior dependencies \citep{bishop2006pattern, blei2017variational}.
+
+
+Normalizing flows (NF) \citep{baird2005one,  tabak2013family} for the approximation of distributions over complex high-dimensional spaces, such as images, have gained popularity in recent years { \cite{davies_variational_2025}}. A transformation $u = T_K  \circ  \ldots \circ T_2  \circ  T_1 z $, parameterized by flexible, non-linear bijective maps $T_j$, {is} applied to a random vector $z\sim q_0$ with continuous base distribution $q_0$ \cite{dinh2014nice, rezende2015variational, kingma2016improved, kingma2018glow}. Varying the hyper-parameters that define the non-linear transformations $T_j$ we obtain random vectors $u$ with arbitrarily complex continuous joint probability distributions. {Properly designed} NFs have universal density approximation properties, i.e., for $K$ large, suitable transformations $T_j, j=1, \ldots, K$ can { approximate} continuous multivariate distributions $\pi(u)$ at an arbitrary precision. 
+
+Approximating high-dimensional, mixed discrete--continuous distributions -- such as DSS posteriors -- via NFs is a challenging non-trivial, non-convex problem { \cite{dinh2019rad, tran2019discrete, fallah_variational_2022}}.  To overcome this challenge, we introduce a framework for DSS posterior approximation in high-dimensional sparse models via NF.   
+We introduce a general, {computationally} convenient, latent-variable representation of {the} DSS prior (LVR-DSS). 
+The LVR-DSS facilitates a transfer of the posterior approximation from the mixed discrete--continuous parameter-space {\chGN into} a latent continuous space
+where variational inference methods designed for continuous variables can be applied.
+Marginalizing the latent posterior approximation, we {retain} the exact-zero interpretation of {the} DSS posterior after the latent
+variables are mapped back to the {\chGN observed} parameter space. 
+At its core, the LVR-DSS represents the individual components $\beta_j$ of a parameter vector $\beta$ of a generative probability model for the outcome data through 
+local slab and activation random variables, and a global random variable that controls the overall sparsity of $\beta$, each following a continuous prior {distribution}. The activation status of the elements of $\beta$ is jointly determined by the local and global activation random variables which dynamically {adapt} to the unknown sparsity of the data-generating process.
+
+Using the LVR-DSS representation, we introduce a novel tailored role-aware coupling layer flow architecture, RAT-Flow, that {leverages} the non-exchangeable geometry of the LVR-DSS to approximate the joint posterior over the latent parameters of the LVR-DSS. 
+{Each RAT-Flow cycle applies three affine coupling transformations, one for each of the three components of the LVR-DSS representation.
+} 
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=1\textwidth]{Figures/intro_joint.pdf}
+\caption{
+Overview of the proposed framework. The LVR-DSS representation expresses each coefficient as $\beta_j=A_\tau(V_j)S_\lambda(U_j)$. After the flow transformations, Monte Carlo postprocessing is used to get posterior inclusion probabilities (PIP). The example is a bivariate posterior comparison from a high-dimensional Poisson simulation. The absolute difference in posterior correlation is only $0.0220$, revealing the empirical joint-posterior agreement between RAT-Flow and the reference posterior.
+}
+\label{fig:overview}
+\end{figure*}
+
+We evaluate RAT-Flow in several experiments and real data applications through posterior recovery {compared} to {\chGN gold standard} MCMC, traditional fully factorized MFVB for {the} standard DSS prior, and several alternative flow architectures that leverage our LVR-DSS representation across several experimental designs.   
+Across the evaluated settings, RAT-Flow achieves {posterior} approximations similar to MCMC at a fraction of the computational cost.
+RAT-Flow consistently provides substantially better approximations of the {joint} posterior distribution. Alternative flow architectures   (e.g., coarser or finer coupling partitions) lead in most experimental design settings to inferior posterior approximations compared to our RAT-Flow architecture.
+RAT-Flow posterior approximations are largely insensitive to the choice of conditioner architecture. When comparing our default two-layer MLP conditioner with 64 hidden units per layer to a residual conditioner and four-layer MLPs with 256 hidden units per layer, we observe only minor differences in posterior recovery, while our default conditioner offers substantially lower computational costs.
+
+Our contributions are fourfold:
+
+\begin{itemize}
+    \item We introduce a latent-variable representation of the DSS prior (LVR-DSS) that enables gradient-based posterior approximation via NFs. %
+
+    \item We reformulate variable selection in DSS as learning of a global sparsity threshold and local activation variables in LVR-DSS, with uncertainty quantification via a {joint} posterior distribution over these variables.      
+
+    \item We develop RAT-Flow, a role-aware NF architecture that exploits the geometry of LVR-DSS via a sequence of transformations of (i) the local slab variables, (ii) the local activation variables, and (iii) the shared global threshold.
+
+    \item We provide a systematic comparison of RAT-Flow with MFVB,
+    alternative {flow} designs, and MCMC --- demonstrating accurate posterior approximations, robustness to NF conditioner specification, and substantial
+    computational savings compared to {gold standard} MCMC.
+\end{itemize}
+
+\section{Method}
+\label{sec:method}
+
+We consider a generic generative modeling setup, where $n$ data points $Y_i \sim f_{\beta}$ are generated independently according to a probability distribution $f_{\beta}$ parameterized by an unknown vector $\beta =(\beta_1, \ldots, \beta_p)' \in \mathbb{R}^p$. This setting includes classification problems $Y_i \in \mathcal Y = \{0,1,\ldots,{M}\}$ or  prediction (regression) problems $Y_i \in \mathcal Y \subset \mathbb{R}$. In the former setting, $f_{\beta}$ indicates a probabilistic model for class membership probabilities $f_{\beta}(y|x)=P_{\beta}(Y_i=y\mid X_i=x)$ for each category $y=0, \ldots, {\chBL M}$, while in the  regression setting $f_{\beta}$ models the conditional density of $Y_i$ given $X_i=(X_{i1}, \ldots, X_{ip})'$ including the error around its mean, and we seek to estimate the conditional mean $E_{\beta}[Y_i\mid X_i]$ for $X_i \in \mathcal X$. We focus on high-dimensional settings, i.e. $\mathcal X \subset \mathbb{R}^p$ where a large number {\chGN $p>n$} of potential predictors are available, and only a small set of these predictors have meaningful effects on the outcome $Y_i$, and $\beta$ is therefore sparse.
+
+\textbf{Bayesian approaches in high-dimensional settings.} Here we follow the Bayesian approach to estimating $\beta$ and {predicting} $Y_i$ given $X_i$. In a Bayesian setting, we specify a prior distribution $\pi(\cdot)$ for $\beta$. The accumulating data $\mathcal D_n =\{(X_i, Y_i) \}_{i=1}^n$ are {\chGN summarized} via the likelihood $L(\beta; \mathcal D_n)=\prod_{i=1}^n f_{\beta}(Y_i)$ and then {\chGN used} to update the prior into the posterior distribution  $\pi(\beta\mid \mathcal D_n) \propto \pi(\beta)L(\beta; \mathcal D_n)$ over the parameter space, with corresponding predictive distribution 
+$\widehat{f}(y | x, \mathcal D_n) = \int f_\beta(y|x) d {\chBL \Pi}( \beta\mid \mathcal D_n)$ for future observations.
+In high-dimensional settings with $p>n${\chGN ,} standard likelihood-based estimates typically do not exist \citep{hastie2015statistical}{\chGN ,} and regularization is typically used to stabilize estimates. 
+If only a small subset of predictors impact the outcome (i.e. $\beta$ is {\chGN sparse}), the discrete spike-and-slab (DSS) prior of the form
+\begin{equation}\label{DSS}
+\pi(\beta_j) = (1-W_0)\delta_0(\beta_j) + W_0\pi_S(\beta_j),
+j=1,\ldots,p,
+\end{equation}
+can be utilized for {\chGN structured} regularization, which also has optimal feature identification and prediction capacities \citep{castillo2015bayesian}. Here, $\delta_0(\cdot)$ indicates the point mass at zero, $W_0\in[0,1]$ is the prior probability that $\beta_j$ is non-zero (active), and $\pi_S(\cdot)$ is a slab distribution for the active components $\beta_j\neq 0$. The parameter ${\chBL W_0}$ controls the sparsity of the  vector ${\chBL \beta}$, and can be learned by specifying  a hyperprior $W_0 \sim \pi_{W_0}(\cdot)$. 
+
+\noindent\textbf{{\chGN Latent-variable} representation for {\chGN the} DSS prior.}
+The aim is to conduct (approximate)  posterior inference without having to resort to time-consuming MCMC or crude deterministic approximations such as MFVB. Our approach first introduces a general parameterization of {\chGN the} DSS prior \eqref{DSS} via an augmented latent variable representation, 
+\begin{equation} 
+\begin{aligned}
+\beta_j &= \beta(V_j, U_j, \tau) = A_\tau(V_j) \times S_\lambda(U_j) ~~ \text{ with }\\
+U_j &\overset{\mathrm{iid}}{\sim} \pi_U,
+V_j \overset{\mathrm{iid}}{\sim} \pi_V  \text{ for } j=1,\ldots,p 
+ \text{ and } \tau\sim \pi_{\tau},   \label{eq:LV_DSS}
+\end{aligned}    
+\end{equation}
+where $\pi_U, \pi_V$ and $\pi_{\tau}$ are {\chBL the densities of} absolutely continuous distributions {\chBL $\Pi_U, \Pi_V$ and $\Pi_{\tau}$} on the real line. 
+The activation function $A_\tau:\mathbb{R}\to [0,+\infty)$ determines the sparsity of each individual $\beta_j$-{\chGN component}, {\chR with  $\Pi_V(A_\tau^{-1}\{0\} )>0$ for all $\tau \in \mathbb R$.} 
+The slab function ${\chBL S_{\lambda}}:\mathbb{R} \to \mathbb{R}$ controls the magnitude and tail behavior of the non-zero components $\beta_j \neq 0$  of $\beta$. 
+The parameter $\tau \in \mathbb{R}$ with prior $\tau\sim \pi_{\tau}$ controls the overall sparsity level of $\beta$, i.e. the average number of non-zero components, and $\lambda > 0$ controls the spread of the slab distribution. %
+We provide basic examples. Section~A.1 of the Supplemental Material provides the detailed derivations.
+
+
+\textbf{Example 1.}
+A simple example of the above latent variable model \eqref{eq:LV_DSS} includes the indicator activation function in combination with an affine slab map 
+\begin{align*}
+A_\tau(v) &= {I}(v> \tau ), S_\lambda(u) = \lambda  u  \text{ with } \tau, V_j,U_j \sim N(0,1).
+\end{align*}
+This model corresponds to a {\chBL DSS prior \eqref{DSS}} with prior inclusion  probability $W_0=\Phi(-\tau) \sim \mathrm{Beta}(1,1)$, and normal slab distribution $\pi_S(\beta_j)=N(\beta_j\mid 0,\lambda^2)$.
+
+
+\textbf{Example 2.}
+We consider a {\chGN heavier-tailed} DSS prior distribution than the previous example by specifying the ReLU activation in combination with a polynomial slab map 
+\begin{align*}
+A_\tau(v) & 
+= \max(v-\tau,0)   \text{ and } S_\lambda(u) = \lambda \mbox{sign}(u)  |u|^{k}  \text{ with }\\ \tau, V_j,U_j &\sim N(0,1)
+\end{align*}
+{\chGN for} $k\in \mathbb N$, where  $\mbox{sign}(u)$ indicates the sign function.
+{\chGN This} prior model %
+corresponds to a {\chR DSS prior \eqref{DSS}} with inclusion probability $ {\chBL W_0=\Phi(-\tau)} \sim \mathrm{Beta}(1,1)$. {For  $k=1$, the slab has Laplace-type tails, $\pi_S(\beta_j\mid\tau) \asymp \exp\{-|\beta_j|/\lambda\}$ as $|\beta_j| \to +\infty$ up to sub-exponential factors, i.e.\ it behaves like a Laplace density $\mathrm{Lap}(\beta_j\mid 0,\lambda)$ with scale $\lambda$ in the tails.
+Whereas for $k>1$, the slab density as $|\beta_j| \to +\infty$ has stretched-exponential tails, 
+$\log\pi_S(b\mid\tau)
+\asymp-\left(\frac{|b|}{\lambda}\right)^{2/(k+1)}
+(1+o(1))$  (see Section~A.1 of the Supplemental Material),  
+which is heavier than Laplace tails and becomes heavier as $k$ grows.
+}
+
+
+\textbf{Extension to group structured  modeling.}
+In many data-science applications, predictors $X_{ij}$ can be grouped and each variable $1\leq j \leq p$ belongs to one of $g$ {\chGN predefined} groups  $\mathcal G_\ell\subset\{1,\ldots,p\}$ of variables of group size $m_\ell = |\mathcal G_\ell| \geq 1$ \citep{hastie2015statistical}.  
+Examples include the effect of categorical predictors, which are modeled via dummy variables, interaction modeling, or gene-expression predictors grouped by known biological pathways. In such cases regularization methods such as the group-LASSO penalty $\sum_{\ell=1}^g \lambda_\ell || {\chBL \beta_{\mathcal G_\ell}} ||_2 $ \citep{yuan2006model} are used in frequentist  inference to account for such grouping. In a Bayesian setting, we consider {\chGN a} group-level DSS prior for group-LASSO-like regularization 
+\begin{equation}
+\label{GDSS}
+\pi(\beta_{\mathcal G_\ell}) = 
+(1-{\chBL W_0})\delta_{0_{m_\ell}}(\beta_{\mathcal G_\ell}) + {\chBL W_0}\pi_S(\beta_{\mathcal G_\ell}),
+ \ell=1,\ldots,g.
+\end{equation}
+Similarly to \eqref{eq:LV_DSS},
+we introduce a representation of {\chGN the} grouped DSS prior \eqref{GDSS} via transformations of continuous latent random variables to construct scalable,  deterministic posterior approximations without resorting to MCMC or crude MFVB,
+\begin{equation*}%
+\begin{aligned}
+\beta_j &= \beta(V_\ell, U_j, \tau) =
+A_\tau(V_\ell) \times S_{\lambda_\ell}(U_j) \quad \text{ where } \\
+\tau &\sim \pi_\tau,  U_j \sim \pi_U \text{ for } j \in \mathcal{G}_\ell   \text{ and } V_\ell \sim \pi_V \text{ for }  \ell = 1, \ldots, g, 
+\end{aligned}    
+    \end{equation*}
+with group-specific activation $V_\ell \to A_\tau(V_\ell) \in [0, +\infty)$ and group-specific shrinkage ${\chBL \lambda_\ell > 0}$. 
+The representation \eqref{eq:LV_DSS} and prior \eqref{DSS} {\chGN are} recovered when {\chBL $\mathcal G_\ell=\{\ell\}$ for all $\ell=1,\ldots,p$} and $\lambda_\ell=\lambda$.
+
+
+\textbf{Example 3.} Building upon Example 2, we specify a ReLU activation function 
+$A_\tau(V_\ell)  
+= {\chR \max(V_\ell-\tau, 0)}$ 
+in combination with a polynomial slab ${\chBL S_{\lambda_\ell}}(U_j)={\chBL \lambda_\ell} \mbox{sign}(U_j)  |U_j|^{k}$ with ${\chBL \tau, V_\ell, U_j} \sim N(0,1)$ for $j \in \mathcal G_\ell, \ell=1, \ldots, g$. {\chBL This model corresponds to the group-level DSS prior \eqref{GDSS} with inclusion probability} $W_0={\chBL \Phi(-\tau)}$ and, for $k=1$, {\chBL the slab has group-LASSO-type tails, $\pi_S(\beta_{\mathcal G_\ell}\mid\tau) \asymp \exp\{-\|\beta_{\mathcal G_\ell}\|_2/\lambda_\ell\}$ as $\|\beta_{\mathcal G_\ell}\|_2 \to +\infty$ up to sub-exponential factors (see Section~A.1 of the Supplemental Material).
+
+
+
+\subsection{{\chGN RAT-Flow} variational approximation}
+Inference under the discrete DSS prior relies on the posterior distribution ${\chBL \Pi}(\beta \in \mathcal B \mid \mathcal D_n )$ for $\beta$, which, by a {\chGN change of variables,} equals 
+\begin{align*}
+{\chBL \Pi}&( (V, U, \tau) : \beta \in \mathcal B \mid \mathcal D_n ) \\
+&= 
+\frac
+{\int _{\mathcal B} f_{A_\tau(V) {\chBL \odot} S_\lambda(U) }(\mathcal D_n) d \Pi_\tau(\tau) \prod_j  d \Pi_U(U_j) d \Pi_V(V_j)  }
+{{\chBL \int _{\mathbb R^{2p+1} }} f_{A_\tau(V) {\chBL \odot} S_\lambda(U) }(\mathcal D_n) d \Pi_\tau(\tau) \prod_j  d \Pi_U(U_j) {\chBL d} \Pi_V(V_j)}\\
+&= {\chR \int_{ (V,U,\tau) \; : \; \beta=A_\tau(V) {\chBL \odot} S_\lambda(U) \in  \mathcal B} } d{\chBL \Pi_{V, U, \tau}}(V, U, \tau \mid \mathcal D_n) 
+\end{align*}
+Instead of approximating the discrete posterior of $\beta$ under the discrete DSS prior, we approximate the posterior of $(V, U, \tau) \in \mathbb R^{2p+1}$ under the continuous priors $\pi_V, \pi_U$ and $\pi_\tau$.  
+The posterior for $(V, U, \tau)$ is approximated via an element in {\chGN a} class of flexible parametric distributions 
+${\chBL q_{\theta}}(\cdot)$ over $\mathbb R^{2p+1}$ {\chGN parameterized by} $\theta \in \mathbb R^m$ by minimizing the KL-divergence  
+$\arg \min_{\theta} {\chBL \mathrm{KL}\left[ q_{\theta}(\cdot) \,\|\, \pi_{V, U, \tau}(\cdot | \mathcal D_n) \right]}$ where ${\chBL \mathrm{KL}[Q \,\|\, P]} = \int \log \frac{Q}{P} dQ$.
+
+
+\textbf{Surrogate Activation.} 
+For activations ${A}_{\tau}(v)$ that {\chGN do not} have continuous derivatives with respect to $\tau$ and $v$, and direct pathwise
+differentiation is {\chGN therefore} not available across all values of $(\tau,v)$, we introduce a {\chGN second} step in our DSS inference approach. 
+We introduce a surrogate function $\widetilde{A}^{(\delta)}_{\tau}: \mathbb R \to [0, +\infty)$ for the activation ${A}_{\tau}$, which has continuous derivatives with respect to $\tau$ and $v$. For instance, in Example 2 we use $\widetilde{A}^{(\delta)}_{\tau}(v) 
+= (v-\tau)^{1+\delta} \times {\chBL \mathbf I}(v>\tau)$ to approximate the ReLU. %
+In Example 1, we may use $\widetilde{A}^{(\delta)}_{\tau}(v) = (1+e^{- (v-\tau) / \delta })^{-1}$, for $\delta>0$ small, as a surrogate for the indicator function. 
+We require that $\widetilde{A}^{(\delta)}_{\tau}{\chGN (v)} \to {A}_{\tau}(v)$ as the smoothing parameter {\chGN $\delta \to 0$}. The smoothed activation $\widetilde{A}^{(\delta)}_{\tau}$ is used purely for optimization purposes for the posterior approximation over the LVR-DSS prior \eqref{eq:LV_DSS}.   
+
+\subsubsection{Flow design.}
+To define the class $\{ {\chBL q_{\theta}}(\cdot), \theta \in \mathbb R^m \}$
+of candidate approximations of the posterior distribution, a {\chGN flow-based} transformation approach $ Z_{NF} = T_{\theta} Z_0 \sim {\chBL q_{\theta}}(Z_{NF} )$ will be used based on a composition of a sequence of bijections  $T_{\theta}  = T^{(K)}_{\theta_K} \circ \cdots \circ T^{(2)}_{\theta_2} \circ T^{(1)}_{\theta_1}$ with base distribution 
+$Z_0 = (Z_{0 V}, Z_{0 U}, Z_{0 \tau} )'  \sim {\chBL q_{\theta_0} =} N_{2p+1}(\mu_Z, \mbox{Diag}\{\sigma_Z^2\})$ {\chBL with $\theta_0 = (\mu_Z, \sigma_Z^2)$}.  %
+{\chGN Here,} $\theta_k$ parametrizes the transformation $T^{(k)}_{\theta_k}$.
+The resulting density ${\chBL q_{\theta}}(z_{NF})$ is available through the change-of-variables,
+\begin{equation}
+{\chBL q_\theta}(z)
+=
+q_{\theta_0}(z_0) {\chR | \det J_{T_\theta}(z_0)|^{-1} }
+\text{ for } z_0 = T_\theta^{-1}(z)
+\label{eq:semantic_flow_density}
+\end{equation}
+with {\chR Jacobian $J_{T_\theta}(z_0)= \frac{\partial T_\theta(z_0)}{\partial z_0}.$}
+We introduce three types of basic affine coupling \cite{dinh2017density} transformations to define RAT-Flow which introduce {\chGN structured dependence} into the posterior approximation. %
+{\chGN Each takes the input} vector $Z = (Z_V, Z_U, Z_\tau)' \in \mathbb R^{2p+1}$ and produces the output vector in $\mathbb R^{2p+1}$ of the form
+\begin{align*}
+T^{\mathcal S}_{\theta_S}(Z) &= (Z_V, Z_U \odot  e^{h_U(Z_V, Z_\tau)}  + b_U(Z_V, Z_\tau), Z_\tau)'  \\
+T^{\mathcal A}_{\theta_A}(Z) &= (Z_V \odot  e^{h_V(Z_U, Z_\tau)}  + b_V(Z_U, Z_\tau), Z_U, Z_\tau)' \\
+T_{\theta_\tau}^\tau(Z) &= (Z_V, Z_U, Z_\tau   {\chBL e^{h_\tau(Z_V, Z_U)}}  + b_\tau(Z_V, Z_U))' 
+\end{align*}
+Each conditioner $h_U, h_V, h_\tau$ and $b_U, b_V, b_\tau$ is modeled via {\chGN a feed-forward network (FFN) architecture}, where the elements $\theta_S, \theta_A$ and ${\chBL \theta_\tau}$ parameterize these conditioner architectures.   
+The three transformations have simple triangular Jacobian matrices and therefore provide fast tractable density evaluation. 
+The above three transformation blocks have distinct inferential roles and lead to the following $K$ role-aware coupling cycles:
+\begin{equation}\label{eq:Seq:semantic_coupling}
+T_\theta =  
+(T_{\theta_{K \tau}}^\tau \circ T^{\mathcal A}_{\theta_{K A} } \circ   T^{\mathcal S}_{\theta_{K S}} ) 
+\circ  \cdots \circ  
+(T_{\theta_{1 \tau}}^\tau \circ T^{\mathcal A}_{\theta_{1 A} } \circ   T^{\mathcal S}_{\theta_{1 S}} )  
+\end{equation} %
+For example, when $p=1000$, the latent {\chGN vector} $(V,U, \tau)$ contains $2001$ elements. 
+The bijections in \eqref{eq:Seq:semantic_coupling} {\chGN update} the local slab variables $U$, then the local activation variables $V$, and finally the sparsity parameter $\tau$, each through a role-specific conditioner, with $\tau$ updated as a global block conditionally on all local {\chGN variables} $U$ and $V$. This aligns the coupling partition with the geometry of the LVR-DSS posterior, where the scalar variable $\tau$ simultaneously affects the sparsity of the whole vector $\beta = A_\tau(V) {\chBL \odot} S_\lambda(U)$.
+In contrast, index-based mask transformations, {\chGN such as} agnostic affine coupling, {\chGN treat} the  coordinates of $Z$ as exchangeable entries. 
+
+\textbf{Posterior dependence.}
+The decomposition \eqref{eq:Seq:semantic_coupling}
+shows why a factorized posterior approximation (MFVB) is insufficient for DSS posterior recovery. For {\chGN RAT-Flow}, the covariance between two distinct elements $j \neq \ell$ of the vector 
+$V- \tau 1_p$ is 
+\begin{equation*}
+\operatorname{Cov}_{NF}(V_j, V_\ell)
+-
+\operatorname{Cov}_{NF}(V_j,\tau)
+-
+\operatorname{Cov}_{NF}(V_\ell,\tau)
++
+\operatorname{Var}_{NF}(\tau).
+\end{equation*}
+Consequently, posterior dependence is induced not only by the intrinsic correlations among the {\chBL local activation variables $V_j$}, but also by the coupling with the global threshold $\tau$. 
+In contrast, a standard MFVB approximation using the factorization   
+${\chBL q_{MF,\theta}}(V,U,\tau)
+=
+q_{\tau}(\tau)\prod_{j=1}^p q_V(V_j)q_U(U_j),$
+cannot learn such structured dependence as, by design of ${\chBL q_{MF,\theta}}$, $$\operatorname{Cov}_{MF}(V_j-\tau, V_\ell-\tau) = \operatorname{Var}_{MF}(\tau).$$ 
+
+
+\textbf{Role-Aware-flow learning.}
+We learn the optimal parameter $\widehat \theta = \{ \widehat \theta_0, \widehat \theta_{1 S}, \widehat \theta_{1 A}, \widehat \theta_{1 \tau}, \ldots, \widehat \theta_{K S}, \widehat \theta_{K A}, \widehat \theta_{K \tau} \}$ by minimizing the KL-divergence
+between RAT-Flow distribution  \eqref{eq:semantic_flow_density} with $T_{\theta}$ in  \eqref{eq:Seq:semantic_coupling} and the posterior $\pi_{V, U, \tau}(\cdot | \mathcal D_n)$.  
+Equivalently, using the re-parameterization trick \citep{rezende2015variational},
+we {\chGN minimize} the negative ELBO 
+\begin{align*}
+\mathcal L^{(\delta)}(\theta) 
+&=\mathbb E_{q_{\theta_0}(Z)}
+\{ 
+\log q_{\theta_0}(Z) 
+-\log \left| \det J_{T_\theta}(Z) \right|\\
+& \qquad \qquad 
+- \log {\chR f_{ \beta^{(\delta)}(T_\theta Z) }}(\mathcal D_n) 
+- \log {\chBL \pi_{V,U,\tau}}{\chR (T_{\theta} Z)}  \} \\
+&\approx   R^{-1} \sum_{r=1}^R 
+\{ \log q_{\theta_0}(Z^{(r)}) - \log | \det J_{T_\theta}(Z^{(r)})| \\
+& \qquad \qquad  - \log {\chR f_{\beta^{(\delta)}(T_\theta Z^{(r)})} }(\mathcal D_n) - \log {\chBL \pi_{V,U,\tau}}(T_\theta Z^{(r)}) \}
+\end{align*} 
+where $Z^{(r)} = (Z^{(r)}_V, Z^{(r)}_U, Z^{(r)}_\tau)'$
+{\chGN are independent samples} from the base distribution 
+$q_{\theta_0} = N_{2p+1}(\mu_Z, \mbox{Diag}\{\sigma_Z^2\})$ and %
+\begin{align*}
+\beta^{(\delta)}( T_\theta Z)
+&=
+\widetilde{A}_{ \tau_{\theta, Z} }^{(\delta)}(V_{\theta, Z}) \odot {\chG S_\lambda(U_{\theta, Z})} \text{ with }\\
+(V_{\theta, Z}, U_{\theta, Z}, \tau_{\theta, Z})' &= T_{\theta} Z 
+\end{align*}
+{\chGN denotes} the coefficient vector induced by the smooth activation at level
+$\delta>0$. Section~A.2 of the Supplemental Material derives the negative ELBO. 
+As $\delta$ becomes small, informative gradients become concentrated in an increasingly narrow neighborhood and optimization becomes {\chGN unstable}. %
+To stabilize learning, we use a tempering schedule
+\(
+\delta_1>\delta_2>\cdots>\delta_L>0.
+\)
+Optimization begins with the smoother activation ${\chBL \widetilde A_\tau^{(\delta_1)}}$, and we then use the corresponding NF parameter estimates $\widehat \theta^{(\delta_1)}$ to start the optimization under  
+${\chBL \widetilde A_\tau^{(\delta_2)}}$. We proceed similarly over the next $L-2$ steps {\chGN until} we obtain the final estimate  $\widehat \theta^{(\delta_L)}$. We then use $\widehat \theta^{(\delta_L)}$ as an approximation to the NF for the LVR-DSS posterior 
+$\beta=
+{\chBL A_{ \hat Z_\tau}}(\hat Z_V) {\chBL \odot} S_\lambda({\chBL \hat Z_U})$ {\chGN where}, as before, 
+$(\hat Z_V, \hat Z_U, \hat Z_\tau) =  {\chBL T_{\widehat\theta^{(\delta_L)}}} Z$ and $Z\sim {\chBL q_{ \widehat\theta^{(\delta_L)}_0}}$.
+
+\subsection{Posterior $\pi(\beta \mid \mathcal D_n)$ recovery and summaries}
+Finally, after learning the RAT-Flow approximation $\widehat \theta = \widehat \theta^{(\delta_L)}${\chGN ,}
+posterior draws from {\chGN $\pi(\beta \mid \mathcal D_n)$} and estimates of the predictive distribution are obtained via {\chGN Monte Carlo} 
+\begin{equation*}
+\begin{aligned}
+Z^{(r)} &\sim N_{2p+1}(\hat \mu_Z, \mbox{Diag}\{\hat \sigma_Z^2\})\\ 
+(V^{(r)}, U^{(r)}, \tau^{(r)} ) &= T_{\hat \theta} (Z^{(r)}) \\
+\beta^{(r)} &= A_{\tau^{(r)}}(V^{(r)}) {\chBL \odot} S_\lambda(U^{(r)})  \text{ for } r=1,2, \ldots, R.    
+\end{aligned}    
+\end{equation*}
+The predictive distribution for future observations with characteristics $x$
+and samples from this distribution are then {\chGN obtained} easily using the above {\chGN Monte Carlo} draws ${\chBL \widehat f(y \mid x, \mathcal D_n) \approx \sum_{r=1}^R} f_{\beta^{(r)}}(y\mid x)/R$ and  
+$Y^{(r)} \sim f_{\beta^{(r)}}(y\mid x)$. 
+Similarly, the posterior distribution for $\beta$ can be {\chGN summarized by} basic quantities such as the mean  and the covariance $\widehat \mu=\widehat{\mathbb E}[\beta | {\chBL \mathcal D_n}]=\sum_{r=1}^R \beta^{(r)}/R$ and $\widehat{\operatorname{Cov}}(\beta | {\chBL \mathcal D_n})
+    =
+    \frac{1}{R-1}\sum_{r=1}^R
+        (\beta^{(r)}-\widehat \mu) (\beta^{(r)}-\widehat \mu)'
+$, 
+and the posterior inclusion probabilities 
+\(
+    \widehat{\mathrm{PIP}}_j = {\chBL \Pi}(\beta_j \neq 0| \mathcal D_n)
+    =
+    \sum_{r=1}^R
+    \mathbf I\left(V_j^{(r)}>\tau^{(r)}\right)/R.
+\)    
+
+
+\begingroup\chDB
+\section{Experiments}
+\subsection{Experimental Setup}
+
+
+\paragraph{Synthetic Datasets.} The simulation experiments are designed to evaluate the ability of RAT-Flow to recover the DSS posterior distribution and to further examine the contribution of the proposed role-aware coupling structure to posterior approximation. The basic setting considers Gaussian linear regression with $n=160$ observations, $p=100$ predictors, and 10 nonzero coefficients. The absolute values of the active coefficients range from $0.3$ to $2.0$, and the noise variance is $\sigma^2=1$. All datasets are split into 60\% training, 20\% validation, and 20\% test observations. Thus, the basic setting contains 96 training observations and 100 predictors, representing a moderately high-dimensional regime in which the sample size and the number of predictors are of comparable magnitude.
+
+Building on this setting, we consider eight additional simulation settings that vary predictor dependence, outcome distribution, signal strength, noise level, and dimensionality. Specifically, we consider AR(1)-correlated predictors with $\rho=0.25$, $0.50$, and $0.75$ autocorrelation, as well as Poisson and logistic regression and classification models. The weak-signal setting reduces the absolute magnitudes of the active coefficients to the range $0.1$--$0.5$, while the low-SNR setting increases the noise variance to $\sigma^2=10$. We additionally consider a high-dimensional setting with $n=100$ and $p=500$. Each simulation setting uses seeds 400--409, and all methods are evaluated using the same dataset and reference posterior within each seed. Complete data-generating mechanisms and data-splitting details are provided in Section~B.1 of the Supplemental Material.
+
+\paragraph{MCMC Reference.} All methods are fitted to the same simulated datasets and compared against the same MCMC reference posterior for the DSS model. For computational comparison, we use the original component-wise Metropolis--Hastings implementation with eight chains, each run for 50,000 iterations with 10,000 burn-in iterations. Sections~B.2, B.3, and B.5 of the Supplemental Material describe the priors, posterior approximations, and MH benchmark. The benchmark chains are separate from the matched MCMC samples used for posterior scoring. Computational configurations and computing environments are described in Sections~B.4 and B.6 of the Supplemental Material. Section~C.4 of the Supplemental Material reports MH acceptance rates across seeds and convergence diagnostics.
+
+\paragraph{{\chGN Real-World} Datasets.} We further extend the comparison to two real-world datasets: (1) The Boston Housing dataset \citep{harrison_hedonic_1978} contains 506 observations with 13 original predictors. (2) GSE32448 \citep{derosa_elevated_2012} is a gene-expression dataset with 80 samples and binary tumor-versus-benign status outcomes.
+
+\begin{table*}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.2}
+
+\begin{tabular}{llcccccc}
+\toprule
+Setting
+& Method
+& $10\,\mathrm{SKL}_{\mathrm{pair}}\downarrow$
+& $10\,\mathrm{SKL}_{\mathrm{marg}}\downarrow$
+& $100\,\mathrm{AUROC}\uparrow$
+& Peak RSS (MiB)$\downarrow$
+& Total (s)$\downarrow$
+& 8-chain parallel MH (s)$\downarrow$ \\
+\midrule
+
+\multirow{2}{*}{Gaussian}
+& MFVB-DSS
+& \mci{1.6}{1.4}{1.9}
+& \mci{0.8}{0.7}{0.9}
+& \bmci{99.9}{99.8}{100.0}
+& \bmci{415}{414}{416}
+& \bmci{6.6}{3.9}{9.1}
+& \multirow{2}{*}{\mci{277.0}{273.4}{278.8}} \\
+
+&
+\ratcell{RAT-Flow}
+& \ratcell{\bmci{0.4}{0.3}{0.5}}
+& \ratcell{\bmci{0.1}{0.1}{0.2}}
+& \ratcell{\bmci{99.9}{99.8}{100.0}}
+& \ratcell{\mci{454}{453}{455}}
+& \ratcell{\mci{19.8}{17.2}{26.9}}
+& \\
+
+\midrule
+
+\multirow{2}{*}{AR(1)}
+& MFVB-DSS
+& \mci{3.7}{2.3}{5.5}
+& \mci{1.3}{1.0}{1.6}
+& \bmci{99.1}{97.9}{100.0}
+& \bmci{414}{414}{414}
+& \bmci{5.2}{3.5}{33.3}
+& \multirow{2}{*}{\mci{349.3}{324.8}{390.6}} \\
+
+&
+\ratcell{RAT-Flow}
+& \ratcell{\bmci{1.0}{0.5}{1.7}}
+& \ratcell{\bmci{0.3}{0.2}{0.3}}
+& \ratcell{\bmci{99.1}{97.8}{100.0}}
+& \ratcell{\mci{455}{455}{458}}
+& \ratcell{\mci{19.6}{15.4}{25.1}}
+& \\
+
+\midrule
+
+\multirow{2}{*}{Poisson}
+& MFVB-DSS
+& \mci{6.4}{4.6}{8.2}
+& \mci{3.9}{3.4}{4.5}
+& \bmci{79.0}{76.1}{82.2}
+& \bmci{415}{415}{416}
+& \bmci{8.9}{4.9}{24.1}
+& \multirow{2}{*}{\mci{378.6}{347.1}{395.9}} \\
+
+&
+\ratcell{RAT-Flow}
+& \ratcell{\bmci{1.5}{1.1}{2.2}}
+& \ratcell{\bmci{0.6}{0.5}{0.8}}
+& \ratcell{\mci{78.8}{75.5}{82.4}}
+& \ratcell{\mci{459}{456}{461}}
+& \ratcell{\mci{17.9}{15.0}{20.5}}
+& \\
+
+\midrule
+
+\multirow{2}{*}{Logistic}
+& MFVB-DSS
+& \mci{99.1}{85.5}{111.8}
+& \mci{66.5}{49.4}{84.4}
+& \mci{84.1}{80.3}{87.7}
+& \bmci{415}{414}{415}
+& \bmci{5.0}{3.6}{8.8}
+& \multirow{2}{*}{\mci{537.9}{447.8}{576.8}} \\
+
+&
+\ratcell{RAT-Flow}
+& \ratcell{\bmci{13.6}{9.8}{18.7}}
+& \ratcell{\bmci{5.4}{3.2}{8.5}}
+& \ratcell{\bmci{84.4}{80.6}{88.3}}
+& \ratcell{\mci{465}{460}{468}}
+& \ratcell{\mci{18.0}{16.1}{23.0}}
+& \\
+
+\bottomrule
+\end{tabular}
+
+\caption{Posterior recovery, variable selection, and computational cost for RAT-Flow and MFVB-DSS across representative simulation settings. Entries report means over 10 seeds, with 95\% bootstrap confidence intervals in brackets. }
+\label{tab:why_dsslvr}
+\end{table*}
+
+
+\paragraph{Metrics.}
+
+We evaluate variational posterior approximation against the gold standard MCMC approximation using two complementary summaries: \\
+{\chDB (1) The symmetric Kullback--Leibler divergence (SKL) 
+\[
+d_{\mathrm{SKL}}(P,Q)
+=
+\frac{1}{2}\mathrm{KL}[P\|Q]
++
+\frac{1}{2}\mathrm{KL}[Q\|P].
+\]
+By averaging the Kullback--Leibler divergence $\mathrm{KL}[P\|Q]=\int \log \frac{P}{Q}\, dP$
+in both directions, SKL treats
+the two distributions symmetrically and penalizes discrepancies in
+location, dispersion, and tail behavior without privileging either
+distribution as the reference. 
+This makes it suitable for assessing the
+recovery of continuous, slab-like posterior marginals with substantial
+overlap in their support. Marginal SKL, $\mathrm{SKL}_{\mathrm{marg}}$, is the median of $d_{\mathrm{SKL}}(\hat\pi_j,\pi_j^{\mathrm{MCMC}})$ over the truly active coefficients $j$, where $\hat\pi_j$ and $\pi_j^{\mathrm{MCMC}}$ denote the univariate variational and MCMC posterior distributions of $\beta_j$. \\
+(2) To evaluate recovery of posterior dependence, we additionally consider
+pairwise SKL. Let $\mathcal P_{\mathcal A}$ denote the set of prespecified
+pairs of truly active coefficients. We define
+\[
+\mathrm{SKL}_{\mathrm{pair}}
+=
+\operatorname{median}_{(j,k)\in\mathcal P_{\mathcal A}}
+d_{\mathrm{SKL}}
+\!\left(
+\hat{\pi}_{jk},
+\pi^{\mathrm{MCMC}}_{jk}
+\right),
+\]
+where $\hat{\pi}_{jk}$ and $\pi^{\mathrm{MCMC}}_{jk}$ denote the bivariate
+variational and MCMC posterior distributions of $(\beta_j,\beta_k)$,
+respectively. Unlike marginal SKL, pairwise SKL directly evaluates recovery
+of local joint posterior dependence between active coefficients, with lower
+values indicating closer agreement with the MCMC reference.
+}
+
+For computational cost, we report total wall-clock time and peak resident set size (RSS) to characterize the computational cost of each posterior approximation. Lower values indicate lower computational time and memory usage.
+
+Variable-selection performance is summarized by AUROC, which evaluates the ranking of active versus inactive predictors across all possible selection thresholds. Higher values indicate better support discrimination.
+
+
+\subsection{Results}
+
+\paragraph{Contribution of the Latent Variable Representation.}
+We choose MFVB-DSS as the baseline. As a fully factorized variational approximation under the same DSS prior, MFVB-DSS provides a direct comparison for assessing whether the dependent variational representation introduced by LVR-DSS can better recover the DSS posterior. Traditional spike-and-slab MFVI, using Bernoulli inclusion variables, provides a scalable approach to Bayesian variable selection \citep{carbonetto2012scalable,titsias_spike_2011}. Table~\ref{tab:why_dsslvr} reports results for the basic Gaussian model, an AR(1)-correlated Gaussian setting with $\rho=0.50$, and two non-Gaussian likelihoods, Poisson and logistic.
+
+\begin{table*}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.2}
+
+\begin{tabular}{llcccccc}
+\toprule
+Setting
+& Method
+& $10\,\mathrm{SKL}_{\mathrm{pair}}\downarrow$
+& $10\,\mathrm{SKL}_{\mathrm{marg}}\downarrow$
+& $100\,\mathrm{AUROC}\uparrow$
+& Peak RSS (MiB)$\downarrow$
+& Total (s)$\downarrow$
+& 8-chain parallel MH (s)$\downarrow$ \\
+\midrule
+
+\multirow{3}{*}{$p \approx n$}
+&
+\ratcell{RAT-Flow}
+& \ratcell{\bmci{0.4}{0.3}{0.5}}
+& \ratcell{\bmci{0.1}{0.1}{0.2}}
+& \ratcell{\bmci{99.9}{99.8}{100.0}}
+& \ratcell{\bmci{454}{453}{455}}
+& \ratcell{\bmci{19.8}{17.2}{26.9}}
+& \multirow{3}{*}{\mci{277.0}{273.4}{278.8}} \\
+
+& Generic affine
+& \mci{1.5}{1.4}{1.5}
+& \mci{0.7}{0.7}{0.8}
+& \bmci{99.9}{99.9}{100.0}
+& \mci{460}{457}{463}
+& \mci{28.0}{26.0}{79.6}
+& \\
+
+& Thinner partition
+& \mci{1.5}{1.4}{1.5}
+& \mci{0.7}{0.7}{0.8}
+& \bmci{99.9}{99.9}{100.0}
+& \mci{455}{451}{459}
+& \mci{36.6}{34.5}{108.4}
+& \\
+
+\midrule
+
+\multirow{3}{*}{Weak signal}
+&
+\ratcell{RAT-Flow}
+& \ratcell{\bmci{1.3}{0.9}{1.6}}
+& \ratcell{\bmci{0.4}{0.3}{0.6}}
+& \ratcell{\bmci{88.7}{85.3}{92.0}}
+& \ratcell{\mci{467}{464}{469}}
+& \ratcell{\bmci{29.0}{25.6}{32.3}}
+& \multirow{3}{*}{\mci{283.7}{275.0}{298.0}} \\
+
+& Generic affine
+& \mci{3.0}{2.3}{3.9}
+& \mci{1.4}{1.1}{1.8}
+& \mci{88.5}{85.1}{91.6}
+& \mci{469}{467}{474}
+& \mci{45.0}{40.3}{47.0}
+& \\
+
+& Thinner partition
+& \mci{2.6}{2.1}{3.3}
+& \mci{1.2}{0.9}{1.6}
+& \mci{88.5}{85.2}{91.7}
+& \bmci{465}{462}{468}
+& \mci{68.2}{58.8}{71.3}
+& \\
+
+\midrule
+
+\multirow{3}{*}{Low SNR}
+&
+\ratcell{RAT-Flow}
+& \ratcell{\bmci{1.2}{1.0}{1.5}}
+& \ratcell{\bmci{0.6}{0.5}{0.8}}
+& \ratcell{\mci{92.2}{89.3}{95.0}}
+& \ratcell{\mci{459}{455}{461}}
+& \ratcell{\bmci{17.8}{16.1}{22.8}}
+& \multirow{3}{*}{\mci{299.9}{290.1}{307.2}} \\
+
+& Generic affine
+& \mci{4.9}{3.4}{6.5}
+& \mci{1.6}{1.4}{1.8}
+& \mci{91.2}{87.8}{94.2}
+& \mci{461}{459}{464}
+& \mci{29.5}{25.6}{37.0}
+& \\
+
+& Thinner partition
+& \mci{4.9}{3.2}{6.7}
+& \mci{1.7}{1.4}{2.0}
+& \bmci{92.4}{89.4}{95.0}
+& \bmci{451}{449}{458}
+& \mci{44.1}{35.8}{46.9}
+& \\
+
+\midrule
+
+\multirow{3}{*}{$p \gg n$}
+&
+\ratcell{RAT-Flow}
+& \ratcell{\bmci{10.5}{5.5}{16.3}}
+& \ratcell{\bmci{5.5}{3.0}{8.7}}
+& \ratcell{\bmci{96.4}{93.2}{98.9}}
+& \ratcell{\bmci{851}{832}{871}}
+& \ratcell{\bmci{157.9}{149.8}{169.3}}
+& \multirow{3}{*}{\mci{3433.8}{3375.6}{3704.2}} \\
+
+& Generic affine
+& \mci{13.8}{10.9}{16.7}
+& \mci{7.9}{6.1}{9.9}
+& \mci{94.5}{90.3}{97.9}
+& \mci{892}{874}{916}
+& \mci{343.5}{327.0}{359.3}
+& \\
+
+& Thinner partition
+& \mci{14.3}{11.6}{17.0}
+& \mci{8.1}{6.6}{9.6}
+& \mci{95.4}{91.3}{98.8}
+& \mci{866}{854}{871}
+& \mci{439.4}{421.4}{552.5}
+& \\
+
+\bottomrule
+\end{tabular}
+
+\caption{Comparison of RAT-Flow with Generic affine coupling and the Thinner-partition control across Gaussian settings of increasing inferential difficulty. Entries report means over 10 seeds, with 95\% bootstrap confidence intervals in brackets. }
+\label{tab:why_rat}
+\end{table*}
+
+As shown in Table~\ref{tab:why_dsslvr}, RAT-Flow achieves better posterior recovery than MFVB-DSS across all four settings. Marginal SKL exhibits the same pattern, while AUROC remains comparable between the two methods. Although RAT-Flow incurs greater computational cost than MFVB-DSS, it remains substantially faster and less resource-intensive than the MCMC computational benchmark. These results show that LVR-DSS can better recover posterior dependence and the joint geometry of the DSS posterior while maintaining comparable variable-selection performance. Figure~\ref{fig:overview} further illustrates this behavior: RAT-Flow closely tracks the MCMC in the non-Gaussian structures with well-matched joint contours and closely aligned posterior modes. 
+
+\paragraph{Contribution of the Role-Aware Structure.}
+Although the numerical imbalance among the three parameter roles, $U$, $V$, and $\tau$, is apparent, the contribution of the resulting three-layer role-aware structure still requires direct empirical evaluation. We compare RAT-Flow with generic affine coupling and the thinner-partition control. Generic affine uses conventional coordinate-based coupling masks, under which the single $\tau$, as the $(2p+1)$th coordinate among the $2p+1$ latent parameters, is always treated as an odd-indexed coordinate and updated together with the odd-indexed coordinates of $U$ and $V$. The thinner-partition control instead divides the latent slab variables, activation variables, and global threshold into more granular coupling blocks and uses additional update steps, allowing us to examine whether the computational advantage of the role-aware construction arises from its structural organization or simply from a finer partition.
+
+Because all methods in this experiment are flow-based approximations using LVR-DSS, and the preceding comparison with MFVB-DSS has already established the posterior-recovery advantage of LVR-DSS across different target distributions, we focus here on Gaussian settings: the basic setting, weak-signal, low-SNR, and the high-dimensional $p\gg n$ setting. Table~\ref{tab:why_rat} shows that RAT-Flow consistently achieves the best posterior recovery among the three flow constructions, supporting the role-aware coupling structure as a reasonable design for LVR-DSS. RAT-Flow also took less time than either flow control in all four settings. Sections~C.1 and C.2 of the Supplemental Material report posterior recovery and computational costs, respectively, across all nine simulation settings.
+
+
+\paragraph{Variable Selection.}
+Across the simulation settings considered above, RAT-Flow maintains strong variable-selection performance, as reflected by consistently high AUROC. 
+As a marginal posterior feature, AUROC does not require the recovery of multivariate posterior dependencies. Hence, MFVB-DSS performs similarly to RAT-Flow.  Section~C.3 of the Supplemental Material reports variable-selection results across all nine simulation settings.
+
+\paragraph{{\chGN Application to Real-World} Datasets.}
+We further evaluate RAT-Flow on the two real-world datasets (predicting property values in the Boston Housing data, or classifying tumor vs benign tissue status in the GSE32448 data) by examining posterior recovery relative to the MCMC reference and comparing it with MFVB-DSS. Because the true support among the original predictors is unknown, conventional support-recovery measures cannot directly determine whether a selected original variable is truly active. We therefore augment each dataset with synthetic negative-control variables whose true effects are known to be zero and assess variable-selection behavior by whether these controls are excluded from the selected model.
+Table~\ref{tab:real_world} summarizes the results. RAT-Flow achieves lower marginal and pairwise SKL than MFVB-DSS on both datasets, with the improvement being particularly pronounced for GSE32448. Both methods exclude all injected negative controls, with no false selections among the 12 controls in Boston Housing or the 30 controls in GSE32448. 
+
+\begin{table}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llccc}
+\toprule
+Dataset
+& Method
+& $\mathrm{SKL}_{\mathrm{pair}}\downarrow$
+& $\mathrm{SKL}_{\mathrm{marg}}\downarrow$
+& Neg. inclusion \\
+\midrule
+\multirow{2}{*}{Boston}
+& RAT-Flow
+& \textbf{0.857}
+& \textbf{0.357}
+& 0/12 \\
+& MFVB-DSS
+& 0.919
+& 0.399
+& 0/12 \\
+\midrule
+\multirow{2}{*}{GSE32448}
+& RAT-Flow
+& \textbf{1.551}
+& \textbf{0.749}
+& 0/30 \\
+& MFVB-DSS
+& 7.331
+& 5.061
+& 0/30 \\
+\bottomrule
+\end{tabular}
+\caption{Negative controls are counted as selected when their posterior inclusion probabilities exceed 0.5.}
+\label{tab:real_world}
+\end{table}
+\endgroup
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Here, we introduced LVR-DSS, a continuous latent-variable representation of discrete spike-and-slab priors, and RAT-Flow, a role-aware normalizing-flow architecture for approximating the resulting posterior. By organizing the coupling transformations around local magnitude variables, local activation variables, and the shared global threshold, RAT-Flow captures posterior dependence that is suppressed by mean-field approximations. Across the evaluated simulation regimes, RAT-Flow closely reproduces the MCMC reference posterior while requiring substantially less computation. The controlled architecture comparisons further indicate that these gains arise primarily from the role-aware transport structure rather than from increased conditioner capacity. \begingroup\chDB RAT-Flow also demonstrates strong variable-selection performance across the evaluated settings.
+
+\paragraph{Limitations.}
+RAT-Flow achieved better posterior recovery than MFVB-DSS but required more computation time. The current flow applies the three role-specific transformations sequentially: each transformation conditions on variables produced by the preceding transformation, as required by the current triangular coupling construction. A natural direction is to apply autoregressive {flows} to improve computational efficiency.
+
+\paragraph{Future Work.}
+The strong posterior-recovery performance of RAT-Flow leads to good variable-selection results, which may help mitigate the mode-seeking behavior in normalizing flows. This robustness provides a promising basis for extending the sparsity structure from individual parameters to groups of parameters, with potential applications to more complex models such as neural networks and transformer architectures.
+\endgroup
+
+
+\bibliography{aaai/references_rat}
+
+
+\end{document}
