@@ -16,4 +16,4 @@
 | DSS-LVR 实验入口仅保留本方法 | 用户决定以后重新选择外部对照。含历史对照的混合结果表仍可支持稿件核对。 |
 | 科研方向由人确认 | Chat 用于推理和研究讨论，Codex 执行授权的技术工作。形成结论后再更新理论、状态与结果文档。 |
 
-决策依据见 [项目记忆 §6–7](../codex/PROJECT_MEMORY.md)。本次迁移确认的例外、证据和待决项见 [核验报告](../RECONCILIATION_REPORT.md)。
+决策依据见 项目记忆 §6–7 (Git `02f1b86:codex/PROJECT_MEMORY.md`)。本次迁移确认的例外、证据和待决项见 [核验报告](../RECONCILIATION_REPORT.md)。

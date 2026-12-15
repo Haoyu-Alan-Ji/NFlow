@@ -1,13 +1,14 @@
 """Submit the frozen MSI rerun and record each accepted array before submitting the next."""
 import argparse
 import csv
-import fcntl
 import os
 from pathlib import Path
 import subprocess
 
 
 def submit(root):
+    import fcntl  # Slurm submission uses a POSIX file lock on MSI.
+
     os.chdir(root)
     logs = root / "logs"
     logs.mkdir(exist_ok=True)

@@ -1,6 +1,6 @@
 # 尚未解决的研究问题
 
-本页记录原项目讨论的停留点与当前证据缺口，具体实验和论文决策在 Chat 中讨论并由用户确认。更早的讨论和材料名称留在 [PROJECT_MEMORY.md §5、§9](../codex/PROJECT_MEMORY.md)。
+本页记录原项目讨论的停留点与当前证据缺口，具体实验和论文决策在 Chat 中讨论并由用户确认。更早的讨论和材料名称留在 PROJECT_MEMORY.md §5、§9 (Git `02f1b86:codex/PROJECT_MEMORY.md`)。
 
 ## NF28-experiment1 · 浅层后验及结构 estimand
 
@@ -18,7 +18,7 @@
 
 10 月稿报告 20-replicate baseline，11 月历史评审指出 appendix 缺失、baseline estimand 与 tuning 可比性、两类 DGP 覆盖、弱信号/高维失败、role ordering 与 smooth gate 消融、预测 NLL/calibration 和真实数据缺口。已见汇总支持 baseline 的六个 comparator 各 20 成功，SS-GL/GHS 的 predictor 指标缺失。论文运行环境、最终原始结果、各对照的公平计时和最终会议决定仍待原件。备选 DART、sparse SBART、Bayesian-TPNN、以及更多 nonlinear DGP 是历史讨论提议。
 
-继续点是确认最新版作者稿、评审原件和 venue 决定，再逐一把核心主张连到定义、证明、匹配结果与失败边界。已有 `papers/notes/methid.tex` 的 longitudinal/attention-spline 段落是历史草案。两篇主线的稿件与实验由各自主张对应。
+继续点是确认最新版作者稿、评审原件和 venue 决定，再逐一把核心主张连到定义、证明、匹配结果与失败边界。已有 `papers/bnn/methid.tex` 的 longitudinal/attention-spline 段落是历史草案。两篇主线的稿件与实验由各自主张对应。
 
 ## NF31-NN revise · 通用先验、门控和计数
 
@@ -30,10 +30,10 @@
 
 ## NF24 / NF32-AAAI · Camera-ready 数学与实证
 
-已有五环境原稿证据和 seed-400 rebuttal 增补。优先恢复最终提交的回复、accepted/CRC 源、实际表格口径，逐项对照传统 MFVB、联合恢复、相关设计、GLM/真实数据和时间。需确认旧 double-flow 设置、K=16 timing、K=8 pilot 的论文位置。真实特征以 unknown support 作解释，注入噪声可作 known-zero negative controls。
+正式稿及九组模拟已归档，见 [STATE](STATE.md)。正文外部补充材料的链接和交叉引用由作者在 Overleaf 更新。独立 MH 计时和诊断不能替代评分样本。
 
 Smoothing 的既有候选推理在于若 $L_\delta\to L_H$、具可积支配且 $Z_H>0$，可经 $L^1(\Pi_0)$ 与归一化常数收敛得到 latent posterior TV 收敛，固定 hard pushforward 不增大 TV。紧支撑过渡带在 margin density 有界时有 $O(\delta)$ 的单 gate 概率，多 gate union bound 依赖维数。sigmoid 需另处理非紧尾部。有限优化/变分误差、成立条件、原文是否已有严格证明均待核对。KDE 对混合原子的处理及成功对的选择需在最终统计表中说明。
 
 ## NF33-AAAI Montréal · 交付状态
 
-历史快照记录接收、camera-ready、现场展示及 student scholar/volunteer 事项。当前 repository 没有足以确认 CRC 上传、poster/oral 指派、注册、资助、参会人或志愿者安排的记录。具体时间线及来源线索保留在 [原记忆 §5.6、§9](../codex/PROJECT_MEMORY.md)。接手先核对正式通知及实际稿件，研究与参会决定由用户处理。
+历史快照记录接收、camera-ready、现场展示及 student scholar/volunteer 事项。当前 repository 没有足以确认 CRC 上传、poster/oral 指派、注册、资助、参会人或志愿者安排的记录。具体时间线及来源线索保留在 原记忆 §5.6、§9 (Git `02f1b86:codex/PROJECT_MEMORY.md`)。接手先核对正式通知及实际稿件，研究与参会决定由用户处理。

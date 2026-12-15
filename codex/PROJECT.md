@@ -4,7 +4,7 @@
 
 | 主线 | 科学问题 | 当前出版状态 |
 | --- | --- | --- |
-| RAT-Flow / Role-Aware Threshold Flow | 在回归等模型中分离 slab、activation 与共享阈值，用三角色 affine coupling 近似连续潜后验，再解码系数及 inclusion。 | 迁移记忆记录 AAAI-27 Main Technical Track 已接收。待对照 accepted manuscript、最终 author responses 和 camera-ready 源文件。 |
+| RAT-Flow / Role-Aware Threshold Flow | 在回归等模型中分离 slab、activation 与共享阈值，用三角色 affine coupling 近似连续潜后验，再解码系数及 inclusion。 | AAAI-27 Main Technical Track 已接收。[正文与独立补充材料](../papers/aaai/)已归档，提交状态由作者确认。 |
 | DSS-LVR Flow / 稀疏 BNN | 用可共享的结构门控表达节点选择、非线性函数和联合后验，检验弱信号与高维下的失效。 | 迁移记忆记录已投 ICLR 2027 并取得实质评审意见。最终决定与后续投稿安排待确认。 |
 
 ## 历史演进
@@ -16,4 +16,4 @@
 5. **BNN IAF 与投稿。** 9–10 月的 IAF 主线以 MADE 的坐标级三角依赖和角色轮换近似联合后验。20-replicate 汇总显示 baseline 有较好的支持恢复和压缩，paired product 的函数表现与 PIP 选集有明显落差，low-SNR 和高维有显著塌缩。
 6. **结构先验修订。** 11 月记录将问题推进到可交叠 groups、任意阈值分配、joint slab 与 outgoing 参数语义。已见代码覆盖若干特例。长期目标还包括 attention projection、context edge 和纵向结构，仍属科研讨论。
 
-接手时先读 [STATE](STATE.md) 确认代码和证据位置，再查 [THEORY](THEORY.md)、[ONGOING](ONGOING.md)、[DECISIONS](DECISIONS.md) 及 [REPORT](REPORT.md)。[原稿补充材料](../results/ratflow/submission/README.md) 保留原有算法和表格说明。历史细节及材料清单见 [项目记忆](../codex/PROJECT_MEMORY.md)。
+接手时先读 [STATE](STATE.md) 确认代码和证据位置，再查 [THEORY](THEORY.md)、[ONGOING](ONGOING.md)、[DECISIONS](DECISIONS.md) 及 [REPORT](REPORT.md)。[原稿补充材料](../results/ratflow/submission/README.md) 保留原有算法和表格说明。历史细节及材料清单见 项目记忆 (Git `02f1b86:codex/PROJECT_MEMORY.md`)。

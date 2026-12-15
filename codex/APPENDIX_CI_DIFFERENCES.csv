@@ -1,0 +1,36 @@
+main_table,setting,method,metric,estimate,main_low,main_high,appendix_low,appendix_high
+1,baseline,RAT-Flow,AUROC,99.9,99.9,100.0,99.8,100.0
+1,baseline,RAT-Flow,total_seconds,19.8,17.2,25.7,17.2,26.9
+1,rho050,MFVB-DSS,pairwise_SKL,3.7,2.3,5.4,2.3,5.5
+1,rho050,MFVB-DSS,total_seconds,5.2,3.5,33.4,3.5,33.3
+1,rho050,RAT-Flow,AUROC,99.1,97.9,100.0,97.8,100.0
+1,poisson,MFVB-DSS,pairwise_SKL,6.4,4.6,8.3,4.6,8.2
+1,poisson,MFVB-DSS,total_seconds,8.9,4.9,25.9,4.9,24.1
+1,poisson,RAT-Flow,AUROC,78.8,75.6,82.3,75.5,82.4
+1,logistic_raw_scale,MFVB-DSS,marginal_SKL,66.5,49.0,85.4,49.4,84.4
+1,logistic_raw_scale,MFVB-DSS,AUROC,84.1,80.4,87.7,80.3,87.7
+1,logistic_raw_scale,RAT-Flow,pairwise_SKL,13.6,9.7,18.6,9.8,18.7
+1,logistic_raw_scale,RAT-Flow,AUROC,84.4,80.7,88.2,80.6,88.3
+2,baseline,RAT-Flow,AUROC,99.9,99.9,100.0,99.8,100.0
+2,baseline,RAT-Flow,total_seconds,19.8,17.2,25.7,17.2,26.9
+2,baseline,Thinner partition,total_seconds,36.6,34.5,107.5,34.5,108.4
+2,weak_signal,RAT-Flow,AUROC,88.7,85.1,91.9,85.3,92.0
+2,weak_signal,RAT-Flow,total_seconds,29.0,25.4,32.3,25.6,32.3
+2,weak_signal,Generic affine,AUROC,88.5,85.0,91.5,85.1,91.6
+2,weak_signal,Generic affine,total_seconds,45.0,40.7,47.2,40.3,47.0
+2,weak_signal,Thinner partition,AUROC,88.5,85.1,91.7,85.2,91.7
+2,weak_signal,Thinner partition,total_seconds,68.2,58.8,71.6,58.8,71.3
+2,low_snr,RAT-Flow,peak_RSS_MiB,459,454,461,455,461
+2,low_snr,RAT-Flow,total_seconds,17.8,15.6,23.5,16.1,22.8
+2,low_snr,Generic affine,AUROC,91.2,87.7,94.2,87.8,94.2
+2,low_snr,Generic affine,peak_RSS_MiB,461,459,465,459,464
+2,low_snr,Thinner partition,marginal_SKL,1.7,1.4,2.1,1.4,2.0
+2,low_snr,Thinner partition,AUROC,92.4,89.3,94.9,89.4,95.0
+2,p_gt_n,RAT-Flow,pairwise_SKL,10.5,5.5,16.2,5.5,16.3
+2,p_gt_n,RAT-Flow,marginal_SKL,5.5,3.0,8.6,3.0,8.7
+2,p_gt_n,RAT-Flow,AUROC,96.4,93.2,99.0,93.2,98.9
+2,p_gt_n,Generic affine,pairwise_SKL,13.8,11.0,16.7,10.9,16.7
+2,p_gt_n,Generic affine,marginal_SKL,7.9,6.2,9.9,6.1,9.9
+2,p_gt_n,Generic affine,peak_RSS_MiB,892,874,919,874,916
+2,p_gt_n,Generic affine,total_seconds,343.5,327.0,360.6,327.0,359.3
+2,p_gt_n,Thinner partition,pairwise_SKL,14.3,11.6,17.1,11.6,17.0

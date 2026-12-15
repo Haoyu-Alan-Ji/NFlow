@@ -16,7 +16,7 @@ Each row uses seeds 400–409. Brackets give 95% percentile bootstrap intervals 
 | Low SNR | 9.887 [8.321, 11.406] |
 | High-dimensional p > n | 10.902 [7.296, 15.072] |
 
-For each seed, the [flow scoring rule](../../../test/AAAI/unified_camera_ready/score.py) applies `scipy.stats.wasserstein_distance` separately to the 5,000 MFVB-DSS and 5,000 matched R ReLU ESS draws for each true active coefficient. The seed statistic is the median of those ten distances. The table scales the mean and its interval by 100. The CSV files use the original units.
+For each seed, the [flow scoring rule](../../../test/AAAI/unified_formal/posterior_metrics.py) applies `scipy.stats.wasserstein_distance` separately to the 5,000 MFVB-DSS and 5,000 matched R ReLU ESS draws for each true active coefficient. The seed statistic is the median of those ten distances. The table scales the mean and its interval by 100. The CSV files use the original units.
 
 The [final 10-seed archive](../final_10seed/hpc/per_seed_scores.csv) supplied 80 posteriors. For high-dimensional runs, the ten posteriors came from the accepted 100C MFVB-DSS fits used as [formal donors](../../../test/AAAI/unified_formal/cases.py). All 90 data and reference hashes and the ten active indices per seed matched the three flow methods. The 80 overlapping posterior hashes also matched the donor archive.
 
@@ -38,7 +38,7 @@ The [final 10-seed archive](../final_10seed/hpc/per_seed_scores.csv) supplied 80
 
 Fit, Total and Peak RSS are seed medians. Max RSS is the largest observed process peak across the ten seeds. For each seed, Fit equals the sum of eight sequential chain times divided by eight (`mh_runtime_s / 8`). Total also includes R-side overhead (`total_runtime_s / 8`). Both are parallel-equivalent estimates. MH produces draws during sampling, so the separate draw column is inapplicable.
 
-**Use the R process peak for A2.** VI records the Python process high-water mark immediately after posterior generation using [RUSAGE_SELF](../../../test/AAAI/unified_camera_ready/fit.py). The closest MH measure is [GNU time’s peak](../../../test/AAAI/unified_formal/mh.py) for the R process running eight chains sequentially, converted from KiB to MiB. These runs provide no measurement of simultaneous eight-chain memory.
+**Use the R process peak for A2.** VI records the Python process high-water mark immediately after posterior generation using [RUSAGE_SELF](../../../test/AAAI/unified_formal/flow_fit.py). The closest MH measure is [GNU time’s peak](../../../test/AAAI/unified_formal/mh.py) for the R process running eight chains sequentially, converted from KiB to MiB. These runs provide no measurement of simultaneous eight-chain memory.
 
 For the three AR(1) settings, Poisson and logistic, the [formal records](mh_per_seed.csv) store this measure as `R_peak_RSS_MiB`. Slurm’s `peak_RSS_MiB` describes the batch step. The worker field records elapsed time only. For baseline, weak signal, low SNR and high dimension, GNU time logs from arrays 14277406, 14277408, 14277407 and 14277409 were matched by setting, seed and runtime to the archived R summaries.
 

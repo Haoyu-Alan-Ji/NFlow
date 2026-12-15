@@ -7,7 +7,8 @@ import numpy as np
 import pandas as pd
 
 from test.AAAI.camera_ready_hpc.data import file_digest, read_json
-from test.AAAI.unified_camera_ready.score import save_table
+from .posterior_metrics import save_table
+from .freeze import check
 from test.AAAI.unified_formal import mh as mh_driver, score
 
 
@@ -30,7 +31,7 @@ def single_row(path):
 
 def collect_vi(work):
     rows = []
-    frozen = read_json(score.PROTOCOL)
+    frozen = check()
     for setting in SETTINGS:
         for seed in SEEDS:
             case = read_json(work / "cases" / setting / f"seed_{seed}.json")

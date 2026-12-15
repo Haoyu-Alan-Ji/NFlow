@@ -11,7 +11,7 @@
 1. **先按论文结果来源整理独立复现包。** 以结果来源表（`PACKAGE_MANIFEST.md`）为准，将数据、代码、五张表（`results/tables/`）、说明（`README.md`）和入门 notebook（`test/introduction.ipynb`）放在一起。包内 `papers/` 和 `figures/` 按约定留空，本地原稿和图件保留。
 2. **补齐模拟输入。** Weak signal、Low SNR 和高维组各缺 seeds 401–409 的正式响应。取回 [27 份原始 y](../data/ratflow/unified_formal/appendix_y.bin)，与相应的 X、真实系数和拆分重新配对。90 份输入的 SHA-256 均与正式评分记录相符。
 3. **再清理本地仓库。** 先隔离旧运行，确认正式来源后删除。两批共释放约 24.8 GiB，包括旧调参候选、早期复现实验、已被正式对照替代的 baseline 结果和相应测试脚本。随候选一起删除了试跑用的 ESS 输出。保留本地 `Python/`、`R/`、原始 ESS、加速 MCMC、[三份计时用 R 脚本](../data/ratflow/ess_timed/)和[温度诊断](../results/ratflow/temperature_diagnostic/)。BNN 和 `sv_stuff/` 未动。
-4. **清掉失效引用。** 随 `local_tuning_*` 等目录一起删除了 `final_config_10seed.csv`、`search_sources.csv` 和 `local_artifact_index.csv`。最后一份索引原来在 `data/ratflow/final_10seed/`。`test/AAAI/` 下移除了依赖旧目录的准备与汇总入口，保留[评分函数](../test/AAAI/unified_camera_ready/score.py)。扫描仓库中的文本引用，未发现仍依赖已删候选目录的活动配置或脚本。历史封存包保持原样。
+4. **清掉失效引用。** 随 `local_tuning_*` 等目录一起删除了 `final_config_10seed.csv`、`search_sources.csv` 和 `local_artifact_index.csv`。最后一份索引原来在 `data/ratflow/final_10seed/`。`test/AAAI/` 下移除了依赖旧目录的准备与汇总入口，保留[评分函数](../test/AAAI/unified_formal/posterior_metrics.py)。扫描仓库中的文本引用，未发现仍依赖已删候选目录的活动配置或脚本。历史封存包保持原样。
 
 | 论文材料 | 实际保留的来源 |
 |---|---|
@@ -54,7 +54,7 @@
 
 ### 2. 十个 seed 能支持多强的结论？
 
-[选择记录](../test/AAAI/unified_revision/protocol.json)显示，前八组用 seed 400 的参考 Pairwise SKL 选 RAT 的读出时点。高维组用 400–409 选择配置及共同读出时点。[正式协议](../test/AAAI/unified_formal/protocol.json)中高维 RAT 固定 K=32、T=0.1、学习率 0.000005，训练 800 轮，统一取第 300 轮。调参与报告使用的 seed 有重叠，高维组完全重叠。
+历史选择记录（Git `0b5ef6f`）显示，前八组用 seed 400 的参考 Pairwise SKL 选 RAT 的读出时点。高维组用 400–409 选择配置及共同读出时点。[正式协议](../test/AAAI/unified_formal/protocol.json)中高维 RAT 固定 K=32、T=0.1、学习率 0.000005，训练 800 轮，统一取第 300 轮。调参与报告使用的 seed 有重叠，高维组完全重叠。
 
 **建议将结果表述为这十个 seed 上的配对比较。** 三个 Flow 都使用同 seed 的 MFVB 初始化，但变换、checkpoint 规则和训练预算有差异，两个对照各训练 1,100 轮。Table 2 的差距不能全部归因于 coupling 结构。若正文要声称对全新 seed 的泛化优势，目前这组结果不足以单独支撑。
 
@@ -66,7 +66,7 @@
 
 ## 四、后续查文件时容易混淆的地方
 
-- **高维的同一 seed 有两套输入。** [本地调参记录](../data/ratflow/unified_revision/inputs/p_gt_n/case_index.csv)与正式输入（`data/simulation/p_gt_n/`）的 X、真实系数和拆分相同，但十个 seed 的 y 均有微小差异，最大绝对差为 9.54 × 10⁻⁷。数据、参考链和 MFVB 初始化参数的文件哈希均不同。不能按 seed 单独替换文件。正式表采用相互匹配的那一套。
+- **高维的同一 seed 有两套输入。** [本地调参记录](../data/ratflow/unified_formal/local_inputs/p_gt_n/case_index.csv)与正式输入（`data/simulation/p_gt_n/`）的 X、真实系数和拆分相同，但十个 seed 的 y 均有微小差异，最大绝对差为 9.54 × 10⁻⁷。数据、参考链和 MFVB 初始化参数的文件哈希均不同。不能按 seed 单独替换文件。正式表采用相互匹配的那一套。
 - **原运行和清理后的协议哈希不同。** [原 HPC 归档](../data/ratflow/unified_formal/frozen.zip)中的协议哈希以 `1345461e` 开头，当前工作版以 `61f6caeb` 开头。逐项比较后，27 组方法配置完全一致，差异仅在初始化来源说明和源码哈希。核验历史权重时需配套使用原归档，当前评分器会拒绝不匹配的旧记录。
 - **A2 的计时有明确边界。** [计时说明](../results/ratflow/unified_formal/APPENDIX_SUPPLEMENT.md)中 MH 时间为八条顺序链的时间折算到八路并行，峰值内存为单个 R 进程实测值。Flow 总时间不含单独拟合 MFVB 初始化的开销。建议在表注保留这两点。
 - **本地留存与 Git 有区别。** 部分原始证据受 `.gitignore` 排除。独立包保存了模拟评分明细，未包含 270 份 Flow 原始抽样和权重。旧研究文档仍提到 `codex/PROJECT_MEMORY.md`，该文件早在提交 `3df70ae` 中移除，可在 `02f1b86` 查阅，本次没有改写历史文档。

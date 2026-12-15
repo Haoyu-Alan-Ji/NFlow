@@ -4,14 +4,11 @@ from contextlib import ExitStack
 import hashlib
 import json
 from pathlib import Path
-import sys
 import tempfile
 from unittest.mock import patch
 
-from .freeze import build as frozen_protocol, digest, FROZEN, NAMES, PROTOCOL, ROOT, read
-
-sys.path.insert(0, str(ROOT / "test/AAAI/unified_camera_ready"))
-import fit as core
+from .freeze import check, digest, PROTOCOL, ROOT, read
+from . import flow_fit as core
 from Python import model as archive_model
 import torch
 from torch.optim.optimizer import register_optimizer_step_post_hook
@@ -76,9 +73,7 @@ def fixed_readout(trainer):
 
 
 def run(args):
-    protocol = read(PROTOCOL)
-    if protocol != frozen_protocol():
-        raise ValueError("A source or configuration differs from the frozen protocol")
+    protocol = check()
     cfg = {**protocol["settings"][args.setting][args.method], "seed": args.seed}
     case = read(args.case)
     if (case["setting"], case["seed"]) != (args.setting, args.seed):
@@ -120,7 +115,7 @@ def run(args):
         combined = hashlib.sha256(json.dumps(hashes, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         metadata.update(protocol_sha256=protocol_hash, source_sha256=hashes, code_sha256=combined,
                         case_sha256=case_hash, config_path=str(out / "config.json"),
-                        case_path=str(args.case.resolve()), method_name=NAMES[args.method],
+                        case_path=str(args.case.resolve()), method_name=protocol["methods"][args.method],
                         checkpoint_rule="fixed_global_epoch" if args.method == "rat" else cfg["checkpoint_statistic"])
         (working / "fit.json").write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         working.rename(out)
@@ -128,9 +123,10 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--setting", choices=FROZEN, required=True)
-    parser.add_argument("--method", choices=NAMES, required=True)
-    parser.add_argument("--seed", type=int, choices=range(400, 410), required=True)
+    choices = read(PROTOCOL)
+    parser.add_argument("--setting", choices=choices["settings"], required=True)
+    parser.add_argument("--method", choices=choices["methods"], required=True)
+    parser.add_argument("--seed", type=int, choices=choices["formal_seeds"], required=True)
     parser.add_argument("--case", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     run(parser.parse_args())

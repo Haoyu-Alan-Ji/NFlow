@@ -9,10 +9,10 @@ import pandas as pd
 from scipy.stats import gaussian_kde
 
 from test.AAAI.camera_ready_hpc.data import file_digest, read_json
-from test.AAAI.unified_camera_ready.score import ROOT, read_reference, save_table, score_run
+from .freeze import PROTOCOL, check
+from .posterior_metrics import ROOT, read_reference, save_table, score_run
 
 
-PROTOCOL = Path(__file__).with_name("protocol.json")
 MAPPING = ("gate_logit_slope", "gate_logit_offset", "slab_mean_factor", "slab_sd_factor")
 METRICS = ("pairwise_SKL", "marginal_SKL", "marginal_W1", "TPR", "FPR", "AUROC", "AUPRC", "support_size")
 TIMING = ("fit_seconds", "generation_seconds", "total_seconds", "peak_RSS_MiB")
@@ -98,7 +98,7 @@ def validate_metrics(row):
 
 def score(setting, method, run, case):
     fit = read_json(run / "fit.json")
-    verify_fit(run, fit, read_json(PROTOCOL))
+    verify_fit(run, fit, check())
     row = score_run(setting, method, run, case)
     validate_metrics(row)
     cfg = fit["config"]

@@ -6,24 +6,15 @@ import json
 from pathlib import Path
 import zipfile
 
-from .freeze import PROTOCOL, ROOT, build, read
+from .freeze import PROTOCOL, ROOT, check
 
 
 def bundle(out):
-    frozen = read(PROTOCOL)
-    if frozen != build():
-        raise ValueError("VI protocol does not match its sources")
+    frozen = check()
     names = set(frozen["source_sha256"])
-    # The canonical scorer imports the coupled framework and MFVB via ratflow.runner.
-    names.update("Python/" + name + ".py" for name in
-                 ("__init__", "framework", "utils", "artifact", "checkpoint_rule", "config", "model", "simfun"))
-    names.update(["Python/ratflow/mfvb.py", "Python/ratflow/__init__.py", "R/mh_time_projection.R",
-                  "test/AAAI/historical_mh/run_mh_hard_dss.R"])
-    stage = "test/AAAI/unified_formal/"
-    names.update(stage + name for name in ("cases.py", "freeze.py", "protocol.json", "vi.py", "score.py",
-                  "mh.py", "summarize.py", "submit.py", "bundle.py", "job.sh"))
+    names.add(PROTOCOL.relative_to(ROOT).as_posix())
     sources = {name: (ROOT / name).read_bytes() for name in sorted(names)}
-    if b"\r" in sources[stage+"job.sh"]:
+    if b"\r" in sources["test/AAAI/unified_formal/job.sh"]:
         raise ValueError("Slurm shell entry point needs Unix line endings")
     hashes = {name: hashlib.sha256(data).hexdigest() for name, data in sources.items()}
     if any(hashes[k] != v for k, v in frozen["source_sha256"].items()):
@@ -37,7 +28,7 @@ def bundle(out):
     out.write_bytes(buf.getvalue())
     print(json.dumps(dict(files=len(hashes), bytes=out.stat().st_size,
                           sha256=hashlib.sha256(buf.getvalue()).hexdigest(),
-                          protocol_sha256=hashes[stage+"protocol.json"])))
+                          protocol_sha256=hashes[PROTOCOL.relative_to(ROOT).as_posix()])))
 
 
 if __name__ == "__main__":
