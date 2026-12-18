@@ -12,11 +12,60 @@
 
 ## DSS-LVR BNN
 
-[最终实验配置](../Python/bnn/final_mlp_config.py)按五份本地更新包与[历史汇总](../results/bnn/final_mlp_summary.csv)核对。v5 含固定三角函数 DGP 和 20 个 seeds，200-fit 代表中间规划，240-fit 版本包含两种 DGP、六个 regime、每个 20 个 seeds（561–580）、n=5000 和 80% 训练集。其中包含 p=50 与浅层 predictor。240 是原包包括对照的计划总数，当前 DSS-LVR 本身对应 120 项。历史混合方法表保留原有口径，当前运行入口仅拟合 DSS-LVR。
+2026-12-17 · [方法](../Python/bnn/)包括布局、解码、IAF、训练、后验统计与通用椭圆切片采样。[数值测试](../test/bnn/)集中检查分组、阈值、变换、解码和新旧实现。旧 BNN 实验脚本、notebook、表图与本地运行产物已清理，稿件与研究笔记保留。
 
-- 六个 regime 的模拟、拟合与汇总分别见 [simulator](../Python/bnn/final_mlp_simulator.py)、[单次入口](../Python/bnn/run_final_mlp_task.py)及[汇总](../Python/bnn/aggregate_final_mlp.py)。从根目录查看 `python -m Python.bnn.run_final_mlp_task --help`。新运行的逐次记录位于 `data/bnn/`。[模型](../Python/model2.py)、[训练](../Python/bnn_train.py)、[匹配 ESS](../Python/bnn_mcmc.py) 使用仓库中的核心实现。五包均未包含这三个核心文件，无法确认 HPC 当时使用的确切修订。
-- 浅层使用 [v2 单次入口](../Python/bnn/run_shallow_mcmc_validation.py)和[v2 汇总与选图](../Python/bnn/aggregate_shallow_mcmc_validation.py)。v2 保存所有真活跃坐标，从每个 seed 中选择两个边际 SKL 最低且可估计的坐标，并检查 joint draws 数量。默认参考为四链 ESS，每链 6,000、burn-in 1,000。历史稿的八链 MH 描述及 20 次 posterior-fidelity 聚合仍缺逐链原件。[seed 569 成图](../figures/bnn/best_true_pair_joint_density.pdf)可直接核对。
-- 本次一个短浅层 synthetic fit 验证训练、后验抽样及指标可用。正式浅层或 MLP 实验未重跑。早期 ablation 的[汇总](../results/bnn/ablation/)与[图](../figures/bnn/ablation/)分别保留。
+[方差归因实验](../experiments/bnn/)只拟合 DSS-LVR。已完成 561–580 每个 seed 独立训练五档，共 100 个主拟合，另有 561–565 的 5 个份额互换对照。网络固定为 200→20→20→1，输入节点共享阈值 1，隐藏节点共享阈值 2。配对共用设计矩阵、噪声、划分、初始化、IAF 排序与训练随机数。逐次数据和拟合记录放在 `data/bnn/`，汇总及图见[结果索引](REPORT.md#dss-lvr-bnn)。
+
+同环境新旧对照固定在 Git `79070b35`。旧训练以 `79070b35:Python/bnn/dss_runner.py` 实际调用为准。历史 HPC 更新包缺少当时的核心源码，无法由仓库版本确认其精确修订。历史 20 次均值只用于整体比较。
+
+从仓库根目录运行 `python -m unittest discover -s test/bnn` 做数值检验。`python -m experiments.bnn.run --stage all` 依次复现、跑前五组、扩展并做反向对照。单独复现或只跑前五组可用 `--stage reproduce`、`--stage pilot`。旧代码按需从本地 Git 解到系统临时目录，退出后删除。AAAI 协议按字节冻结了 `Python/simfun.py` 和 `Python/metric.py`，旧 BNN 片段留在原处，新包不调用它们。
+
+本机使用 Python 3.11、NumPy 1.26.4、PyTorch 2.2.2+cu121、RTX 4070 SUPER、float32，OMP 和 MKL 均用 4 线程。只对 IAF 使用 CUDA Graph，训练随机数、共享阈值梯度、Adam 与最终读出仍按旧次序计算。训练计时包含图捕获，不含初始化与最终抽样。
+
+本机 `nf311` 自带 CPU 版 Torch。以下 PowerShell 命令在仓库根目录使用临时目录里的 GPU 版。若系统清除了该目录，命令会按相同版本重新安装到临时目录。
+
+```powershell
+$py = "$env:USERPROFILE\anaconda3\envs\nf311\python.exe"
+$cuda = Join-Path $env:TEMP 'nflow-cu121-nf311'
+if (-not (Test-Path -LiteralPath "$cuda\torch\__init__.py")) {
+    & $py -m pip install --no-deps --target $cuda --index-url https://download.pytorch.org/whl/cu121 torch==2.2.2+cu121
+}
+$env:PYTHONPATH = $cuda
+$env:OMP_NUM_THREADS = '4'
+$env:MKL_NUM_THREADS = '4'
+& $py -m experiments.bnn.run --device cuda --stage all
+```
+
+每次运行按 `data/bnn/<seed>/<档位>/<配置哈希>/` 存储。用 `np.load(..., allow_pickle=False)` 读取 `data.npz` 的模拟数据与分量矩、`fit.npz` 的 PIP、选集（从 1 开始）、同次联合事件概率、逐轮 ELBO 和测试集预测。两者均含 `config` 字符串，内含代码版本、源文件哈希、随机流和超参数。`reference.npz` 仅用于三次新旧比较。重复执行同一命令会复用已完成的拟合，中断的单次从初始状态重跑，`--retry` 重跑失败项并保留失败记录。仅重建图表用 `python -m experiments.bnn.run --stage summary`，无需 GPU。
+
+### 同质交互实验
+
+在上面的 PowerShell 环境中从仓库根目录运行下列命令。这里只复用环境设置，运行同质实验无需调用旧五档的训练入口。
+
+```powershell
+& $py -m experiments.bnn.homogeneous.previous
+& $py -m experiments.bnn.homogeneous main --device cuda
+& $py -m experiments.bnn.homogeneous main --device cuda --summary
+```
+
+首条只读上轮逐次数据和预测。第二条执行三环境、各五个 seed，重复执行会跳过已完成的拟合，若有中断可从第 300 轮的状态继续。第三条只重建图表。数据、表、图分别在 `data/bnn/homogeneous`、`results/bnn/homogeneous`、`figures/bnn/homogeneous` 下。各条件按环境、seed、配置摘要存储。训练前核对原配置和数据指纹，同设备下也比对初始参数、IAF 排序及训练随机流。
+
+`epoch300.pt` 保存更新后的网络、Adam、随机流和训练配置。`fit.npz` 的 `history` 记录每轮更新前 32 个训练抽样的 ELBO、训练对数似然、KL、各层有效开启数、全关概率及断路比例，列名在配置的 `history_columns`。以 `diag_` 开头的字段则在指定更新后读出。第 300 轮的两次读出使用同一批潜变量，全开按实际生效的 200、20、20 个节点记录。中间诊断共用独立流的 500 组基底随机数，末轮使用原训练流正常生成的 500 个最终抽样。训练和测试的函数分数都对无噪声真值计算，测试数据不影响模型。
+
+这 15 个拟合在同一进程中运行。最后一项 sine 565 开始前，磁盘上的入口脚本将数据核对用的局部变量从 `residual` 改名为 `alpha`。进程使用的入口代码未变。已核对改名前后哈希并将该项的 `runner_sha256` 更正为进程实际加载的版本，原磁盘哈希留在 `runner_disk_sha256_at_start`。后续入口在导入时取一次哈希。模型、数据、训练和预测数值均未变。
+
+比例曲线和两条续训现已执行，均支持 `--check` 只检查数据与配置。
+
+```powershell
+& $py -m experiments.bnn.homogeneous curve --device cuda --check
+& $py -m experiments.bnn.homogeneous branches --condition sine --device cuda --check
+```
+
+`curve` 复用 15 个拟合并增加 20 个，合计七种不同的 $\alpha$。`branches` 在指定环境复用五个主拟合，每个 seed 从同一检查点固定全开或只开真实输入，保持隐藏层全开，分别继续 1,700 轮，共 10 个续训。固定门不报告选择成绩。检查模式会加载检查点、验证第 300 轮的两种原读出并应用固定掩膜，不更新参数。
+
+### 非线性、初始化与阈值
+
+[中文研究说明与命令](../results/bnn/nonlinear/研究说明.md)集中记录探索、留出定义和结果。新增 [实验入口](../experiments/bnn/nonlinear/)沿用统一节点模型和第 300 轮检查点接口。[阈值模块](../Python/bnn/thresholds.py)提供分配及两种坐标下的关闭概率先验，不改变旧默认配置。逐次档案在 `data/bnn/nonlinear/<形状>/<seed>/<方法>/`，记录生成参数、行号、训练轨迹和末轮抽样。旧档案仍在原目录。
 
 ## 开发与稿件资料
 

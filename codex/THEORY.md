@@ -20,19 +20,38 @@ $$\mathrm{ELBO}=\mathbb E_q[\log L(g(\xi);\mathcal D)+\log \pi_0(\xi)-\log q(\xi
 - `RelaxedSAS` 的 sigmoid 路径用 $s\,\sigma((u-t)/T)$ 计算 Gaussian、Poisson 或 logistic likelihood，$T$ 是代码配置中的训练温度 `tau`。推断报告用 $s\,\mathbf 1(u>t)$ 与同一事件的 PIP。ReLU 及 group ReLU 分支另有各自映射。有限温度训练与 hard decoder 是不同统计步骤。当前 [stagewise trainer](../Python/framework.py) 经 Adam、plateau 与 learned checkpoint score 选择保存的 fit。当前 `paper_full`、`pilot` 的温度和训练预算 见 [STATE](STATE.md)。
 - [ESS](../test/AAAI/run.R) 的系数是 ReLU margin 乘 slab，PIP 是 $\Pr(|\beta_j|>\texttt{beta\_eps})$。[硬 DSS MH](../test/AAAI/run_mh_hard_dss.R) 用 $\mathbf 1(V>\tau)$。Rebuttal 的 RAT 对 ESS 属于跨目标诊断。`mfvb` 指独立 Bernoulli 点质量和 Gaussian slab 的 conventional MFVB，Gaussian 分支有 variational EM，Poisson/logistic 用 Adam 路径，另有 latent diagonal Gaussian control。EM 学习的 inclusion rate/slab variance 与标准正态随机阈值模型有不同先验含义。[MFVB 实现](../Python/ratflow/mfvb.py)
 
-## BNN 中已见实现与统计量
+## DSS-LVR BNN 的参数与结构
 
-- [model2.py](../Python/model2.py) 的 `MultiLayerGroupLayout` 支持 `feature_group`、`unit_group`、`feature_unit_induced_edge`。单一选择模式共享一个阈值，combined 共享 feature 和 unit 两个阈值。它用 normalized-ReQU $m_+^2/(\rho^2+m_+^2)$ 或 exact-zero smooth step，后者在 $m\le0$ 为 0、$m\ge\delta$ 为 1，过渡段是 $\sigma\{\delta/(\delta-m)-\delta/m\}$。两者的 support event 均为 $m=V-\tau>0$，正区间幅度与 likelihood 各有定义。
-- `GroupedMLPDecoder.forward` 在输入和每层 ReLU activation 处各乘相应 primitive gate，末层输出加自由截距。对于节点 gate 矩阵 $D_m$，这等价于下一层 weight 按 column 乘 $D_m$，bias 保留原值。这个 outgoing 函数等价性适用于任意此类逐节点 gate。使用 ReLU 正齐次性可得到某些 incoming 的函数表达，参数分布和非零计数仍取决于约定。硬 indicator 幂等，连续 gate 通常会因重复施加而衰减。
-- `group_scalar_indices` 的 unit 元数据实际包括 incoming row、bias 与 outgoing column。unit slab strength 用含 bias 的 incoming norm 乘 outgoing norm，combined group norm 有单独定义。报告的 induced edge 用两端 active 的交集（输出边只取 source），其 strength 乘两端 gate。路径密度按每个 draw 相乘各层 active-node fraction 后再平均，适用当前全连接 MLP。以上统计量与 outgoing effective-weight nonzero count 需分别标明。
-- `StackedIAF` 使用 MADE 一次前向产生一层 affine 参数，其三角 logdet 是 log scale 之和。`cyclic3` 的角色顺序为 $(U,V,\tau),(V,\tau,U),(\tau,U,V)$，另有 six permutations、generic 和 identity/mean-field 选择。这里的 $K$ 是 IAF 变换数。full/light-attention spline 是 [早期稿件](../papers/bnn/methid.tex) 和历史 ablation 的另一条架构线。
-- [BNN trainer](../Python/bnn_train.py) 先 all-on warmup，随后用当前 smooth gate 的 ELBO。`GroupedBNNVI` 的 latent prior 为 $N(0,I)$，多层 `auto` 用 fan-in q0 slab 初始化 $\mathrm{SD}=0.1\sqrt{g^2/\mathrm{fan\mbox{-}in}}$（hidden $g^2=2$，output $g^2=1$，bias 默认 0.02，有 log-SD clamp），浅层 `auto` 沿用 legacy。likelihood 有 Gaussian、二分类、Poisson、multiclass 分支，属于实现覆盖范围，数值表现取决于实验。
-- [BNN MCMC](../Python/bnn_mcmc.py) 当前入口是 coordinate-wise ESS，可运行多链并计算 split-R-hat/ESS，调用同一个 decoder likelihood。[BNN metrics](../Python/bnn_metric.py) 的浅层 recovery 检查 decoder signature，对 truth-active 的 active draws 中 slab strength 做 KDE SKL，对 truth-inactive 的 inclusion probabilities 做 Bernoulli JS。unit 按 active 和 effective strength 排位。历史浅层论文的 MH protocol 需要独立溯源。
+[Layout 与 Decoder](../Python/bnn/model.py) 使用 $\xi=(U,V,\tau)$，三块维度分别为 $J,G,R$，先验为独立标准正态。令 $m_k=V_k-\tau_{r_k}$，则
 
-BNN Poisson 分支在静态核验中另见一个边界差异。指数项将 predictor 截断至 $[-20,20]$，$y\eta$ 项使用原 predictor。超出区间时两个项采用的 log-rate 不一致。当前 BNN 结果以 Gaussian 为主，实际影响未测定。
+$$\Theta_j=s_j(U)\prod_{k:j\in\mathcal G^k}\frac{(m_k)_+^2}{\rho^2+(m_k)_+^2}.$$
 
-## 通用分组与尚未落实的模型族
+- $s$ 接收完整的 $U$ 并返回 $J$ 个值。本轮取恒等映射和 $\rho=1$。每个参数与组的成员关系只计一次，重叠组的门值相乘，空积为 1。
+- 先列参与门控的节点，再列额外的标量参数组。层、节点与标量索引从 0 开始，长度为 $G$ 的 $r$ 按论文取 $1,\ldots,R$，在解码器中转换一次。相同 $r_k$ 只共享阈值，每组保留自己的 $V_k$。
+- 输入为第 0 层。节点组仅含该节点的全部出边权重。纯节点结构将权重列的门值提到输入或上一层 ReLU 输出上乘一次，保留偏置和截距。存在额外参数组时直接对标量施加乘积。旧版 unit 元数据中的入边和偏置不属于出边组。
 
-11 月草案的一般式为 $\Theta_j=S_{\lambda_j}(U_j)\prod_{k:j\in\mathcal G_k} A(V_k-\tau_{r_k})$，空积为 1。允许重叠 groups、任意 threshold assignment $r_k$ 与相关 slab。若 $V$ 的各坐标独立并独立于 $\tau$，$q_k(t)=1-F_k(t)$，则不同 primitive states 的 prior covariance 为 $\operatorname{Cov}_\tau(q_k(\tau_{r_k}),q_l(\tau_{r_l}))$。同阈值时两函数同向单调而协方差非负，独立阈值时在该条件下为零。该结果是 prior 性质。重叠时，某 group 开启、该组内至少一个参数非零与某 weight 可用是不同事件。
+[单一复合 IAF](../Python/bnn/flow.py) 逐层轮换 $(U,V,\tau),(V,\tau,U),(\tau,U,V)$，每层 MADE 的三角 log determinant 为各坐标 log scale 之和。[训练](../Python/bnn/train.py)先将门全部打开，再优化连续门控下的 ELBO。多层权重的初始变分标准差按 $0.1\sqrt{g^2/\mathrm{fan\mbox{-}in}}$ 设定，隐藏层 $g^2=2$、输出层 $g^2=1$，偏置的初始变分标准差为 0.02，均受 log-SD 边界约束。先验与变分初始化分开。[逐坐标椭圆切片采样](../Python/bnn/mcmc.py)复用模型似然，保留多链诊断。
 
-记忆中的 group-Lasso slab 例子是 $B\mid s\sim N(0,sI_d)$、$s\sim\operatorname{Gamma}((d+1)/2,\lambda^2/2)$（shape-rate），边际密度核为 $\exp(-\lambda\|B\|_2)$。共享尺度可产生幅度依赖。任意 $r_k$、该 slab 先验及 hard/smooth posterior 误差证明属于 [ONGOING](ONGOING.md)。现有的 scalar `group_relu`、BNN 两阈值与 metadata overlaps 是具体实现线索。
+[后验统计](../Python/bnn/metrics.py)以 $m_k>0$ 定义组开启，函数预测保留连续幅度。两个输入同次开启的比例与跨数据重复中两项 PIP 均超过 0.5 的比例分别计算。独立标准正态先验下，共享阈值时联合开启等价于阈值在三个坐标中最小，概率 $1/3$。独立阈值时概率为 $1/4$。这两个概率均只描述先验。更一般地，若各 $V_k$ 相互独立且独立于 $\tau$，令 $q_k(t)=1-F_{V_k}(t)$，则不同组开启状态的先验协方差为 $\operatorname{Cov}_\tau(q_k(\tau_{r_k}),q_l(\tau_{r_l}))$，共享阈值时非负。
+
+诱导边要求权重所属组和两端节点开启，输出节点与未门控节点视为常开。结构可用性与有效权重非零、特定样本的 ReLU 响应分别解释。纯节点全连接网络按每次抽样的各层开启比例乘积计算路径密度，存在额外参数组时逐层累计可用路径数。
+
+[历史讨论](ONGOING.md#nf31-nn-revise--通用先验门控和计数)中的 group-Lasso slab 取 $B\mid s\sim N(0,sI_d)$、$s\sim\operatorname{Gamma}((d+1)/2,\lambda^2/2)$（shape-rate），边际密度核为 $\exp(-\lambda\|B\|_2)$。本轮实验不采用该先验。
+
+## 配对实验的方差份额
+
+[生成器](../experiments/bnn/design.py)用二维 Gauss–Legendre 积分确定各对分量 $h_k$ 的总体均值 $\mu_k$ 和方差 $v_k$。令 $b_k=v_k/\sum_i v_i$、$w_k(t)=(1-t)/5+tb_k$，则
+
+$$g_t=\sum_k\sqrt{w_k(t)}\,(h_k-\mu_k)/\sqrt{v_k},\qquad f_t=1.5\,(g_t-\bar g_t)/\mathrm{sd}_n(g_t).$$
+
+$t=1$ 时 $g_1=(\sum_k h_k-\sum_k\mu_k)/\sqrt{\sum_k v_k}$，全样本中心化和缩放后与旧信号相同。全样本统计量只用于定义真值。实测分量方差在 $f_t$ 的尺度上计算，加上两倍非重复分量间协方差之和等于 $2.25$。
+
+## 同质交互与函数投影
+
+[同质生成器](../experiments/bnn/homogeneous/design.py)令 $T_k=X_{2k-1}X_{2k}$，$L=T/\sigma_T$，$\sigma_T=25/12$。96 阶二维 Gauss–Legendre 积分给出 $b=E[T\sin T]/E[T^2]=0.05350510007218$、$d=\sqrt{E[(\sin T-bT)^2]}=0.65412627924820$。$D=(\sin T-bT)/d$ 与 $L$ 总体正交，两者均值为 0、方差为 1。
+
+$$f(X)=\frac{1.5}{\sqrt5}\sum_{k=1}^5\left[\sqrt{\alpha}L(T_k)+\sqrt{1-\alpha}D(T_k)\right].$$
+
+固定总体缩放，五对均为同一奇函数，给定任一单列时信号条件均值为零。标准化后的 $T+\gamma\sin T$ 对应 $\alpha=\sigma_T^2(1+b\gamma)^2/[\sigma_T^2(1+b\gamma)^2+\gamma^2 d^2]$。纯正弦仍有约 2.82% 的乘积成分。只有 $\alpha=0$ 才单独保留正交剩余项。
+
+[联合投影](../experiments/bnn/homogeneous/projection.py)在相同的测试行上对真值和固定后验预测分别回归到截距与全部十个基函数。系数衡量该方向的幅度，有限样本基底不严格正交，系数比不等于解释方差。旧五档用各自的 $z_k$、$\rho_k=E[z_kL_k]$ 与 $D_k=(z_k-\rho_kL_k)/\sqrt{1-\rho_k^2}$，保留旧全样本变换。投影不用于打分。另用带噪训练响应拟合含截距和五个已知真乘积的 OLS，在测试行上对无噪声真值打分。该参照知道真配对，没有从全部候选乘积中筛选。

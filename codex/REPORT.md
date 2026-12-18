@@ -27,15 +27,59 @@
 
 ## DSS-LVR BNN
 
-| 已有汇总中的 DSS-LVR | p | 成功数 | Signal MSE | $R^2$ | TPR | FPR | 路径密度 |
+### 2026 年 12 月非线性、初始化与结构先验
+
+[研究说明与复跑命令](../results/bnn/nonlinear/研究说明.md) · [同等乘积比例](../results/bnn/nonlinear/A_paired.csv) · [启动和固定支持](../figures/bnn/nonlinear/B.png) · [共享与关闭概率](../figures/bnn/nonlinear/C.png) · [独立数据与新形状](../figures/bnn/nonlinear/confirm.png)
+
+同强度的 half、tanh 两个家族中，递增支相对转向支的平均差方向相反。固定真输入后，配对起点能在五对正弦上重复找到好解；只给初始配对而保留全部输入时仍很困难。分箱知道应取五对，固定筛选列的收益含降维，不计为未知支持下的门控选择。
+
+### 2026 年 12 月同质交互与门控诊断
+
+[上轮预测的联合投影](../results/bnn/homogeneous/previous.csv) · [15 个拟合](../results/bnn/homogeneous/main.csv) · [分时点读出](../results/bnn/homogeneous/main_gates.csv) · [逐 seed 配对差](../data/bnn/homogeneous/main_by_seed.csv)
+
+**上轮 105 个拟合。** 沿用旧全样本缩放，按原测试行将无噪声信号和预测分别投影到截距及五对乘积 $L_k$ 和各自的正交剩余形状 $D_k$。Original 前两对的乘积系数真值为 1.003、0.952，预测为 1.011、0.934。剩余形状系数真值为 0.299、0.326，预测为 0.195、0.215。对应约 65% 和 66% 的系数幅度。Balanced 前两对的剩余形状系数从真值 0.192、0.217 缩小到 0.097、0.114，后三对预测系数的均值绝对值均小于 0.0023。Reverse 第 3、4 对真值为 1.041、1.001，预测系数均值近零。
+
+**本轮每种环境五个配对 seed。** 固定总体标准化，五对均为奇函数交互。[学习与选择](../figures/bnn/homogeneous/main_learning.png)中 product 和 product_sine 各 5 次都只选中前十列，五对联合开启概率均为 1。平均测试信号 $R^2$ 为 0.9282、0.9212，已知五个乘积的含截距 OLS 为 0.9992、0.9204。纯 sine 五次均未精确恢复，561 和 563 近常数，末轮空路径占 100% 和 99.8%。562、564、565 选中全部 200 列，末轮没有空路径，测试 $R^2$ 仍分别为 −0.297、−0.167、−0.537。均保留在汇总中。
+
+**[五对系数](../figures/bnn/homogeneous/main_components.png)。** product_sine 的 $L$ 系数均值为 0.6210（真值 0.6429），$D$ 为 0.0806（真值 0.1916）。五对的 $D$ 均值在 0.0713–0.0876 之间。纯 product 也有 0.0457 的 $D$ 投影，五个 seed 的配对增量均为正，平均为 0.0349。这表明预测会响应新增的非线性形状，但原始投影幅度不能全归给该项。纯 sine 的 $D$ 预测均值仅 0.0048（真值 0.6613），测试 $R^2$ 平均 −0.2002。纯 sine 仍有 2.822% 的乘积成分，严格 $\alpha=0$ 尚未训练。
+
+**[第 300 轮切换](../figures/bnn/homogeneous/main_gates.png)。** 同一批抽样下三环境的测试预测方差从 0.810、0.950、0.867 降至约 0.0002。product 和 product_sine 在第 350 轮已经恢复到测试 $R^2$ 0.747、0.766。纯 sine 全开时训练信号 $R^2$ 为 0.460，测试为 −0.371，泛化问题早于门控切换。第 350 轮测试为 −0.023，末轮仍未恢复。优先用 sine 的五个检查点比较持续全开和仅真输入全开。该分支与比例曲线仅做过数据、配置及读出核对，均未训练。
+
+### 2026 年 12 月方差归因
+
+[配对汇总](../results/bnn/summary.csv) · [函数恢复与选择](../figures/bnn/recovery.png) · [输入 PIP 与联合开启](../figures/bnn/inclusion.png)
+
+主要对比为 $t=1$ 减 $t=0$ 的后六个真变量平均召回率变化和完整预测的测试集信号 $R^2$ 变化。按数据 seed 整组重采样构造 95% 区间。反向对照只与相同 seed 的 $t=1$ 比较。完整预测与两种掩膜共用后验抽样。两种掩膜分别仅保留 PIP 超过 0.5 的输入或前四个输入，保留者沿用原门值，无需重训。前两对 oracle 将其余分量替换为总体均值，沿用完整真值的中心和尺度。
+
+用 96 阶二维 Gauss–Legendre 积分得到五个分量的总体方差 $(5.24503829,4.84847933,0.12909410,0.12909410,0.44030652)$，前两对占 93.5277%。表中 `pop_share` 为设计份额，`component_var` 是全样本缩放后各分量的实测方差，`cov_term` 为两倍的非重复协方差之和。后两项合计为 2.25。对照旧版两个脚本，20 个末档数据集的 X、划分、真值、f、y 逐样本相同。
+
+**复现。** 小网络 float32 和 float64 的新旧解码、似然、固定抽样 ELBO、梯度和 Adam 更新最大绝对差均为零。非平凡 IAF 的正逆误差分别是 $7.15\times10^{-7}$ 和 $8.88\times10^{-16}$，正逆 log determinant 之和的最大绝对值分别为 $1.12\times10^{-7}$ 和 $4.44\times10^{-16}$。各 50 万次先验抽样得到共享阈值时双开概率 0.334036（MCSE 0.000667），独立时 0.249876（0.000612），与 1/3 和 1/4 相符。
+
+对固定 Git 版和本版各训练 2,000 轮。sine 561 及 paired 561、562 的逐点预测、输入 PIP、选集、MSE、TPR、FPR 与路径密度均相同，$R^2$ 最大差 $1.11\times10^{-16}$。sine 561 的 MSE 为 0.9322，$R^2$ 为 0.5726，TPR/FPR 为 0.70/0，路径密度 0.003233。它只代表一次拟合。paired 的两个末档 $R^2$ 分别为 0.8805、0.9025，已计入主实验。
+
+**100 个主拟合。** 五档均值用同一批 20 个数据 seed，成组 bootstrap 10,000 次，取百分位区间。末档减等方差的后六变量平均召回率为 −0.100（95% 区间 −0.208 至 −0.017），完整信号 $R^2$ 差为 +0.600（0.543 至 0.674）。恰好选中 X1–4 的次数依次为 6、11、17、19、20。末档 20 次的平均 MSE 0.2555、$R^2$ 0.8876、TPR 0.400、FPR 0、路径密度 0.001973。旧汇总对应 0.238、0.895、0.400、0、0.002260。选择率吻合，旧 HPC 逐次权重与确切源码缺失，不能据此认定逐次复现。
+
+等方差时前四个输入召回率已达 93.75%。后六个输入的命中只出现在 569、573、574、580，四次 FDP 均至少 0.80。第 3、4、5 对完整选中分别为 1、0、2 次。573 选中 140 个输入，$R^2=-0.217$。580 有 98.4% 的抽样无完整路径，预测标准差约 0.00027，虽高于预设的近常数标记界值 $10^{-4}$，函数已接近常数。所有有限拟合均保留。
+
+等方差时只保留前四个输入，平均 $R^2$ 从 0.2881 升到 0.3150。末档完整、PIP 掩膜、前四个输入掩膜和前两对 oracle 分别为 0.88762、0.88758、0.88758、0.93554。低 PIP 输入仍会改变预测，但末档平均 $R^2$ 只改善 0.000037。掩膜比较描述同一已训练网络，不能外推到只用四个变量重新训练的结果。
+
+**反向对照与判断。** 在 561–565 内把 93.53% 的总体信号方差移至第 3、4 对后，X5–8 的平均 PIP 为 0.4704，X1–4 为 0.4691。第 3、4 对分别仅有 0/5、1/5 次两项 PIP 均超过 0.5。平均 99.56% 的抽样没有完整路径，五个预测的标准差均小于 $10^{-4}$。同批 seed 的平均 $R^2$ 从 0.8843 降至 −0.0017，配对差 −0.8860（95% 区间 −0.8971 至 −0.8728）。表中反向对照的 oracle 仍只保留第 1、2 对。联合开启不代表学到了交互。
+
+方差集中到原先容易恢复的两对时，少量变量足以解释大部分信号，误选也减少。等方差下已有明显的前两对偏好，后六个输入的召回差异由少数大范围误选或函数塌缩的拟合贡献。反向对照没有显示选择随强信号稳定转移。这批数据支持方差份额对高 $R^2$ 的解释，无法单独分离函数形状、模型表达和训练困难的作用。
+
+### 2026 年 9–10 月历史汇总
+
+旧 MLP 数值来自 Git `79070b35:results/bnn/final_mlp_summary.csv`。表中 TPR 和 FPR 无法确定具体选中了哪些输入。
+
+| 历史 DSS-LVR | p | 成功数 | Signal MSE | $R^2$ | TPR | FPR | 路径密度 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Baseline sine interaction | 200 | 20/20 | 0.993 | 0.560 | 0.935 | 0.043 | 0.005442 |
 | Paired product | 200 | 20/20 | 0.238 | 0.895 | 0.400 | 0.000 | 0.002260 |
 | Low SNR | 200 | 20/20 | 2.240 | 0.006 | 0.190 | 0.198 | 约 0.000030 |
 | High dimensional | 4000 | 20/20 | 2.232 | -0.001 | 0.300 | 0.276 | 约 0.000001 |
 
-这些 $n=5000$ 的表与历史稿主结果相符。Baseline 的六个对照各有 20/20，LBBNN-LRT、LBBNN-FLOW 和 ISLaB-FLOW 等在此配置近全选，SS-GL/GHS 的 predictor-level TPR/FPR 留空。Baseline 的部分 FPR/accuracy 区间越界，interval 方法待核对。另有 $p=50$ moderate 历史行（20/20，$R^2=0.186$、FPR 0.878）及 shallow predictor 的预测/支持行（20/20，$R^2=0.452$），两项均列于 240-fit 包的运行计划，是否进入最终论文主表仍待稿件确认。历史 `main2_table_input.csv` 的 ReLU/trig 条件包含 7–10 行/方法的另一版本。对应 [最终汇总](../results/bnn/final_mlp_summary.csv) 与 [历史表输入](../results/bnn/main2_table_input.csv)。
+这些 $n=5000$ 的表与历史稿主结果相符。Baseline 的六个对照各有 20/20，LBBNN-LRT、LBBNN-FLOW 和 ISLaB-FLOW 等在此配置近全选，SS-GL/GHS 的 predictor-level TPR/FPR 留空。Baseline 的部分 FPR/accuracy 区间越界，interval 方法待核对。另有 $p=50$ moderate 历史行（20/20，$R^2=0.186$、FPR 0.878）及 shallow predictor 的预测/支持行（20/20，$R^2=0.452$），两项均列于 240-fit 包的运行计划，是否进入最终论文主表仍待稿件确认。Git `79070b35:results/bnn/main2_table_input.csv` 的 ReLU/trig 条件是每种方法含 7–10 行的另一版本。
 
-[浅层 seed 569 联合密度 PDF](../figures/bnn/best_true_pair_joint_density.pdf) 有 DSS-LVR/MCMC 曲线及 $x_1,x_4$ 的 joint SKL 0.167、两个 marginal SKL 0.062/0.090，是选出的 best pair。该例能核对稿件选图，现有汇总中的 shallow predictor 行另有自身统计对象，20 次 posterior-fidelity 聚合及链样本仍待定位。
+浅层 seed 569 联合密度图（Git `79070b35:figures/bnn/best_true_pair_joint_density.pdf`）有 DSS-LVR/MCMC 曲线及 $x_1,x_4$ 的 joint SKL 0.167、两个 marginal SKL 0.062/0.090，是选出的 best pair。该例能核对稿件选图，历史汇总中的 shallow predictor 行另有自身统计对象，20 次 posterior-fidelity 聚合及链样本仍待定位。
 
-[BNN 历史归档](../results/bnn/ablation/legacy_ablation_summary.csv) 与[配套图](../figures/bnn/ablation/)保留 gate、attention conditioner、浅层 feature/unit 和 stacked induced/independent edges 证据。例如四链 $p=6$ 的 feature-group normalized-ReQU 对照中，spline/affine 的 joint SKL 为 0.5692/0.8984，signal MSE 为 0.1578/0.0896，体现该历史配置的保真与预测差异。历史筛选与最终 IAF 汇总各对应不同配置。
+早期消融表与图（Git `79070b35:results/bnn/ablation/legacy_ablation_summary.csv` 和 `79070b35:figures/bnn/ablation/`）记录 gate、attention conditioner、浅层 feature/unit 和 stacked induced/independent edges 证据。例如四链 $p=6$ 的 feature-group normalized-ReQU 对照中，spline/affine 的 joint SKL 为 0.5692/0.8984，signal MSE 为 0.1578/0.0896，体现该历史配置的保真与预测差异。历史筛选与最终 IAF 汇总各对应不同配置。
