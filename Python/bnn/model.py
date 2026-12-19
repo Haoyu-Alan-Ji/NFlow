@@ -96,11 +96,15 @@ class Layout:
 
 
 class Decoder(nn.Module):
-    def __init__(self, layout, gate_scale=1., slab=None):
+    """gate_scale is rho for normalized ReQU or the transition width for Smooth Step."""
+    def __init__(self, layout, gate_scale=1., slab=None, *, gate_type="normalized_requ"):
         super().__init__()
         self.layout = layout
         self.dim = layout.dim
         self.slab = nn.Identity() if slab is None else slab
+        if gate_type not in ("normalized_requ", "smooth_step"):
+            raise ValueError(f"Unknown gate type {gate_type}")
+        self.gate_type = gate_type
         self.gate_scale = float(gate_scale)
         if not math.isfinite(self.gate_scale) or self.gate_scale <= 0:
             raise ValueError("Need positive gate scale")
@@ -123,8 +127,21 @@ class Decoder(nn.Module):
     def events(self, xi):
         _, v, tau = xi.split((self.layout.J, self.layout.G, self.layout.R), dim=1)
         m = v - tau.index_select(1, self.thresholds)
-        a = F.relu(m).square()
-        return dict(margin=m, active=m > 0, gate=a / (self.gate_scale**2 + a))
+        active = m > 0
+        if self.gate_type == "smooth_step":
+            delta = self.gate_scale
+            # Keep both reciprocals strictly inside the transition band, even
+            # on masked branches. Below this distance sigmoid has saturated
+            # and squaring a reciprocal in backward could give 0 * inf.
+            info = torch.finfo(m.dtype)
+            edge = max(info.eps, math.sqrt(info.tiny))
+            x = m.clamp(delta * edge, delta * (1 - edge))
+            transition = torch.sigmoid(delta / (delta - x) - delta / x)
+            gate = torch.where(active & (m < delta), transition, (m >= delta).to(m.dtype))
+        else:
+            a = F.relu(m).square()
+            gate = a / (self.gate_scale**2 + a)
+        return dict(margin=m, active=active, gate=gate)
 
     @staticmethod
     def _pad(values):
@@ -209,7 +226,7 @@ class BNN(nn.Module):
     def __init__(self, X, y, layout, *, family="gaussian", sigma2=1., init_sd=.5,
                  K_flow=6, flow_hidden_units=128, flow_hidden_layers=2,
                  scale_clip=2., flow_seed=123, gate_scale=1., slab_sd_ratio=.1,
-                 slab_bias_sd=.02, slab=None):
+                 slab_bias_sd=.02, slab=None, gate_type="normalized_requ"):
         super().__init__()
         if X.size(1) != layout.widths[0] or len(X) != len(y) or sigma2 <= 0:
             raise ValueError("Invalid data dimensions or variance")
@@ -217,11 +234,12 @@ class BNN(nn.Module):
         self.options = dict(family=family, sigma2=sigma2, init_sd=init_sd, K_flow=K_flow,
                             flow_hidden_units=flow_hidden_units, flow_hidden_layers=flow_hidden_layers,
                             scale_clip=scale_clip, flow_seed=flow_seed, gate_scale=gate_scale,
-                            slab_sd_ratio=slab_sd_ratio, slab_bias_sd=slab_bias_sd)
+                            slab_sd_ratio=slab_sd_ratio, slab_bias_sd=slab_bias_sd,
+                            gate_type=gate_type)
         self.register_buffer("X", X)
         self.register_buffer("y", y)
         self.register_buffer("sigma2", X.new_tensor(float(sigma2)))
-        self.decoder = Decoder(layout, gate_scale, slab)
+        self.decoder = Decoder(layout, gate_scale, slab, gate_type=gate_type)
         self.q0 = NBase(layout.dim, init_sd)
         self.flow = StackedIAF(layout.dim, layout.roles(), K_flow, flow_hidden_units,
                                flow_hidden_layers, scale_clip, flow_seed)

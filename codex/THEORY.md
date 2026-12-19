@@ -38,6 +38,10 @@ $$\Theta_j=s_j(U)\prod_{k:j\in\mathcal G^k}\frac{(m_k)_+^2}{\rho^2+(m_k)_+^2}.$$
 
 [历史讨论](ONGOING.md#nf31-nn-revise--通用先验门控和计数)中的 group-Lasso slab 取 $B\mid s\sim N(0,sI_d)$、$s\sim\operatorname{Gamma}((d+1)/2,\lambda^2/2)$（shape-rate），边际密度核为 $\exp(-\lambda\|B\|_2)$。本轮实验不采用该先验。
 
+### 小样本实验的可选门
+
+[小样本入口](../experiments/bnn/small_n/engine.py)设置 `gate_type="smooth_step"`、`gate_scale=1` 和零预热。该门在 $m\le0$ 时为零，在 $m\ge\delta$ 时为一，中间为 $\operatorname{sigmoid}(\delta/(\delta-m)-\delta/m)$。门宽 $\delta$ 与默认 normalized ReQU 的尺度共用配置字段。两种门均以 $m>0$ 定义结构开启。初始 IAF 为恒等时，输入开启率由独立正态位置差除以差的标准差后取标准正态 CDF 得到。训练后按同次联合抽样计算。
+
 ## 配对实验的方差份额
 
 [生成器](../experiments/bnn/design.py)用二维 Gauss–Legendre 积分确定各对分量 $h_k$ 的总体均值 $\mu_k$ 和方差 $v_k$。令 $b_k=v_k/\sum_i v_i$、$w_k(t)=(1-t)/5+tb_k$，则

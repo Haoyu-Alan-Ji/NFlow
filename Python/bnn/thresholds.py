@@ -123,7 +123,8 @@ def threshold(z, a):
 class ClosureDecoder(Decoder):
     """Convert only Z for decoding. Neither the IAF nor log q sees tau."""
     def __init__(self, decoder, a):
-        super().__init__(decoder.layout, decoder.gate_scale, decoder.slab)
+        super().__init__(decoder.layout, decoder.gate_scale, decoder.slab,
+                         gate_type=decoder.gate_type)
         self.register_buffer("a", a, persistent=False)
         self.to(a.device)
 

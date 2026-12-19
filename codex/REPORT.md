@@ -27,6 +27,18 @@
 
 ## DSS-LVR BNN
 
+### 2026 年 12 月隐藏层关闭与函数恢复
+
+[研究说明](../results/bnn/hidden_layers/研究说明.md) · [225 条末轮记录](../results/bnn/hidden_layers/final.csv) · [配对差](../results/bnn/hidden_layers/paired_summary.csv) · [节点贡献](../results/bnn/hidden_layers/node_effects.csv) · [干预解除前后](../figures/bnn/hidden_layers/release.png)
+
+默认线性 812、813 在大面积断路前已学到信号。M50 和短时限制权重尺度均挽回了线性及加性正弦的四个失败案例，变量选择仍常全选。100 行训练时，平方和两类交互的末轮测试信号 R² 全为负。增加到 2,000 行后平方与乘积三次都恢复，正弦交互仍未恢复。
+
+### 2026 年 12 月小样本与输入门起点
+
+[中文研究说明](../results/bnn/small_n/研究说明.md) · [60 次无引导拟合](../results/bnn/small_n/A_fits.csv) · [噪声列配对](../results/bnn/small_n/A_paired.csv) · [45 次起点比较](../results/bnn/small_n/B_fits.csv) · [选集变化](../results/bnn/small_n/B_changes.csv) · [等时核对](../results/bnn/small_n/B_time.csv)
+
+训练 100 行，测试 25 行。单变量正弦三次高分但遗漏峰谷回落。乘积和余弦加性在五个新种子下，三种起点的曲面或预测均几乎平坦。线性 MFVB 的初步排序五次完美，正式训练仍能丢失真输入。非参数起点的线性配对信号 R² 增益中位数为 0.0048，个别种子改善明显。
+
 ### 2026 年 12 月非线性、初始化与结构先验
 
 [研究说明与复跑命令](../results/bnn/nonlinear/研究说明.md) · [同等乘积比例](../results/bnn/nonlinear/A_paired.csv) · [启动和固定支持](../figures/bnn/nonlinear/B.png) · [共享与关闭概率](../figures/bnn/nonlinear/C.png) · [独立数据与新形状](../figures/bnn/nonlinear/confirm.png)

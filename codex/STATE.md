@@ -67,6 +67,14 @@ $env:MKL_NUM_THREADS = '4'
 
 [中文研究说明与命令](../results/bnn/nonlinear/研究说明.md)集中记录探索、留出定义和结果。新增 [实验入口](../experiments/bnn/nonlinear/)沿用统一节点模型和第 300 轮检查点接口。[阈值模块](../Python/bnn/thresholds.py)提供分配及两种坐标下的关闭概率先验，不改变旧默认配置。逐次档案在 `data/bnn/nonlinear/<形状>/<seed>/<方法>/`，记录生成参数、行号、训练轨迹和末轮抽样。旧档案仍在原目录。
 
+### 小样本与输入门初始化
+
+[独立入口](../experiments/bnn/small_n/)已完成 60 次 A、45 次 B 及中间环境的 10 次等时续训。[研究说明与复跑命令](../results/bnn/small_n/研究说明.md)列出数据与检查点布局。新入口从第一步启用 Smooth Step，旧入口保留原门函数与预热配置。正式 MFVB 直接调用原 Gaussian 变分 EM，只有逐列纳入概率用于输入位置映射。
+
+### 隐藏门起点与第 40 步干预
+
+[隐藏层实验](../experiments/bnn/hidden_layers/)已按小样本 A2 的五种形状和三个种子完成 225 条轨迹，输入端保持默认。75 条干预分支共用 D 的第 40 步状态。数据、联合抽样和可重载状态在 `data/bnn/hidden_layers/`。[研究说明](../results/bnn/hidden_layers/研究说明.md)包含配对结果、局限和复跑命令。M50 仅作为候选起点，默认实现未变。
+
 ## 开发与稿件资料
 
 [学习 notebook](../test/learn.ipynb)、[独立探索](../test/tuning/)与 [BNN 稿件和笔记](../papers/bnn/)保留。BNN 笔记整套迁移，内容未改。
