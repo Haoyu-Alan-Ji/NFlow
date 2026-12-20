@@ -19,4 +19,6 @@
 
 8. **方向、幅度和分阶恢复。** 从[小样本输入门](../results/bnn/small_n/研究说明.md)和[隐藏层断路](../results/bnn/hidden_layers/研究说明.md)继续到[条件引导与总体投影](../results/bnn/recovery/研究说明.md)。现在分别检查平均预测方向、幅度、跨网络分歧和结构连通。用总体正交投影检查高分是否来自目标非线性，再比较预测、稀疏性和早期干预撤销后的保持情况。
 
+9. **从诊断转向训练数据估计。** 以 `6dfe4aa` 为起点，先检验带噪训练数据能否估计稀疏 Legendre 函数，再检验只用其初始化、撤掉教师后原输入网络能否保留或改善估计。条件引导为附加对照。[开发、Oracle 和新种子正式结果](../results/bnn/poly_transfer/研究说明.md)已完成。直接 MFVB 多项式在本设计下平均分最高，单靠函数初始化无法稳定保留已有非线性。
+
 接手时先读 [STATE](STATE.md) 确认代码和证据位置，再查 [THEORY](THEORY.md)、[ONGOING](ONGOING.md)、[DECISIONS](DECISIONS.md) 及 [REPORT](REPORT.md)。[原稿补充材料](../results/ratflow/submission/README.md) 保留原有算法和表格说明。历史细节及材料清单见 项目记忆 (Git `02f1b86:codex/PROJECT_MEMORY.md`)。

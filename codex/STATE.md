@@ -81,6 +81,14 @@ $env:MKL_NUM_THREADS = '4'
 
 本地 `data/bnn/recovery/` 存数据、配置、逐步更新和 40/80/120/1000 步联合抽样，`projection/` 存积分重复。用 `python -m experiments.bnn.recovery.run pilot` 后接 `run all`。同一包依次运行 `verify`、`projection truth`、`projection all`、`tables`、`figures`。训练和积分按已完成文件续跑。[研究说明](../results/bnn/recovery/研究说明.md)有实际 CUDA 环境、旧归档依赖和复跑命令。
 
+### 自适应多项式与原输入 BNN 迁移
+
+2026-12-20 · 以 main `6dfe4aa` 为基线。[独立入口](../experiments/bnn/poly_transfer/)与[正式协议](../experiments/bnn/poly_transfer/protocol.json)已完成，协议摘要 `b6da9666`。20 个独立均匀输入、10 个活跃输入、F=2.25、噪声方差 1。100 行训练和 25 行测试，追加 1,900 行到大样本。同种子跨函数共用设计、噪声、列置换和划分。保留旧五形状，新增等方差八分量 Mixed。五折只见带噪训练数据。旧 811–813 的 30 个条件用于开发，另有其中 12 个条件的 Oracle。正式用新种子 31001–31010。开发前不看 Mixed 恢复。
+
+开发 270 个直接读数和 318 条网络，Oracle 新增 36 个直接读数和 72 条网络。正式共 360 个直接预测，先跑 N0/N2/N6 共 360 条自然训练，再跑 840 条 CP。31001–31003 的 36 条 N0 续训各读两档等时预算。2,328 份评分全部核验，129 项 BNN 测试及本机 AAAI 冻结检查通过，重进各阶段复用断点，无拟合失败。开发和 Oracle 的 N2/N6 或对应对照用 B3，正式多项式起点全部用 B2。统一 1,000 步、500 抽、8×16,384 独立 Sobol 全输入积分。大档案、fold、初始化快照、联抽和断点在 `data/bnn/poly_transfer`。
+
+本机 nf311 配合临时 `nflow-cu121-hidden` 中的 Torch 2.2.2+cu121，RTX 4070 SUPER。见[中文说明末尾的环境和命令](../results/bnn/poly_transfer/研究说明.md)。从仓库根目录用 `python -m experiments.bnn.poly_transfer.run development`，然后同入口运行 `oracle`、`formal`。正式前以同包 `protocol` 核对锁定版本。用 `verify all`、`tables`、`figures` 重建证据。旧实验定义和冻结源码未改。GitHub 只收录实验源码、协议、测试、研究记录、报告、三张图和六份分组汇总。用同包 `compact` 从本地明细重建精简表。逐种子、训练和积分明细及约 20.6 GB 原始归档只存本地。
+
 ## 开发与稿件资料
 
 [学习 notebook](../test/learn.ipynb)、[独立探索](../test/tuning/)与 [BNN 稿件和笔记](../papers/bnn/)保留。BNN 笔记整套迁移，内容未改。

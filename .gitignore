@@ -8,6 +8,20 @@
 # Keep aggregated results under version control
 !results/
 
+# Polynomial transfer: keep detailed simulation outputs local by default.
+/results/bnn/poly_transfer/*
+!/results/bnn/poly_transfer/研究说明.md
+!/results/bnn/poly_transfer/summary.csv
+!/results/bnn/poly_transfer/contrasts.csv
+!/results/bnn/poly_transfer/choice_counts.csv
+!/results/bnn/poly_transfer/cost_summary.csv
+!/results/bnn/poly_transfer/mixed_summary.csv
+!/results/bnn/poly_transfer/oracle_summary.csv
+/figures/bnn/poly_transfer/*
+!/figures/bnn/poly_transfer/primary.png
+!/figures/bnn/poly_transfer/mixed.png
+!/figures/bnn/poly_transfer/guidance.png
+
 # Camera-ready seed 400 run files live under data/ratflow/.
 /results/ratflow/camera_ready_preflight_seed400/
 /results/ratflow/tuning_seed400/

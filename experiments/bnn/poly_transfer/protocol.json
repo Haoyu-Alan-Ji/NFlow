@@ -1,0 +1,457 @@
+{
+  "baseline": "6dfe4aa18bd8d40387e1c265a5fba593708fc458",
+  "bnn": {
+    "M50": 0.5,
+    "model": {
+      "K_flow": 6,
+      "family": "gaussian",
+      "flow_hidden_layers": 2,
+      "flow_hidden_units": 128,
+      "flow_seed": 100037,
+      "gate_scale": 1.0,
+      "gate_type": "smooth_step",
+      "init_sd": 0.5,
+      "jitter": 0.05,
+      "scale_clip": 2.0,
+      "sigma2": 1.0,
+      "slab_bias_sd": 0.02,
+      "slab_sd_ratio": 0.1
+    },
+    "optimizer": "Adam, betas=(0.9,0.999), eps=1e-8, weight_decay=0, full batch",
+    "prior": "independent N(0,I)",
+    "r": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "seeds": "model.flow_seed is offset; fit +100020, jitter +199193, train +300000, eval +400000",
+    "slab": "identity",
+    "train": {
+      "epochs": 1000,
+      "final_draws": 500,
+      "grad_clip": 5.0,
+      "graphs": true,
+      "lr": 0.0003,
+      "train_draws": 32,
+      "warmup": 0
+    },
+    "widths": [
+      20,
+      20,
+      20,
+      1
+    ]
+  },
+  "comparison": {
+    "bootstrap": [
+      8156401,
+      10000
+    ],
+    "budget": "N2 and N6 independent fit incl. CV, refit, starts and train; no scoring",
+    "primary": [
+      "P2-P1",
+      "P3-P1",
+      "P3-P2",
+      "P1-N0",
+      "P2-N0",
+      "P3-N0",
+      "N2-N0",
+      "N6-N0",
+      "N2-P2",
+      "N6-P3",
+      "N6-N2",
+      "N6-N2-P3+P2"
+    ],
+    "secondary": [
+      "N5-N3",
+      "N4-N1",
+      "N3-N1",
+      "N5-N4",
+      "N5-N3-N4+N1",
+      "N9-N7",
+      "N8-N1",
+      "N7-N1",
+      "N9-N8",
+      "N9-N7-N8+N1",
+      "N1-N0",
+      "N3-N2",
+      "N7-N6",
+      "N5-N0",
+      "N5-N1",
+      "N5-N2",
+      "N5-P2",
+      "N9-N0",
+      "N9-N1",
+      "N9-N6",
+      "N9-P3",
+      "N9-N5"
+    ],
+    "timed": [
+      "N2-T2",
+      "N6-T6",
+      "T2-N0",
+      "T6-N0"
+    ],
+    "timed_seeds": [
+      31001,
+      31002,
+      31003
+    ],
+    "unit": "paired data seed; pooled within seed first"
+  },
+  "cp": {
+    "auxiliary": "fresh iid X each step, n/256 weights, sigma2=1, unit output residual",
+    "early_draws": [
+      0,
+      20,
+      40,
+      80,
+      120,
+      1000
+    ],
+    "lam": "1 through 20, (40-s)/20 until 40, then 0",
+    "t": "0 through 40, (s-40)/80 until 120, then 1"
+  },
+  "data": {
+    "appended_train": 1900,
+    "components": "disjoint population standardized, equal energy",
+    "first_test": 25,
+    "first_train": 100,
+    "input": "iid Uniform(-2.5,2.5)",
+    "mixed": [
+      "linear",
+      "linear",
+      "square",
+      "square",
+      "sine",
+      "sine",
+      "product",
+      "sin_product"
+    ],
+    "n": [
+      100,
+      2000
+    ],
+    "noise": "independent N(0,1)",
+    "p": 20,
+    "seed_offsets": {
+      "X": 0,
+      "columns": 10000,
+      "more_X": 710000,
+      "more_noise": 720000,
+      "noise": 20000,
+      "split": 30000
+    },
+    "shapes": [
+      "linear",
+      "square",
+      "sine",
+      "product",
+      "sin_product",
+      "mixed"
+    ],
+    "signal_variance": 2.25
+  },
+  "dev_only": [
+    811,
+    812,
+    813
+  ],
+  "distinct_streams": 1213,
+  "estimators": {
+    "P1": {
+      "mse_ridge": [
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0,
+        100.0
+      ],
+      "solver": "smaller primal/dual eigensystem"
+    },
+    "P2": {
+      "clip": 50.0,
+      "draws": 0,
+      "em_interval": 24,
+      "epochs": 700,
+      "expansion": "carry old theta, pi and slab variance; new columns as in cold start",
+      "family": "gaussian",
+      "final_e": 10,
+      "lr": 0.035,
+      "pi_initial": 0.1,
+      "restarts": 1,
+      "sigma2": 1.0,
+      "slab_mode": "em",
+      "slab_var": 1.0
+    },
+    "P3": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "coupling": "semantic",
+      "cycles": 4,
+      "decode": "mean of s * (u>t) on common joint draws",
+      "donor": "fold- and stage-matched P2",
+      "draws": 5000,
+      "elbo_samples": 64,
+      "eps": 1e-08,
+      "gate_logit_offset": 1.8,
+      "gate_logit_slope": 1.25,
+      "gate_sd": 1.0,
+      "grad_clip": 3.0,
+      "hidden_layers": 2,
+      "hidden_units": 64,
+      "lr": 5e-06,
+      "optimizer": "Adam",
+      "posterior_seed_offset": 130000,
+      "prior": "iid standard normal",
+      "reference": "test/AAAI/unified_formal/protocol.json:settings.baseline.rat",
+      "scale_clip": 2.0,
+      "seed": "4000000+100*seed+10*fold+candidate_index, full fold=5",
+      "sigma2": 1.0,
+      "slab_mean_factor": 0.995,
+      "slab_sd_factor": 1.18,
+      "starts": 1,
+      "steps": 25,
+      "temperature": 0.075,
+      "threshold_sd": 0.25,
+      "transfer": "prefix basis: copy base and all old conditioners; zero new connections"
+    }
+  },
+  "evaluation": {
+    "groups": 8,
+    "inclusion": "PIP strictly greater than .5; no ridge PIP",
+    "points": 16384,
+    "primary": "1 - population MSE / 2.25 at natural step 1000",
+    "projection": "intercept + 20 mains and true-pair terms through degree 10; cross-scramble squares",
+    "sobol_base": 1383120
+  },
+  "formal_seeds": [
+    31001,
+    31002,
+    31003,
+    31004,
+    31005,
+    31006,
+    31007,
+    31008,
+    31009,
+    31010
+  ],
+  "matrix": {
+    "N0": [
+      null,
+      null,
+      "natural"
+    ],
+    "N1": [
+      null,
+      null,
+      "cp"
+    ],
+    "N2": [
+      "P2",
+      "B2",
+      "natural"
+    ],
+    "N3": [
+      "P2",
+      "B2",
+      "cp"
+    ],
+    "N4": [
+      "P2",
+      null,
+      "function"
+    ],
+    "N5": [
+      "P2",
+      "B2",
+      "function"
+    ],
+    "N6": [
+      "P3",
+      "B2",
+      "natural"
+    ],
+    "N7": [
+      "P3",
+      "B2",
+      "cp"
+    ],
+    "N8": [
+      "P3",
+      null,
+      "function"
+    ],
+    "N9": [
+      "P3",
+      "B2",
+      "function"
+    ]
+  },
+  "sources_sha256_lf": {
+    "Python/bnn/flow.py": "5d3f92f48bd4b6b28522fdacf7c8a5afe68a1b2fb843c11962689a932a134ec4",
+    "Python/bnn/metrics.py": "7a83c8d549b420f7c6989b4816b634c1cd64efff9bb9b6eab9856a996cb0092e",
+    "Python/bnn/model.py": "517d0882056c401b4671790692a3a2b747d0a541eb4f445f17f189436aabd88f",
+    "Python/bnn/train.py": "d6b9f606a816cd72e55d5546adda7a1b9816fd32c178c53b13c9579acf271c9e",
+    "Python/model.py": "677311f0007849dc7447338f40cb96c39793af2d3dbf04f6b8d636d1b7b80d93",
+    "Python/ratflow/mfvb.py": "9abe70cb4c04297e585881cc39d809a709211e35950cde802cffc31721967b8c",
+    "experiments/bnn/design.py": "879391415a464e0c9d92f6180d0666ec6605cd5f651f2e04b261c69f5b802f91",
+    "experiments/bnn/fit.py": "99cbb00c64b2c74e930ed44dc5db895c38c7cc703ccbfda660e10d0e9a4ef342",
+    "experiments/bnn/hidden_layers/engine.py": "fc1758d05d8b553e195363cdda7cc77911e43517217ad8a79d47b7913dfd5fb4",
+    "experiments/bnn/hidden_layers/starts.py": "854c81709074a6808295ad087378ac5673a3244446e81e73cdcd7f743dd9656a",
+    "experiments/bnn/homogeneous/training.py": "9de0f9c5baf3fc1ed504037c235f0aaf1f31e244813f2922f7d724f3161cbff2",
+    "experiments/bnn/nonlinear/shapes.py": "72ca89b28b0d586ccaa20169ff10dab2d78740b5f230fdff1d662b8ce345e857",
+    "experiments/bnn/poly_transfer/basis.py": "d06022c8952d1d8633f4b7cd23297881651fbdd713ddee0fe789e5f0191a79a2",
+    "experiments/bnn/poly_transfer/common.py": "06833ee4bf704e49db77d5d8791da79cc9473a9d431f0e9cb035e7b40db190a4",
+    "experiments/bnn/poly_transfer/design.py": "b044a82a54ae6544e41c21518a047a7a565cab0d8a2f6845b80c281255012f27",
+    "experiments/bnn/poly_transfer/dss.py": "ce9c1d28963b3e49711262558fce8c2f9d946e47f941025d0ecf4a295de514ff",
+    "experiments/bnn/poly_transfer/estimate.py": "f963a963db08e0b0b90b12bd5361ed199a849e412cf6f58b48185fcbe320042c",
+    "experiments/bnn/poly_transfer/evaluate.py": "4d57cd0986fe209bcfc41ec7d78b027543f45ae1ba5f7ce9a339cd7e0d784c3f",
+    "experiments/bnn/poly_transfer/formal.py": "6bdb90948419974547f849efc47bf64dca58d1ad1573e8f30a904407a0900466",
+    "experiments/bnn/poly_transfer/geometry.py": "6bc2836d3174f7983efc27f28c09ecb5d41d3be0c8810d65244c287f1771d907",
+    "experiments/bnn/poly_transfer/guided.py": "055d94f8bdab642c3ae1887ed861405499615a219e2f81d913b4412040e95700",
+    "experiments/bnn/poly_transfer/paired.py": "9c63f3a2823e779ed9b963586b13586f85ab91258edd3fe29a2ef7dec4325d16",
+    "experiments/bnn/poly_transfer/predictors.py": "392d690c7e8bc93871854bf29f23472989c202b6c79bf3ecb138019ef15c52d7",
+    "experiments/bnn/poly_transfer/protocol.py": "e02f838b4762ee035758d69edac64de17891a8372c691b00ef0090b24e7d67ff",
+    "experiments/bnn/poly_transfer/run.py": "f9c14bc30a63e185984d2731fc841d759650d873e5f13214a1efcc5b90e6422e",
+    "experiments/bnn/poly_transfer/starts.py": "50bd8fa4a5ca6c2b868257ddd5568dd1b9ac1ddc6c5f8c3156607d593aaa7982",
+    "experiments/bnn/poly_transfer/training.py": "c6afee24f1e1b745a77a01dc54a8c01548ab19e996820d399b4c57952ff579ac",
+    "experiments/bnn/poly_transfer/vem.py": "f7ade616ab827806d634d7dee19a55a3d4491a1d9ca0753e59399052b5150769",
+    "experiments/bnn/recovery/conditional.py": "5b03833709a91c3dda5367184c3b0661c8265ea9b706cc331eda88ece919a25b",
+    "experiments/bnn/recovery/projection_math.py": "ccdfbc5255d09897b2e0884d09365c011eeaccb604541e8df6370c9a2903b4e7",
+    "experiments/bnn/recovery/projection_predict.py": "48b3c06b8b6afc1f66ea5975d69511e4ac3502b2c217ada1fd2b45b83329668e",
+    "experiments/bnn/recovery/training.py": "03228f06eeefc4860a1c939034f4002faa8bb10f21d3b940508dfec209ebb31b",
+    "experiments/bnn/run.py": "dbca9e85e1b6e7f9d40c3625431b4b3fd2f66680f933e61dd8b9e706a5fae673",
+    "experiments/bnn/small_n/design.py": "5beebe8da50adb707932e8b40ef6fb16663193c755cec061460b4ec2e082c127",
+    "experiments/bnn/small_n/engine.py": "48c522378a82b38985935ea490aacc5d788ba1d634976ef1721fccf490f969db",
+    "test/AAAI/unified_formal/protocol.json": "95a0e4193ee07b87122d83809d7d89122dd0d5a3836b6e3d9c93d0505c656447"
+  },
+  "starts": {
+    "adam": 0.01,
+    "bases": "fixed scrambled Sobol normals, threshold first",
+    "check": 2048,
+    "directions": "signed axes; 12 nonaxis multiples of pi/8 per pair",
+    "fresh_X": 256,
+    "function_steps": 100,
+    "groups": 24,
+    "knots": [
+      0.025,
+      0.17,
+      0.33,
+      0.5,
+      0.67,
+      0.83,
+      0.975
+    ],
+    "mean_draws": 256,
+    "nodes": 16,
+    "offsets": {
+      "bases": 2400000,
+      "batches": 2300000,
+      "check": 2500000,
+      "check_bases": 2600000,
+      "guide": 2700000,
+      "guide_check": 2800000,
+      "readout": 2200000,
+      "structure": 2100000
+    },
+    "readout": 256,
+    "ridge": 0.001,
+    "route": "first W=1.5d,b=-1.125k; second W=2 diagonal,b=0",
+    "rule": "B2 only for both estimators; zero varying coefficients => M50 and ordinary CP",
+    "structure_X": 4096,
+    "structure_scope": "B1/B3, development and Oracle only"
+  },
+  "validation": {
+    "candidates": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "6",
+      "joint"
+    ],
+    "dictionary": "normalized Legendre main and all positive bidegrees within total degree",
+    "failure": "stop and retain error; retry same row and settings; retain all finite fits",
+    "folds": 5,
+    "folds_rule": "permuted row positions mod 5",
+    "maximum_degree": 6,
+    "path": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "preprocessing": "fold-only mean and ddof=0 SD; center y; free intercept",
+    "score": "pooled noisy OOF MSE; refit chosen path on full training set",
+    "seed_offset": 3000000,
+    "ties": "intercept, low D, cold 6, expanded 6; larger penalty",
+    "tolerance": 1e-10
+  },
+  "version": 1
+}

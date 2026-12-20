@@ -27,6 +27,16 @@
 
 ## DSS-LVR BNN
 
+### 2026 年 12 月自适应多项式、初始化与 CP
+
+[中文研究说明和复跑](../results/bnn/poly_transfer/研究说明.md) · [主图](../figures/bnn/poly_transfer/primary.png) · [各环境汇总](../results/bnn/poly_transfer/summary.csv) · [配对区间](../results/bnn/poly_transfer/contrasts.csv) · [选阶](../results/bnn/poly_transfer/choice_counts.csv) · [Oracle](../results/bnn/poly_transfer/oracle_summary.csv) · [成本](../results/bnn/poly_transfer/cost_summary.csv)
+
+新种子 31001–31010 等权汇总。100 行的 P1/P2/P3 平均总体 R² 为 0.351/0.625/0.568，2,000 行为 0.811/0.981/0.979。P3−P2 均值 −0.029，按种子区间 [−0.046, −0.007]。100 行正弦交互 P3−P2 平均 +0.187 但只赢 5 次，P2 在 31004、31005 有大负分。大样本正弦交互 P2、P3 总体中位数 0.916、0.908，真配对四加六阶净贡献 0.897、0.899。Mixed 第八分量按其方差归一，P2 为 0.911，N2 仅 0.002。
+
+正式 B2 初始化后，N2−N0 和 N6−N0 平均 −0.1125、−0.1245，N2−P2 和 N6−P3 平均 −0.480、−0.463。大样本平方 N2 有四次超过 0.73，六次近零。前三种子等时延长 N0 后 N2、N6 平均差仍为 −0.068、−0.079。开发 B3 使用真投影时，100 行乘积初始检查 0.907，末轮 −0.007，正弦交互初始只有 0.070。已估到、已传入和训练后保留必须分开。
+
+相同初始化下 N5−N3 和 N9−N7 平均 +0.067、+0.058。完整方法相对直接教师仍低 0.345、0.324。N4 是本轮平均分最高的网络（0.479），P2 为 0.803。N4 在 2,000 行正弦交互只有约 −0.001 的中位数。附加引导缓和部分失败，未显示稳定高阶恢复。这里只比较固定预算下的完整估计器。
+
 ### 2026 年 12 月方向、幅度和正交分阶恢复
 
 [研究说明与复跑命令](../results/bnn/recovery/研究说明.md) · [450 条末轮](../results/bnn/recovery/final.csv) · [配对差](../results/bnn/recovery/paired_summary.csv) · [同状态退出](../results/bnn/recovery/exit.csv) · [真值](../results/bnn/recovery/projection_truth.csv) · [积分评分](../results/bnn/recovery/projection_scores.csv) · [动态分阶图](../figures/bnn/recovery/dynamic.png)
