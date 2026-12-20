@@ -27,6 +27,14 @@
 
 ## DSS-LVR BNN
 
+### 2026 年 12 月方向、幅度和正交分阶恢复
+
+[研究说明与复跑命令](../results/bnn/recovery/研究说明.md) · [450 条末轮](../results/bnn/recovery/final.csv) · [配对差](../results/bnn/recovery/paired_summary.csv) · [同状态退出](../results/bnn/recovery/exit.csv) · [真值](../results/bnn/recovery/projection_truth.csv) · [积分评分](../results/bnn/recovery/projection_scores.csv) · [动态分阶图](../figures/bnn/recovery/dynamic.png)
+
+100 行训练时 M50 相对 D 的线性和正弦测试信号 R² 配对差中位数分别为 +0.672、+0.553。D + CP 挽回四次失败，但 M50 再加 CP 仅为 +0.019、−0.019，正弦三次全选。线性 812 第 40–45 步幅度从 0.912 降到 0.123，方向余弦仍为 0.859，断路率仅 0.006。期望似然和负 KL 同时改善。
+
+M50 的 100 行加性正弦总体 R² 中位数 0.600，三次及以上净贡献仅 0.0013。乘积 812 的 D + CP、M50 + CP 测试为 0.186、0.162，总体却为 −0.244、−0.358。2,000 行下默认平方与乘积总体分数中位数 0.830、0.893。正弦交互四阶真值占 0.6807，M50 + CP 三次零断路且全选，四阶真配对净贡献中位数仅 0.0263，总体分数 −0.625。每格只有三个配对种子。101 项 BNN 测试、全部联合抽样重载和本机 AAAI 冻结检查通过。
+
 ### 2026 年 12 月隐藏层关闭与函数恢复
 
 [研究说明](../results/bnn/hidden_layers/研究说明.md) · [225 条末轮记录](../results/bnn/hidden_layers/final.csv) · [配对差](../results/bnn/hidden_layers/paired_summary.csv) · [节点贡献](../results/bnn/hidden_layers/node_effects.csv) · [干预解除前后](../figures/bnn/hidden_layers/release.png)

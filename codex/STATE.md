@@ -75,6 +75,12 @@ $env:MKL_NUM_THREADS = '4'
 
 [隐藏层实验](../experiments/bnn/hidden_layers/)已按小样本 A2 的五种形状和三个种子完成 225 条轨迹，输入端保持默认。75 条干预分支共用 D 的第 40 步状态。数据、联合抽样和可重载状态在 `data/bnn/hidden_layers/`。[研究说明](../results/bnn/hidden_layers/研究说明.md)包含配对结果、局限和复跑命令。M50 仅作为候选起点，默认实现未变。
 
+### 学习时序、条件引导和分阶恢复
+
+[本轮入口](../experiments/bnn/recovery/)以 main `d299b07` 上的 A2 和隐藏层归档为基线。五形状 × 811–813 × 100/2,000 行 × 15 组，共 450 条，其中 60 条旧条件按原流重放加密，390 条新训练。沿用 20→20→20→1 ReLU、Smooth Step、6 层 IAF、32 抽全批 Adam、1,000 步、500 抽读出。前 150 步每五步测量，另读 121、200、300、500、1,000。CP 在 0–40 步取 t=0，第 120 步完全撤掉。末轮按自然门计分。旧 A1、A2 与本轮共 993 个不同的总体投影读出。
+
+本地 `data/bnn/recovery/` 存数据、配置、逐步更新和 40/80/120/1000 步联合抽样，`projection/` 存积分重复。用 `python -m experiments.bnn.recovery.run pilot` 后接 `run all`。同一包依次运行 `verify`、`projection truth`、`projection all`、`tables`、`figures`。训练和积分按已完成文件续跑。[研究说明](../results/bnn/recovery/研究说明.md)有实际 CUDA 环境、旧归档依赖和复跑命令。
+
 ## 开发与稿件资料
 
 [学习 notebook](../test/learn.ipynb)、[独立探索](../test/tuning/)与 [BNN 稿件和笔记](../papers/bnn/)保留。BNN 笔记整套迁移，内容未改。

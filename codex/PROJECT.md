@@ -17,4 +17,6 @@
 6. **结构先验修订。** 11 月记录将问题推进到可交叠 groups、任意阈值分配、joint slab 与 outgoing 参数语义。相关 slab、attention projection、context edge 和纵向结构仍属科研讨论。
 7. **2026 年 12 月配对实验。** [BNN 方法](../Python/bnn/)统一输入与隐藏节点，支持重叠参数组和任意阈值共享。[五档设计](../experiments/bnn/design.py)只改变五对变量的信号方差份额，检验方差集中能否解释高函数恢复与低变量召回并存。
 
+8. **方向、幅度和分阶恢复。** 从[小样本输入门](../results/bnn/small_n/研究说明.md)和[隐藏层断路](../results/bnn/hidden_layers/研究说明.md)继续到[条件引导与总体投影](../results/bnn/recovery/研究说明.md)。现在分别检查平均预测方向、幅度、跨网络分歧和结构连通。用总体正交投影检查高分是否来自目标非线性，再比较预测、稀疏性和早期干预撤销后的保持情况。
+
 接手时先读 [STATE](STATE.md) 确认代码和证据位置，再查 [THEORY](THEORY.md)、[ONGOING](ONGOING.md)、[DECISIONS](DECISIONS.md) 及 [REPORT](REPORT.md)。[原稿补充材料](../results/ratflow/submission/README.md) 保留原有算法和表格说明。历史细节及材料清单见 项目记忆 (Git `02f1b86:codex/PROJECT_MEMORY.md`)。
