@@ -87,7 +87,7 @@ $env:MKL_NUM_THREADS = '4'
 
 开发 270 个直接读数和 318 条网络，Oracle 新增 36 个直接读数和 72 条网络。正式共 360 个直接预测，先跑 N0/N2/N6 共 360 条自然训练，再跑 840 条 CP。31001–31003 的 36 条 N0 续训各读两档等时预算。2,328 份评分全部核验，129 项 BNN 测试及本机 AAAI 冻结检查通过，重进各阶段复用断点，无拟合失败。开发和 Oracle 的 N2/N6 或对应对照用 B3，正式多项式起点全部用 B2。统一 1,000 步、500 抽、8×16,384 独立 Sobol 全输入积分。大档案、fold、初始化快照、联抽和断点在 `data/bnn/poly_transfer`。
 
-本机 nf311 配合临时 `nflow-cu121-hidden` 中的 Torch 2.2.2+cu121，RTX 4070 SUPER。见[中文说明末尾的环境和命令](../results/bnn/poly_transfer/研究说明.md)。从仓库根目录用 `python -m experiments.bnn.poly_transfer.run development`，然后同入口运行 `oracle`、`formal`。正式前以同包 `protocol` 核对锁定版本。用 `verify all`、`tables`、`figures` 重建证据。旧实验定义和冻结源码未改。GitHub 只收录实验源码、协议、测试、研究记录、报告、三张图和六份分组汇总。用同包 `compact` 从本地明细重建精简表。逐种子、训练和积分明细及约 20.6 GB 原始归档只存本地。
+本机 nf311 配合临时 `nflow-cu121-hidden` 中的 Torch 2.2.2+cu121，RTX 4070 SUPER。见[中文说明末尾的环境和命令](../results/bnn/poly_transfer/研究说明.md)。从仓库根目录用 `python -m experiments.bnn.poly_transfer.run development`，然后同入口运行 `oracle`、`formal`。正式前以同包 `protocol` 核对锁定版本。用 `verify all`、`tables`、`figures` 重建证据。旧实验定义和冻结源码未改。GitHub 收录六份分组汇总、三张图以及补充的 `transfer.csv`、`trajectory.csv` 和 `transfer_dynamics.csv`。同包 `compact` 从本地明细重建汇总，`dynamics` 从已保存的 500 抽重建六个时点的预测和结构指标。完整训练记录、积分明细及约 20.6 GB 原始归档只存本地。
 
 ## 开发与稿件资料
 

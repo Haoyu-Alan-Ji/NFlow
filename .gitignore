@@ -17,6 +17,10 @@
 !/results/bnn/poly_transfer/cost_summary.csv
 !/results/bnn/poly_transfer/mixed_summary.csv
 !/results/bnn/poly_transfer/oracle_summary.csv
+# Selected transfer checks and six diagnostic time points only.
+!/results/bnn/poly_transfer/transfer.csv
+!/results/bnn/poly_transfer/trajectory.csv
+!/results/bnn/poly_transfer/transfer_dynamics.csv
 /figures/bnn/poly_transfer/*
 !/figures/bnn/poly_transfer/primary.png
 !/figures/bnn/poly_transfer/mixed.png
