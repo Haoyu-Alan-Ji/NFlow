@@ -92,3 +92,15 @@ $env:MKL_NUM_THREADS = '4'
 ## 开发与稿件资料
 
 [学习 notebook](../test/learn.ipynb)、[独立探索](../test/tuning/)与 [BNN 稿件和笔记](../papers/bnn/)保留。BNN 笔记整套迁移，内容未改。
+
+## 固定多项式分量与网络内保留 · 开发前记录
+
+固定分量迁移待执行。开始于 main `3d51a8ab34659803b7fadcb5c49e70dfef22a388`，工作树干净。单独用 `component_transfer`，保留旧归档与冻结源。开发用 811–813，正式种子待核查，开发时仅授权本地执行。
+
+## 方案 6.2 执行结果 · 2026-12-20
+
+开发前记录中的待执行状态已结束。本轮从干净的 main `3d51a8ab34659803b7fadcb5c49e70dfef22a388` 接续，工作树新增[独立实现](../experiments/bnn/component_transfer/)和[协议生成代码](../experiments/bnn/component_transfer/protocol.py)，本地原始冻结协议的规范摘要为 `ba14f20de7782aa6a71fc850fe6bbb6f9f5ab4431a7171db060cc85c72495700`。源码逐文件摘要在协议中。旧入口与旧结果未改。本轮同步范围为报告、三张图、源码、测试和研究记录。七份 CSV、含逐种子开发结果的冻结协议和完整归档仅保留在本地。
+
+开发 811–813、四形状、两档样本量，24 个直接教师及 360 个网络结果，实际训练 348 次。统一采用代数结构。平方、乘积和正弦交互均触发扩宽，保留 20、64 两档双隐藏层。正式用 32001–32019 的十个奇数、六形状、100/2,000 行。120 份教师，840 + 600 条网络结果，纯截距共三份，复用 15 + 12 条，实际训练 825 + 588 次。无数值失败。开发与正式共 1,944 份末轮或直接读数，网络另存合并起点积分与四个诊断时点。
+
+Windows nf311、Python 3.11.14、Torch 2.2.2+cu121、RTX 4070 SUPER、4 线程、TF32 关闭。149 项 BNN 测试通过，两宽的保护、续训、教师隔离和重载已实测。旧正式 31001 平方的三种对照逐值复现。所有条件通过 `verify all`，七份 CSV 复算哈希一致。本地 `data/bnn/component_transfer` 约 90.4 GB，Git 忽略。见[中文报告与复算命令](../results/bnn/component_transfer/研究说明.md)。已有本轮本地归档和冻结协议时，从仓库根目录用 `python -m experiments.bnn.component_transfer.tables all`，再运行同包 `retention` 与 `figures`。无待补实验。

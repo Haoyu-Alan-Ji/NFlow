@@ -8,6 +8,16 @@
 # Keep aggregated results under version control
 !results/
 
+# Component transfer: publish the report and its three figures only.
+/results/bnn/component_transfer/*
+!/results/bnn/component_transfer/研究说明.md
+/figures/bnn/component_transfer/*
+!/figures/bnn/component_transfer/components.png
+!/figures/bnn/component_transfer/recovery.png
+!/figures/bnn/component_transfer/width.png
+# The generated protocol includes per-seed development losses and timings.
+/experiments/bnn/component_transfer/protocol.json
+
 # Polynomial transfer: keep detailed simulation outputs local by default.
 /results/bnn/poly_transfer/*
 !/results/bnn/poly_transfer/研究说明.md

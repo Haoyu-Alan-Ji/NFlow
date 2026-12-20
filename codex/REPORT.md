@@ -113,3 +113,11 @@ M50 的 100 行加性正弦总体 R² 中位数 0.600，三次及以上净贡献
 浅层 seed 569 联合密度图（Git `79070b35:figures/bnn/best_true_pair_joint_density.pdf`）有 DSS-LVR/MCMC 曲线及 $x_1,x_4$ 的 joint SKL 0.167、两个 marginal SKL 0.062/0.090，是选出的 best pair。该例能核对稿件选图，历史汇总中的 shallow predictor 行另有自身统计对象，20 次 posterior-fidelity 聚合及链样本仍待定位。
 
 早期消融表与图（Git `79070b35:results/bnn/ablation/legacy_ablation_summary.csv` 和 `79070b35:figures/bnn/ablation/`）记录 gate、attention conditioner、浅层 feature/unit 和 stacked induced/independent edges 证据。例如四链 $p=6$ 的 feature-group normalized-ReQU 对照中，spline/affine 的 joint SKL 为 0.5692/0.8984，signal MSE 为 0.1578/0.0896，体现该历史配置的保真与预测差异。历史筛选与最终 IAF 汇总各对应不同配置。
+
+## 固定多项式分量的结构学习、保留与纠错（方案 6.2）
+
+[中文报告](../results/bnn/component_transfer/研究说明.md) · [总体恢复](../figures/bnn/component_transfer/recovery.png) · [分阶与混合分量](../figures/bnn/component_transfer/components.png) · [宽度对照](../figures/bnn/component_transfer/width.png) · [制表代码](../experiments/bnn/component_transfer/tables.py)
+
+10 个新种子，12 环境内配对。直接 MFVB 平均总体 R² 为 0.826。结构起点、固定分量监督、先保护在 20/64 节点下为 0.414/0.297，普通 M50 网络为 0.440/0.359。相对普通网络的差 −0.0258 [−0.0434, −0.0098] 和 −0.0617 [−0.0697, −0.0546]。同样先保护时固定分量减总函数 +0.0063 [−0.0066, 0.0200]、+0.0010 [−0.0190, 0.0172]。固定分量下保护增量 +0.0014、+0.0028，区间均跨零。20 节点完整方案较旧平均函数起点 +0.0925，较旧引导条件后验 −0.0782。直接教师及两档完整方案独立拟合均值 6.15、9.56、14.37 秒。
+
+2,000 行平方、乘积上，20 节点完整方案 0.792、0.882，旧平均函数初始化 0.141、−0.001。64 节点平方 0.132，较同宽普通网络 −0.6245 [−0.7282, −0.5017]。扩宽在 2,000 行对普通网络 +0.0854，对完整方案 −0.0142，差中差 −0.0996 [−0.1321, −0.0708]。100 行两者均退化。大样本正弦交互的直接教师、20 节点合并起点和先保护末轮四阶贡献为 0.678、0.009、0.109，六阶为 0.220、0.0003、0.0145，末轮未覆盖贡献 −0.616，总体 −0.526。64 节点末轮总体 −0.032。混合第八分量按自身方差归一，直接教师和两宽完整方案为 0.912、0.058、0.0003。去除误选时需检查是否连真分量一同失去。
