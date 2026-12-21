@@ -12,6 +12,8 @@
 
 ## DSS-LVR BNN
 
+**2026-12-20 归档更新。** [初始化与多项式迁移回顾](../results/bnn/初始化与多项式迁移回顾.md)汇总此前六轮探索和同批对照。本地清理 18,740 份旧文件，共 231.67 GB。下文涉及 `nonlinear`、`small_n`、`hidden_layers`、`recovery`、`poly_transfer`、`component_transfer` 的逐次原始归档及直接续训命令均为历史记录。完整重放旧研究需按原报告重新生成所需档案。`poly_input` 的 160 份检查点、240 份评分及其协议全部保留，`component_transfer` 中 286 份共用原件仍在原路径。历史报告、结果表、代码及独立基准仍保留。核验已存实验请用 `python -m experiments.bnn.poly_input.verify --replay`，此命令无需重训。
+
 2026-12-17 · [方法](../Python/bnn/)包括布局、解码、IAF、训练、后验统计与通用椭圆切片采样。[数值测试](../test/bnn/)集中检查分组、阈值、变换、解码和新旧实现。旧 BNN 实验脚本、notebook、表图与本地运行产物已清理，稿件与研究笔记保留。
 
 [方差归因实验](../experiments/bnn/)只拟合 DSS-LVR。已完成 561–580 每个 seed 独立训练五档，共 100 个主拟合，另有 561–565 的 5 个份额互换对照。网络固定为 200→20→20→1，输入节点共享阈值 1，隐藏节点共享阈值 2。配对共用设计矩阵、噪声、划分、初始化、IAF 排序与训练随机数。逐次数据和拟合记录放在 `data/bnn/`，汇总及图见[结果索引](REPORT.md#dss-lvr-bnn)。
@@ -104,3 +106,11 @@ $env:MKL_NUM_THREADS = '4'
 开发 811–813、四形状、两档样本量，24 个直接教师及 360 个网络结果，实际训练 348 次。统一采用代数结构。平方、乘积和正弦交互均触发扩宽，保留 20、64 两档双隐藏层。正式用 32001–32019 的十个奇数、六形状、100/2,000 行。120 份教师，840 + 600 条网络结果，纯截距共三份，复用 15 + 12 条，实际训练 825 + 588 次。无数值失败。开发与正式共 1,944 份末轮或直接读数，网络另存合并起点积分与四个诊断时点。
 
 Windows nf311、Python 3.11.14、Torch 2.2.2+cu121、RTX 4070 SUPER、4 线程、TF32 关闭。149 项 BNN 测试通过，两宽的保护、续训、教师隔离和重载已实测。旧正式 31001 平方的三种对照逐值复现。所有条件通过 `verify all`，七份 CSV 复算哈希一致。本地 `data/bnn/component_transfer` 约 90.4 GB，Git 忽略。见[中文报告与复算命令](../results/bnn/component_transfer/研究说明.md)。已有本轮本地归档和冻结协议时，从仓库根目录用 `python -m experiments.bnn.component_transfer.tables all`，再运行同包 `retention` 与 `figures`。无待补实验。
+
+## 持续多项式辅助学习 · 2026-12-20
+
+从干净的 main `d2584234bdaf261bfb925cfcaefeb340a41b56f9` 开始，[新实现](../experiments/bnn/poly_input/)独立于原入口。原归档 `data/bnn/component_transfer/formal/` 的同一数据、置换、折号、40 份 `poly/teacher.npz`、普通与保护方案读数均已核对。新协议 `data/bnn/poly_input/protocol.json` 的规范 SHA-256 为 `ddaf50320994fb92007b91a07e1bd891a290e224bf7617219241f69dcdcb797a`。同一批十个奇数种子 32001–32019，2,000 行正弦交互、混合和 100 行乘积每层 20，2,000 行平方每层 64。双隐藏层、M50、Smooth Step 宽度 1、两阈值、恒等 slab、六层双 128 单元 MADE。Adam 0.0003、裁剪 5、全批 32 抽，联合训练至 2,000 步。原高斯坐标初始化和抽样基底匹配，新增权重独立流，扩维后的排列与 IAF 参数不能逐值匹配。
+
+80 条训练轨迹、160 个检查点均已完成，无数值失败。`data/bnn/poly_input/formal/形状/种子/样本量/` 下分别存 `plain/` 和 `assisted/` 的 `1000.pt`、`2000.pt`，合计约 76.66 GB，`scores/` 另含 240 份评分（含 80 份历史读数）。该目录仅存本地。[结果及命令](../results/bnn/poly_input/研究说明.md)含图表和五个小型 CSV。本轮同步范围为代码、测试、研究记忆、报告、三张图及五张小型汇总表。
+
+Windows、RTX 4070 SUPER、nf311 Python 3.11.14、Torch 2.2.2+cu121、4 线程、TF32 关闭。运行 `python -m experiments.bnn.poly_input.development`、同包 `run`、`verify --replay`、`tables` 与 `figures`。仅用 `fits.csv` 时，执行 `tables --from-fits` 和 `figures`。BNN 160 项测试通过，20/64 宽开发普通轨迹、辅助断点续训、40 条正式普通第 1,000 步轨迹及抽样逐值复现。160 个检查点均核验，32001 的 16 个检查点重新抽样评分通过。最大配置 1,070 列、143,749 潜坐标，分块省略 MADE 固定零区域，保留全部活跃连接。

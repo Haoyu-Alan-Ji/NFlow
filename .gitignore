@@ -8,6 +8,22 @@
 # Keep aggregated results under version control
 !results/
 
+# Continuous polynomial inputs: compact tables, research note and three figures.
+/results/bnn/poly_input/*
+!/results/bnn/poly_input/研究说明.md
+!/results/bnn/poly_input/fits.csv
+!/results/bnn/poly_input/summary.csv
+!/results/bnn/poly_input/paired.csv
+!/results/bnn/poly_input/contrasts.csv
+!/results/bnn/poly_input/costs.csv
+/figures/bnn/poly_input/*
+!/figures/bnn/poly_input/recovery.png
+!/figures/bnn/poly_input/recovery.pdf
+!/figures/bnn/poly_input/sparsity.png
+!/figures/bnn/poly_input/sparsity.pdf
+!/figures/bnn/poly_input/components.png
+!/figures/bnn/poly_input/components.pdf
+
 # Component transfer: publish the report and its three figures only.
 /results/bnn/component_transfer/*
 !/results/bnn/component_transfer/研究说明.md

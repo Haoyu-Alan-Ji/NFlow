@@ -89,3 +89,15 @@ P1 为 MSE 加岭惩罚。P2 复用传统点质量加高斯 slab 的 Gaussian Ad
 [分阶段训练](../experiments/bnn/component_transfer/training.py)在单一原 ELBO 内先更新第二层自由行及其出边的位置和尺度，第 101 步扩至第二层及完整输出，第 201 步放开第一层、门、阈值和联合 IAF。截距归保护部分。Adam 按首次释放时点分别计步，仅裁剪当前活动梯度。早期保护依赖冻结的共享特征和恒等 IAF。它约束优化路径，不改变最终模型和先验。教师和变分拟合均使用训练数据，初始化依赖数据，不能据此保证后验正确。
 
 [评价](../experiments/bnn/component_transfer/evaluate.py)沿用真配对十阶投影和跨独立积分组交叉乘积，另保留六阶内所有主项和配对的带符号投影。错配对误差是零真值项误差的子集。有限重复校正项可略小于零。按真系数方向的幅度为 $\langle a_d,c_d\rangle/\|c_d\|^2$，不含正交方向的误差，须与净贡献及总体分数合读。
+
+## 持续多项式输入的条件模型
+
+沿用方案 6.2 按变量支持和总次数组成的非零均值列 $G(X)$。同一训练集拟合 conventional MFVB 并冻结，教师截距单存，$G$ 保留有符号原尺度。[辅助网络](../experiments/bnn/poly_input/model.py)对 $\ell=1,2$ 令 $H_0=X$、$h_0=h_X$，
+
+$$H_\ell=\operatorname{ReLU}\{W_\ell(h_{\ell-1}\odot H_{\ell-1})+A_\ell G+b_\ell\},\qquad F_\theta=W_3(h_2\odot H_2)+A_3G+b_3.$$
+
+两个 $m\times K$ 矩阵和一个 $1\times K$ 输出矩阵均为无新门控的恒等 slab，接在原始 $U$ 后。全部进入独立标准正态先验、Gaussian 基底、六层联合 IAF 及一次 KL。新增位置以标准差 0.05 抖动。由正交性 $E_G=E\Vert G\Vert^2=\sum_{j\ne0}\hat\beta_j^2$，新增基底标准差取 $\max\{e^{-5},0.1\sqrt{c_\ell/\max(1,E_G)}\}$，$c=(2,2,1)$，原 M50 路径不变。没有单位系数的教师项。对 $r_\theta=F_\theta-\widehat g$、$r^*=f^*-\widehat g$，有 $F_\theta-f^*=r_\theta-r^*$，仅给出整体估计的修正解释。
+
+[全程优化](../experiments/bnn/poly_input/training.py)为 $E_q\sum_i\log N(y_i\mid F_\theta(x_i,G_i),1)-\operatorname{KL}(q\Vert p)$。取消上一轮预拟合、临时头、分区与冻结。教师使用过相同训练响应，推断条件于估计特征，不含教师不确定性，不能据此主张联合后验校准。$G$ 可绕过输入门，原始 PIP 只覆盖原始支路。
+
+[评价](../experiments/bnn/poly_input/evaluate.py)按 $V_{\ell j}>\tau_H$ 统计各抽样开启节点，$\bar N_\ell$ 为 500 抽均值，稀疏率为 $1-\bar N_\ell/m$，合计为 $1-(\bar N_1+\bar N_2)/(2m)$。第二层全关仍有直连，只关第一层也可使用 $A_2G$。只读 $F_\theta-A_3G$ 仍保留两层辅助输入，衡量现有预测的直连依赖，不能推出重训消融效应。
