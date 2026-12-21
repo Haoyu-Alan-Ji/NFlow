@@ -77,3 +77,24 @@ __pycache__/
 
 # IDE files
 .vscode/
+
+# Gate reproduction: keep raw draws, seed-level diagnostics and the local run guide private.
+/results/bnn/gate_reproduction/*
+!/results/bnn/gate_reproduction/README.md
+!/results/bnn/gate_reproduction/history.csv
+!/results/bnn/gate_reproduction/archive_summary.csv
+!/results/bnn/gate_reproduction/requ_comparison.csv
+!/results/bnn/gate_reproduction/width_choice.csv
+!/results/bnn/gate_reproduction/lock.csv
+!/results/bnn/gate_reproduction/summary.csv
+!/results/bnn/gate_reproduction/contrasts.csv
+!/results/bnn/gate_reproduction/trend_summary.csv
+!/results/bnn/gate_reproduction/trend_changes.csv
+!/results/bnn/gate_reproduction/trend_contrasts.csv
+/figures/bnn/gate_reproduction/*
+!/figures/bnn/gate_reproduction/comparison.png
+!/figures/bnn/gate_reproduction/comparison.pdf
+!/figures/bnn/gate_reproduction/paired.png
+!/figures/bnn/gate_reproduction/paired.pdf
+!/figures/bnn/gate_reproduction/width_trend.png
+!/figures/bnn/gate_reproduction/width_trend.pdf
