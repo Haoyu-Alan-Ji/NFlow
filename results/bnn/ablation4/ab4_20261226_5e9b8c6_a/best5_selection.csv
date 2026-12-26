@@ -1,0 +1,81 @@
+method,model,ordering,mask,group5,seeds,a_scorable_n,a_pass_n,seed,q_a,all_failed_A,selection_status
+1,Dense BNN,Ordinary,Uniform,1,400 401 402 403 404,5,0,403,-0.18342223606536967,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,2,405 406 407 408 409,5,0,405,-0.19679694381184643,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,3,410 411 412 413 414,5,0,411,-0.1609101905028376,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,4,415 416 417 418 419,5,0,416,-0.21212906351718064,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,5,420 421 422 423 424,5,0,424,-0.20875688103188894,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,6,425 426 427 428 429,5,0,429,-0.22232062689691268,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,7,430 431 432 433 434,5,0,430,-0.17491235557604123,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,8,435 436 437 438 439,5,0,437,-0.23316511338932888,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,9,440 441 442 443 444,5,0,440,-0.2106637199872181,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,10,445 446 447 448 449,5,0,449,-0.2349870427192302,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,11,450 451 452 453 454,5,0,451,-0.16809098471647,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,12,455 456 457 458 459,5,0,455,-0.1995918301116486,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,13,460 461 462 463 464,5,0,461,-0.21448880697291473,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,14,465 466 467 468 469,5,0,468,-0.19357686244380634,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,15,470 471 472 473 474,5,0,471,-0.1664780352301316,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,16,475 476 477 478 479,5,0,476,-0.1768531001511051,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,17,480 481 482 483 484,5,0,483,-0.21066362862626442,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,18,485 486 487 488 489,5,0,489,-0.13949568972219883,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,19,490 491 492 493 494,5,0,491,-0.17112049403422946,True,all_failed_A
+1,Dense BNN,Ordinary,Uniform,20,495 496 497 498 499,5,0,498,-0.13072334947508613,True,all_failed_A
+2,DSS-LVR,Ordinary,Uniform,1,400 401 402 403 404,5,0,403,-0.2473796683149383,True,all_failed_A
+2,DSS-LVR,Ordinary,Uniform,2,405 406 407 408 409,5,2,407,0.4769551174903959,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,3,410 411 412 413 414,5,2,411,0.5431069197550589,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,4,415 416 417 418 419,5,1,416,0.4954673178137501,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,5,420 421 422 423 424,5,2,421,0.49654775869543155,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,6,425 426 427 428 429,5,1,428,0.38345717541118807,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,7,430 431 432 433 434,5,2,430,0.4097557516861894,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,8,435 436 437 438 439,5,1,439,0.4975115943271817,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,9,440 441 442 443 444,5,1,440,0.370162440763139,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,10,445 446 447 448 449,5,1,446,0.4758986521443147,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,11,450 451 452 453 454,5,2,453,0.3973641272768116,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,12,455 456 457 458 459,5,1,455,0.4077780342128293,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,13,460 461 462 463 464,5,1,462,0.48048329683928703,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,14,465 466 467 468 469,5,1,465,0.4208364223775912,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,15,470 471 472 473 474,5,4,473,0.5697463452507137,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,16,475 476 477 478 479,5,2,476,0.41730282271257135,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,17,480 481 482 483 484,5,2,483,0.47285356362218256,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,18,485 486 487 488 489,5,1,485,0.41472209106146973,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,19,490 491 492 493 494,5,3,491,0.5035429695226264,False,passed_A
+2,DSS-LVR,Ordinary,Uniform,20,495 496 497 498 499,5,2,499,0.4798846395647729,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,1,400 401 402 403 404,5,5,403,0.5814302110750347,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,2,405 406 407 408 409,5,5,407,0.47268939777162966,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,3,410 411 412 413 414,5,3,412,0.4777520270063411,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,4,415 416 417 418 419,5,4,418,0.47980498398574944,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,5,420 421 422 423 424,5,5,423,0.4946299905439844,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,6,425 426 427 428 429,5,4,429,0.5044166179544463,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,7,430 431 432 433 434,5,4,431,0.4628394082125218,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,8,435 436 437 438 439,5,5,437,0.5057991981761053,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,9,440 441 442 443 444,5,3,442,0.4229749106029247,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,10,445 446 447 448 449,5,4,447,0.4995143789885662,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,11,450 451 452 453 454,5,5,454,0.45553266192669994,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,12,455 456 457 458 459,5,4,458,0.5445983829119707,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,13,460 461 462 463 464,5,4,462,0.4572370039417677,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,14,465 466 467 468 469,5,5,467,0.5748028856504785,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,15,470 471 472 473 474,5,5,473,0.47026666581564636,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,16,475 476 477 478 479,5,4,478,0.47181871786096385,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,17,480 481 482 483 484,5,3,480,0.49618671932477587,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,18,485 486 487 488 489,5,5,489,0.46027794251973964,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,19,490 491 492 493 494,5,4,493,0.5277219947014269,False,passed_A
+3,DSS-LVR + Role-aware IAF,Role-aware,Uniform,20,495 496 497 498 499,5,5,499,0.5269706434146287,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,1,400 401 402 403 404,5,5,400,0.44357752658967375,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,2,405 406 407 408 409,5,4,405,0.4491361310072839,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,3,410 411 412 413 414,5,3,414,0.42921066864649005,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,4,415 416 417 418 419,5,3,416,0.5002537609338238,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,5,420 421 422 423 424,5,5,420,0.5247704318950606,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,6,425 426 427 428 429,5,4,429,0.5516699956773656,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,7,430 431 432 433 434,5,5,431,0.4865796283901004,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,8,435 436 437 438 439,5,4,437,0.48382292233409296,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,9,440 441 442 443 444,5,3,442,0.5628277240666762,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,10,445 446 447 448 449,5,5,446,0.5179037625217431,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,11,450 451 452 453 454,5,5,454,0.41856547102175323,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,12,455 456 457 458 459,5,3,458,0.46377315225807736,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,13,460 461 462 463 464,5,4,462,0.444750826641067,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,14,465 466 467 468 469,5,4,469,0.47911554872437134,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,15,470 471 472 473 474,5,4,470,0.472443700011294,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,16,475 476 477 478 479,5,4,479,0.5050562517340625,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,17,480 481 482 483 484,5,2,480,0.5075303690894729,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,18,485 486 487 488 489,5,4,485,0.48553003125665317,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,19,490 491 492 493 494,5,4,491,0.499814506516867,False,passed_A
+4,DSS-LVR + Role-aware IAF + Single-channel role-boundary MADE,Role-aware,Single-channel role-boundary,20,495 496 497 498 499,5,5,499,0.5133961763334305,False,passed_A

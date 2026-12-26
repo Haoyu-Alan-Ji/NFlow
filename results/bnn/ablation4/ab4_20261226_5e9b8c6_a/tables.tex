@@ -1,0 +1,47 @@
+\begin{table*}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Best of five independent datasets selected on A. Time is averaged over all full-budget fits.}
+\begin{tabular}{lllrrrrr}
+\hline
+Model & IAF ordering & MADE mask & $R^2_f$ & TPR & FPR & Path sparsity (\%) & Time (s) \\
+\hline
+Dense BNN & Ordinary & Uniform & -0.31342 & -- & -- & 0.00000 & 49.343 \\
+DSS-LVR & Ordinary & Uniform & 0.60848 & 0.99000 & 0.07237 & 74.42595 & 72.937 \\
+DSS-LVR & Role-aware & Uniform & 0.69374 & 0.91500 & 0.00500 & 82.78515 & 72.278 \\
+DSS-LVR & Role-aware & Single-channel role-boundary & 0.69436 & 0.91000 & 0.00184 & 85.91783 & 72.550 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Unfiltered means of complete ten-dataset groups. Time is averaged over all full-budget fits.}
+\begin{tabular}{lllrrrrr}
+\hline
+Model & IAF ordering & MADE mask & $R^2_f$ & TPR & FPR & Path sparsity (\%) & Time (s) \\
+\hline
+Dense BNN & Ordinary & Uniform & -0.36332 & -- & -- & 0.00000 & 49.343 \\
+DSS-LVR & Ordinary & Uniform & -0.04586 & 0.98800 & 0.67511 & 82.05729 & 72.937 \\
+DSS-LVR & Role-aware & Uniform & 0.48787 & 0.87600 & 0.11100 & 89.87531 & 72.278 \\
+DSS-LVR & Role-aware & Single-channel role-boundary & 0.43581 & 0.88200 & 0.17211 & 89.35416 & 72.550 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Group means conditional on recovery and usable structure. Time is averaged over all full-budget fits.}
+\begin{tabular}{lllrrrrr}
+\hline
+Model & IAF ordering & MADE mask & $R^2_f$ & TPR & FPR & Path sparsity (\%) & Time (s) \\
+\hline
+Dense BNN & Ordinary & Uniform & -- & -- & -- & -- & 49.343 \\
+DSS-LVR & Ordinary & Uniform & 0.62120 & 0.96667 & 0.02333 & 64.63112 & 72.937 \\
+DSS-LVR & Role-aware & Uniform & 0.61015 & 0.89749 & 0.00951 & 89.15432 & 72.278 \\
+DSS-LVR & Role-aware & Single-channel role-boundary & 0.61418 & 0.89292 & 0.01259 & 88.24013 & 72.550 \\
+\hline
+\end{tabular}
+\end{table*}
