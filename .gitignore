@@ -8,8 +8,8 @@
 # Keep aggregated results under version control
 !results/
 
-# MSI ablation reports and tables are shared. Keep the local research-note import private.
-/results/bnn/ablation4/*/memory.md
+# Keep the MSI username local. The published ablation summary contains only results.
+/data/bnn/msi-user.txt
 
 # Continuous polynomial inputs: compact tables, research note and three figures.
 /results/bnn/poly_input/*

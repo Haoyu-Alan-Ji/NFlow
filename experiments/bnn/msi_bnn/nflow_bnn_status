@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""One read-only status query. Install beside jobs.json. No activation or scheduler writes."""
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+
+def normalized(rows, jobs):
+    # sacct can represent a whole pending array as job_[0-39%40] while squeue -r
+    # returns the individual slots. Expand ranges first. Explicit records win.
+    slots = {j["id"]: j["count"] for j in jobs.values()}
+    expanded, individual = {}, {}
+    for row in rows:
+        jid, task = row["id"], row["task"]
+        if jid not in slots:
+            continue
+        if task.startswith("["):
+            span = task[1:-1].partition("%")[0]
+            for segment in span.split(","):
+                m = re.fullmatch(r"(\d+)(?:-(\d+)(?::(\d+))?)?", segment)
+                if not m:
+                    continue
+                first, last, stride = m.groups()
+                for i in range(int(first), min(slots[jid], int(last or first) + 1), int(stride or 1)):
+                    expanded[jid, str(i)] = dict(row, task=str(i))
+        else:
+            individual[jid, task] = row
+    expanded.update(individual)
+    return list(expanded.values())
+
+
+def quota(exe, label):
+    try:
+        reply = subprocess.check_output(["/usr/local/bin/" + exe], timeout=12,
+                                        universal_newlines=True, stderr=subprocess.DEVNULL)
+        units = {"KB": -2, "MB": -1, "GB": 0, "TB": 1, "PB": 2}
+        sizes = re.findall(r"(?:Usage|Quota)\s*\|\s*([\d.,]+)\s*([KMGTPE]B)", reply)
+        used, total = [float(v.replace(",", "")) * 1024 ** units[u] for v, u in sizes]
+        files = re.findall(r"^(?:Usage|Quota)\s*\|\s*([\d,]+)[ \t]*$", reply, re.M)
+        used_f, total_f = [int(v.replace(",", "")) for v in files]
+        print("{}配额余量约 {:.1f} GB，剩余文件数 {:,}".format(label, total-used, total_f-used_f))
+    except (KeyError, ValueError, OSError, subprocess.SubprocessError):
+        print("{}配额暂时不可用，可运行 {} 核对。".format(label, exe))
+
+
+def main():
+    home = Path(__file__).resolve().parent
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run_id", nargs="?", default=home.name)
+    run = parser.parse_args().run_id
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,64}", run):
+        parser.error("Invalid run identifier")
+    root = home.parent / run
+    if not root.is_dir() or root.resolve() != root:
+        sys.exit("找不到运行目录，未确认完成。")
+    sys.path.insert(0, str(home / "src/experiments/bnn/msi_bnn"))
+    import status
+    registry = status.read(root / "jobs.json")
+    jobs = registry.get("jobs", {})
+    if not jobs or len(jobs) != registry.get("job_count"):
+        sys.exit("作业登记表缺失或不完整，未确认完成。")
+    queue, account, errors = status.query([j["id"] for j in jobs.values()])
+    text = status.report(root, registry, normalized(queue, jobs), normalized(account, jobs), errors)
+    if not (root / "manifests/s1.json").is_file():
+        text = text.replace("当前 MC 基准（无运行中的分片）", "当前 准备数据与核验")
+    cmd = r".\experiments\bnn\msi_bnn\MSI-results.cmd" if run == home.name else (
+        r".\experiments\bnn\msi_bnn\MSI-results.ps1 -RunId " + run)
+    print(text.replace(r".\MSI-results.ps1 -RunId " + run, cmd), flush=True)
+    quota("userquota", "个人")
+    quota("groupquota", "项目组")
+    if errors:
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

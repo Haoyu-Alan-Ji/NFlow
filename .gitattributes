@@ -1,3 +1,7 @@
 # Preserve the exact matrix bytes hashed by the formal HPC run.
 /results/ratflow/camera_ready_100C/experiment_matrix.csv -text diff whitespace=cr-at-eol
 /results/ratflow/camera_ready_100C/experiment_matrix.md -text diff whitespace=cr-at-eol
+
+# Slurm reads the uploaded scripts on Linux, including snapshots built on Windows.
+/experiments/bnn/**/*.sh text eol=lf
+/experiments/bnn/msi_bnn/nflow_bnn_status text eol=lf

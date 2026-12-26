@@ -12,6 +12,20 @@
 
 ## DSS-LVR BNN
 
+**2026-12-26 · 代码与研究记录补充发布。** 四行消融已完成、复算并回传，400 次拟合全部可评分。继结果提交 `4a97d6b` 后，按用户后续要求补充[六组实验代码](../experiments/bnn/README.md)、[测试](../test/bnn/)、六份研究记录及[四行消融摘要](../results/bnn/ablation4/ab4_20261226_5e9b8c6_a/memory.md)。下文各次“未上传”描述相应阶段的状态。MSI 登录信息改用本地配置，目录以主目录和项目账户表示。原始数据、抽样、模型和环境快照不随代码发布。历史摘要对应各批次实际运行的快照。
+
+**2026-12-21 · 原门复现及 Smooth Step 宽度。** [报告](../results/bnn/gate_reproduction/README.md)和[实现](../experiments/bnn/gate_reproduction/)基于 `main` 的 `ade6a05462161d529d3239db461dea754d805563`，固定版旧代码来自 `79070b35c2b66ea751ddb30c609b9267b3d6f991`。保留已有工作树和上轮档案。核对了本机原稿第 9 版及正式任务包。本机 Windows 的 CPU 环境匹配 Python 3.11.15、NumPy 2.0.2、Torch 2.11.0+cpu，2 线程，旧版正弦原门 20 次。配对环境为 RTX 4070 SUPER、Python 3.11.14、NumPy 1.26.4、Torch 2.2.2+cu121、4 线程、float32，关闭 TF32。协议 `paired-original-budget-v1`，2,000 步内含前 300 步似然全开，每步 32 抽，末轮 500 抽。
+
+GPU 完成开发 56、主组 60、迁移 40、补充正弦趋势 140 次。连同独立 CPU 复算共 316 份，全部有限。21 份匹配的本地旧档用于终点和轨迹核验，缺联合抽样与第 300 步状态，按原协议重放补齐。48 个共享断点和 296 份 GPU 末轮状态已重载检查。BNN 测试 191 项通过。原门先对照，随后冻结取宽规则，开发后锁定 δ=2，用户追加的 7 个宽度单独存放。旧集群的限制见[历史口径](../results/bnn/gate_reproduction/history.csv)。
+
+本地 `data/bnn/gate_reproduction/` 约 39.17 GB，含 `archive_cpu/`、`development/`、`main/`、`transfer/`、`trend/`、环境、冻结规则及锁定记录。`trend/` 共用 `main/` 数据和断点。小表和图在 `results/bnn/gate_reproduction/` 和 `figures/bnn/gate_reproduction/`。从项目根目录运行 `python -m experiments.bnn.gate_reproduction.tables --check` 核验原设计，另两个同包入口 `archive_tables --check` 和 `trend_tables --check` 核验 CPU 与扩展宽度。本地源码指纹见 `results/bnn/gate_reproduction/sources.csv`。
+
+**2026-12-21 · 原始输入与输出条件坐标。** [中文报告](../results/bnn/persistent_cp/研究说明.md)与[代码](../experiments/bnn/persistent_cp/)接续 `66fa97000b6a8960087faedb76f8b35a7c30832c`，开工时工作树干净。采用原始 200 维生成器、两层各 20 个 ReLU 节点、两个共享阈值、宽度 1 的 Smooth Step、6 层联合 IAF、一次原高斯 ELBO，无强制全开和多项式。协议 `smooth-cp-1`，RTX 4070 SUPER、Python 3.11.14、Torch 2.2.2+cu121、NumPy 1.26.4，训练图用 float32，条件分解用 float64。
+
+已实际完成开发 216 次、独立开发复核 96 次、正弦和式正式配对 80 次、乘积混合迁移 20 次，无数值故障。每次 1,000 步，每步 32 抽，末轮另取 500 抽。2026-12-21 05:38:41.625 UTC 在正式运行前锁定三层平均位置均为 0 的普通输出。它是唯一满足复核门槛的候选，正式结果未显示恢复和选择兼顾。完整 BNN 测试 179 项通过，含本轮 19 项。已核对逐步时钟、划分和配对随机流，重载全部 412 份末轮检查点逐项复现抽样，重算全部正式指标、配对区间和 40 份锁定选集分解。见[结果索引](REPORT.md#原始输入与全程条件变换)。
+
+`data/bnn/persistent_cp/` 约 26.14 GB，包含 `runtime.json`、`lock.json`、每批数据、逐次设置、状态与抽样。`fit.npz` 的 `xi` 已是模型坐标，不重复变换。小表和图在 `results/bnn/persistent_cp/`、`figures/bnn/persistent_cp/`。从根目录用 `python -m experiments.bnn.persistent_cp.tables --check` 仅由小表核验，`figures` 入口重画，`verify --reload` 用原 GPU 环境核验本地大档。完整顺序及[源码指纹](../results/bnn/persistent_cp/sources.csv)见报告。此前各节运行说明按各自协议保留。
+
 **2026-12-20 归档更新。** [初始化与多项式迁移回顾](../results/bnn/初始化与多项式迁移回顾.md)汇总此前六轮探索和同批对照。本地清理 18,740 份旧文件，共 231.67 GB。下文涉及 `nonlinear`、`small_n`、`hidden_layers`、`recovery`、`poly_transfer`、`component_transfer` 的逐次原始归档及直接续训命令均为历史记录。完整重放旧研究需按原报告重新生成所需档案。`poly_input` 的 160 份检查点、240 份评分及其协议全部保留，`component_transfer` 中 286 份共用原件仍在原路径。历史报告、结果表、代码及独立基准仍保留。核验已存实验请用 `python -m experiments.bnn.poly_input.verify --replay`，此命令无需重训。
 
 2026-12-17 · [方法](../Python/bnn/)包括布局、解码、IAF、训练、后验统计与通用椭圆切片采样。[数值测试](../test/bnn/)集中检查分组、阈值、变换、解码和新旧实现。旧 BNN 实验脚本、notebook、表图与本地运行产物已清理，稿件与研究笔记保留。
@@ -114,3 +128,121 @@ Windows nf311、Python 3.11.14、Torch 2.2.2+cu121、RTX 4070 SUPER、4 线程�
 80 条训练轨迹、160 个检查点均已完成，无数值失败。`data/bnn/poly_input/formal/形状/种子/样本量/` 下分别存 `plain/` 和 `assisted/` 的 `1000.pt`、`2000.pt`，合计约 76.66 GB，`scores/` 另含 240 份评分（含 80 份历史读数）。该目录仅存本地。[结果及命令](../results/bnn/poly_input/研究说明.md)含图表和五个小型 CSV。本轮同步范围为代码、测试、研究记忆、报告、三张图及五张小型汇总表。
 
 Windows、RTX 4070 SUPER、nf311 Python 3.11.14、Torch 2.2.2+cu121、4 线程、TF32 关闭。运行 `python -m experiments.bnn.poly_input.development`、同包 `run`、`verify --replay`、`tables` 与 `figures`。仅用 `fits.csv` 时，执行 `tables --from-fits` 和 `figures`。BNN 160 项测试通过，20/64 宽开发普通轨迹、辅助断点续训、40 条正式普通第 1,000 步轨迹及抽样逐值复现。160 个检查点均核验，32001 的 16 个检查点重新抽样评分通过。最大配置 1,070 列、143,749 潜坐标，分块省略 MADE 固定零区域，保留全部活跃连接。
+
+## 2026-12-22 · MSI 实际部署及旧档案变动
+
+本机与远端 main 在启动前均核至 `28f932dd2aaa67d4a499111af67540f40fdb0dcb`。六份研究记录已有改动，工作树亦有未跟踪实验代码。此次单独冻结运行所需的 38 个文件，源码清单版本 `efc0456152f9521e03bf90bec3fa992029b90a55917f39b2641724a4ce62ea39`，协议 SHA-256 `147d5e25e370fbf1aef0eebdd780f2b1eaee9674527b7a2c15e7c37808ef4c42`。本地 `data/bnn/msi_bnn/msi_bnn_20261221_28f932d_a/` 留有源码包、协议、校验与调度回执。实际运行根目录为 `$HOME/NFlow/msi_bnn/bnn_20261222_28f932d_a`，大断点位于 `/projects/standard/$ACCOUNT/shared/$USER-NFlow-bnn_20261222_28f932d_a`。详见[作业和取回说明](../experiments/bnn/msi_bnn/README.md)。
+
+原 MSI nf311 为 CPU 构建，在运行目录另建 gpu-env，沿用 Python 3.11.15，Torch 2.2.2+cu121、NumPy 1.26.4、SciPy 1.14.1、sklearn 1.5.2、pandas 2.2.3、Matplotlib 3.9.2。正式训练固定 A100-SXM4-40GB、float32、关闭 TF32，每分片 6 CPU、主机 8 GiB、临时盘 2 GiB。先验及数据生成沿用原入口，开发正弦 730101–730108、独立确认 730201–730220、迁移 730301–730320，每份 2 次。生产配置见 `resources.json`，预算和 Slurm 账目分别见 `budget.json` 与 `jobs.json`。监控入口 `nflow_bnn_status` 在冻结训练包之外，去除合并数组与逐分片账目的重复计数。
+
+本轮清理后，早期记录里的本地与 MSI 归档路径只描述当时留存状态。旧 BNN 断点和抽样需重跑才能还原，原报告、配置及汇总继续保留。本地清理清单为上述部署目录的 `old-*-removed.csv`，MSI 清单位于本批 `cleanup/`。仅精简 NFlow 内旧 RAT-Flow 模拟与预实验文件，保留 3deb 正式拟合、100C 匹配输入与参考链、MFVB、MH 收敛和计时、实际数据、敏感性汇总和论文冻结材料。独立发布仓库未改动。无本次 GitHub 提交或同步。
+
+## 2026-12-22 · MSI 整批完成，结果已回传
+
+运行 `bnn_20261222_28f932d_a` 在美国中部时间 00:45:24 放行，04:58:03 生成完成回执，用时约 4 小时 13 分钟。26 项作业完成，1,344 次去重拟合全部核验。每次 2,000 步和 500 抽。按唯一拟合汇总实际训练计时为 32.03 小时，未计排队、读写和汇总开销。该计时不等同于调度器计费时长。
+
+本地 `data/bnn/msi_bnn/returns/bnn_20261222_28f932d_a/` 已收到 `complete.json` 和 `compact.tar.gz`。归档 SHA-256 为 `6aec4e4cd3f50a064c0f7f59f1c8ea9c2a441d967e8604953f5d3aa957fe8326`。5,409 个成员、源码与协议、6 份阶段签名及选优记录已核对。按归档的拟合记录重建逐次表及其余 8 张 CSV，与回传内容一致。完整原报告见 `compact/report.md`，另有[本地结果解读](../results/bnn/msi_bnn/README.md)。完整断点约 177.51 GB（按 1,344 份末轮文件回执求和，另有预热状态），保留在 MSI。
+
+对同一数据种子，归档所有方法和重复使用相同数据指纹。Windows 按种子重建数据时 48 份原始字节指纹均与 MSI 有差异。本机切分索引为 int32，转 int64 后有 6 份吻合，仍有差异的原因未全部定位。用保存的预测复算 1,408 条去重读出，A 判定及失败原因全部相同，B 信号 R² 最大绝对差为 0。正弦 A 的 SSE 最大绝对差 7.52×10⁻⁶，乘积为 0。需要逐字节复核时以 MSI 运行目录的 `datasets/` 为准。
+
+回传时本地 HEAD 与 GitHub main 均为 `28f932dd2aaa67d4a499111af67540f40fdb0dcb`。遵循 `compact/merge.md` 增量更新本地科研记录，原始材料未覆盖。尚未提交或同步 GitHub。
+
+## 2026-12-22 · MSI 正弦开发精调已托管
+
+批次 `finetune_20261222_79dd0ab_a` 在 MSI `$HOME/NFlow/msi_bnn/finetune_20261222_79dd0ab_a`。本地 main 与 GitHub main 的提交基点为 `79dd0ab10ed986f4dd0e23a0107912ab997e92ac`。当前[精调程序](../experiments/bnn/finetune/)、依赖的上批 MSI 代码、新测试和本地科研记录包含未同步工作。实际部署以 42 个文件的源码清单为准，revision 为 `182b349a3da654bbcb765816f33b23c5a5e77281f5161bac65ea878ccaa067b5`，本机 `data/bnn/finetune/finetune_20261222_79dd0ab_a/` 留有源码、协议及回执，本轮未上传 GitHub。
+
+[设计](../experiments/bnn/finetune/bundle.py)固定正弦数据种子 842201–842205，A 加 90,000,000，每份数据四次独立启动。初始化、Flow、训练 MC 和末轮抽样流分别固定。只有 A 选重复，B 用于开发选型。正常新增 24 + 12 + 68 种配置，对应 480 + 240 + 1,360 次拟合，另有 80 + 80 个复用单元。合计最多 4,160,000 次更新。分支无法选优时实际数量随之缩减。
+
+**实测环境**　短测 10919622 在 aga43 成功退出，耗时 52 秒。复用上批保留的 `gpu-env` 与 `nf311`，Python 3.11.15、PyTorch 2.2.2+cu121、CUDA 12.1、NVIDIA 驱动 580.196.11、A100-SXM4 40 GB。NumPy 1.26.4、pandas 2.2.3、SciPy 1.14.1、scikit-learn 1.5.2、Matplotlib 3.9.2。本地 30 项测试和合成结果完整打包验证通过。MSI 13 项 CPU 测试和 6 项 GPU 测试通过，三种架构各跑 12 步并评价 500 抽，未计入正式结果。
+
+| MLP / MADE | 峰值显存 MiB | 短测稳态步时 P90，秒 |
+|---|---:|---:|
+| 20–20 / 128 | 2,840 | 0.04691 |
+| 48–48 / 256 | 4,586 | 0.04496 |
+| 40–40–40 / 256 | 4,616 | 0.04896 |
+
+**调度与成本**　msigpu 分区，每分片 1 张 A100、6 CPU、32 GiB 主存、4 GiB 节点临时空间，最多 40 卡并发。训练默认每块 256 抽，补缺可减小分块，仍累计 256 抽后统一裁剪梯度。主数组 120 / 60 / 340 个分片，上限 20 分钟。各阶段两轮补缺，每轮 40 / 20 / 114 个分片，上限 54 分钟。msismall 的 CPU 任务各 4 CPU、16 GiB、60 分钟。按三种短测外推约 52–83 个 GPU 小时，未承诺排队或总历时。主数组申请时间上限合计 173.33 卡时，计入两轮补缺上限 486.53 卡时，完整结果直接跳过。
+
+| 顺序 | 主任务 | 第一轮补缺 | 第二轮补缺 | 核验及选优 |
+|---|---:|---:|---:|---:|
+| prepare | 10919885 | | | |
+| s1 容量 | 10919886 | 10919887 | 10919888 | 10919889 |
+| s2 梯度裁剪 | 10919890 | 10919891 | 10919892 | 10919893 |
+| s3 预热与学习率 | 10919894 | 10919895 | 10919896 | 10919897 |
+| finish | 10919898 | | | |
+
+[调度程序](../experiments/bnn/finetune/slurm.py)登记全部 14 个作业、873 个任务槽，检查 Slurm 依赖和范围后释放 prepare。各阶段以 prepare 或上一阶段核验成功为前提。主数组、两轮补缺和核验之间依次使用 afterany。finish 在第三次核验结束后运行，再复核三阶段结果。科学失败照常记录，基础设施故障使用原种子补缺。部署目录中的 `jobs.json`、`dependencies.json` 和 `verification.json` 保留登记及核验信息。
+
+**存储**　清理后项目组配额余约 1.66 TB，个人余约 148 GB。临时断点在本批专用 `/projects/standard/$ACCOUNT/shared/$USER-NFlow-finetune_20261222_79dd0ab_a/fits`。通常 40 个分片同时替换大型断点约 55.25 GB，极端故障堆积按 1,331.61 GB 估算，长期保留文件按 8.34 GB 预留。每个结果通过校验即清理对应断点。最后验证压缩包后清理五份共享数据。保留轻量标量、轨迹、配置与汇报。
+
+**只读监控**　在 NFlow 根目录运行 `.\experiments\bnn\finetune\MSI-status.cmd`。PowerShell 7 中亦可按以下方式加载后重复查询。
+
+```powershell
+. .\experiments\bnn\finetune\Watch-BNNFinetune.ps1
+Watch-BNNFinetune
+```
+
+在 MSI 的 home 目录中可执行以下命令。
+
+```bash
+python3 -B NFlow/msi_bnn/finetune_20261222_79dd0ab_a/src/experiments/bnn/finetune/status.py --root NFlow/msi_bnn/finetune_20261222_79dd0ab_a
+```
+
+完成后由 [汇总程序](../experiments/bnn/finetune/analysis.py)在批次目录生成 `compact/report.md`、`summary.csv`、`runs.csv`、`best_of_4.csv`、`selection_record.json`、图及 `memory.md`。届时从本地运行 `.\experiments\bnn\finetune\MSI-results.cmd` 仅取回 `complete.json` 与 `compact.tar.gz`，校验后解至 `data/bnn/finetune/returns/finetune_20261222_79dd0ab_a/compact/`。本次交接尚无正式结论。
+
+2026-12-22 14:49:36 CST 通过本机 `Watch-BNNFinetune -DeploymentSession` 复用已认证终端实际查询。prepare 已完成，s1.a0 的 120 个分片等待资源，已核验 0/480，后续作业等待依赖，异常分片及计算问题均为 0。交接后正常查询无需 `-DeploymentSession`，不依赖这次连接。
+
+## 2026-12-22 · 正弦精调完成回传
+
+批次 `finetune_20261222_79dd0ab_a` 于美国中部时间 20:22 生成完成回执。已在 `data/bnn/finetune/returns/finetune_20261222_79dd0ab_a/` 校验压缩包、33 个文件、源代码清单和冻结协议。重建逐次记录后 2,080 个独立训练摘要、三阶段签名与选优决定均匹配。阶段逻辑数量为 480、320、1,440，新增分别为 480、240、1,360。第三阶段有 8 个单元由首轮补缺数组完成。2,078 次达到 2,000 步，另 2 次因非有限 ELBO 或梯度提前结束，实际 4,156,469 次更新，合计 45.51 个 GPU 更新小时。
+
+[发布目录](../results/bnn/finetune/README.md)已推送到 GitHub main，提交 `7bc6ed9ce7969c932ae541451fe30440702130ec`。仅发布 17 份报告、图和轻量表格。完整 13,430 行标量轨迹、作业记录和原回传包保留在本地，实验程序与科研记录未随本次结果提交。
+
+<!-- iaf_a_20261224_7bc6ed9_a -->
+## 2026-12-24 · 联合 IAF 方案 A
+
+已核验 55/55，11 个选择记录和最终表格均通过原向量复算。 本机进程本次启动时间 2026-12-25T02:33:40.805413+00:00。工作树提交基点 `7bc6ed9ce7969c932ae541451fe30440702130ec`，实际源文件摘要 `568c44950666ba8383fe4ca7abbc440db77b1ba8bc7443b03e99d3dfee743b1b`。训练结束时尚未上传。
+
+[独立入口](../experiments/bnn/iaf_group_a/control.py)使用 `%USERPROFILE%\anaconda3\envs\nf311\python.exe`，Python 3.11.14，PyTorch 2.2.2+cu121，CUDA 12.1，NVIDIA GeForce RTX 4070 SUPER，驱动 610.88，float32，TF32 关闭。21 项测试及 11 组 GPU 短测通过。沿用上一批的单通道边界 degree 和验证 A 规则。正弦数据种子 842206，验证种子 90842206。每轮 11 组共用随机流，五个启动独立。
+
+本地 `data/bnn/iaf_group_a/iaf_a_20261224_7bc6ed9_a/` 内有 source、manifest.json、accepted.json、acceptance.log、pilot.json、train.log 与拟合目录。结果目录 `results/bnn/iaf_group_a/iaf_a_20261224_7bc6ed9_a/`。在 NFlow 根目录运行 `.\experiments\bnn\iaf_group_a\status.cmd` 查看进度，同目录 resume.cmd 恢复，recompute.cmd 在完成后复算。
+<!-- /iaf_a_20261224_7bc6ed9_a -->
+
+### 2026-12-24 · 联合 IAF 方案 A 结果发布
+
+已按用户后续指示推送[总览](../results/bnn/iaf_group_a/README.md)、原报告和四张表，远端 main 已核实为 `5e9b8c65d4f252231c662f5af61ed11098fa9bb6`。原始数据、抽样、程序和本地记录未随本次提交上传。
+
+## 2026-12-26 · Smooth 四行消融已提交 MSI
+
+根据本地任务书 `DSS_LVR_Ablation_MSI_Codex.md` 和用户执行指示，在 `main@5e9b8c65d4f252231c662f5af61ed11098fa9bb6` 的当前工作树实现[独立入口](../experiments/bnn/ablation4/)。历史未提交实现及研究记录保留，未改稿、未清理历史、未提交或推送 GitHub。仅将运行所需源码、测试、配置、参考检查和任务表同步到 MSI。
+
+**冻结版本。** 批次 `ab4_20261226_5e9b8c6_a`。本地 `data/bnn/ablation4/ab4_20261226_5e9b8c6_a/` 留有 worktree.txt、source.json、src/、manifest.json、tasks.csv、reference.json、site.json、各阶段回执及 last-status.json。38 份代码和测试的版本摘要为 `b2b47ebf55fcca00c0226a2990c05e34ded11e6fbb7b1e708f4696e59f940c2d`。源码包 SHA-256 为 `2fca0491f80e22e1ff319b6e9daff6126374cd50c36ee6288c99fa3121ad076e`。MSI 已核对包及全部 43 项文件摘要。
+
+**设计与检验。** [清单与协议](../experiments/bnn/ablation4/protocol.py)固定 Smooth 400–499，100 份独立数据各四行、每行一次，按 seed 轮换运行次序。原 CPU Torch 数据流，划分种子加 123456，4,000 训练、1,000 无噪 B。含噪 A 使用种子加 90,000,000 的原序前 1,000 行。[初始化、置换和抽样](../experiments/bnn/ablation4/models.py)单独分流。详见 [DECISIONS](DECISIONS.md) 与 [THEORY](THEORY.md)。稀疏三行共享阈值配置，前 225 步仅似然强制全开。四行均为 200–20–20–1，六层联合 IAF，双层 64 单元 MADE，尺度上限 3，SmoothStep 宽度 2.25，Adam 0.0003，全局裁剪 40,000，完整 KL。全批 2,000 步，每步 256 抽，末轮 500 抽。Dense 只有 4,461 个 U 坐标。稀疏三行为 4,703 维。
+
+本地 nf311 使用 CPU 版 PyTorch 2.2.2，28 项检查通过，含合成 400 键的端到端复算、损坏回执补缺、调度依赖和回传冲突保护。固定输入下第 4 行与上一批 05 的首步前后预测、log q、联合变换、目标和首次梯度最大差均为 0。实际沿用旧单通道算法，未重建。六层两套 degree、掩码与排列摘要见 reference.json，四行 MADE 有效权重数为 2,582,016、2,721,408、2,721,408、2,721,556。
+
+**MSI 托管。** 远程根目录 `$HOME/NFlow/msi_bnn/ab4_20261226_5e9b8c6_a`，作业登记 jobs.json，依赖核对 dependencies-1.json，日志 logs/，环境 environment.json，预算 budget.json。复用原环境 Python 3.11.15、PyTorch 2.2.2+cu121、CUDA 12.1、NumPy 1.26.4，float32、TF32 关闭。QOS normal，GPU 分区 msigpu，分区 QOS common_agate。提交前个人余量约 148 GB、660,907 个文件，按 4 GB 和 20,000 个文件预留预算。
+
+| 作业 | Slurm ID | 已核对的申请和依赖 |
+|---|---|---|
+| 独立 GPU 预检 | 11286455 | 已完成。aga08 上的 NVIDIA A100-SXM4-40GB，驱动 580.196.11。seed 999 四种方法各 16 步，稀疏行两阶段各 8 步，末轮 500 抽。实测峰值分配约 1,974 MiB。微型汇总及复算通过，不计入正式数据 |
+| 数据准备 | 11286772 | msismall，4 CPU，16 GiB，30 分钟。校验 100 个唯一指纹，每份数据只存一份 |
+| 正式训练 | 11286773 | afterok:11286772，数组 400–499，最多 40 个同时运行。每个元素一张 A100，6 CPU，32 GiB 主存，4 GiB 临时空间，20 分钟，四行依次启动独立进程 |
+| 汇总与复算 | 11286774 | afterany:11286773，msismall，4 CPU，16 GiB，30 分钟。缺项生成 incomplete.json。齐全后先锁定 A，再对所有可评 B 打分，复算一致才生成 complete.json |
+
+**使用。** 在本地仓库根目录执行 `.\experiments\bnn\ablation4\MSI-status.cmd`。已通过部署会话实测。正常查询不提交作业，完成后只拉取 compact 内 12 个文件和完成回执，核对摘要与键后将结果写入 `results/bnn/ablation4/ab4_20261226_5e9b8c6_a/`，补写 STATE、REPORT、ONGOING，冲突另存 pending 文件。远端不会主动写入离线电脑。上轮未通过 A 者无 B 分数，本轮保留全部可评 B，跨五份数据择优，另按十份分组分析联合筛选影响。
+
+仅在上批调度终止且仍缺项时执行 `.\experiments\bnn\ablation4\MSI-recover.cmd`。程序只对有缺口的 seed 提交数组，跳过已核验键，数值失败不补种子，重新挂接汇总。已在模拟调度与损坏记录上验证补缺逻辑，未对正常运行的作业实际补交。若需单独复算，在 MSI 获配的 CPU 节点进入该批次根目录，执行 `source ./activate.sh && cd src && python -B -m experiments.bnn.ablation4.pipeline recompute`。原始预测、对齐的结构事件和数据均留在 MSI。
+
+2026-12-26 06:36:58（MSI 中部时间）实测监控回传。独立 GPU 预检与数据准备均已完成，100 个数组元素等待资源，已核验 0/400，汇总等待训练。未出现已知基础设施异常。远程尚未完成，本地尚未收取正式结果，未写入本批成绩。
+
+<!-- ab4_20261226_5e9b8c6_a-verified -->
+## 2026-12-26 · Smooth 四行消融回传
+
+[四行消融报告](../results/bnn/ablation4/ab4_20261226_5e9b8c6_a/report.md)已在 MSI 完成，400 条拟合记录、80 条选择和 40 条分组汇总已独立复算。远程完成于 2026-12-26T13:33:51.121506+00:00。小型结果已收回并通过本地校验，未同步 GitHub。
+<!-- /ab4_20261226_5e9b8c6_a-verified -->
+
+### 2026-12-26 · 四行消融结果发布
+
+按用户后续指示，[四行消融总览](../results/bnn/ablation4/README.md)、原报告、8 张 CSV、JSON 汇总和 LaTeX 表格已发布。核验 GitHub main 为 [4a97d6b](https://github.com/Haoyu-Alan-Ji/NFlow/commit/4a97d6b33cd194a263426744a49fbe98436b6820)。本机已收齐 12 份轻量文件，摘要与回执逐份一致。本地导入文件 memory.md 已排除，未推送原始数据、抽样、程序或内部记录。
