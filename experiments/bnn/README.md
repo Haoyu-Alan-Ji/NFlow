@@ -2,10 +2,11 @@
 
 [研究总览](../../codex/PROJECT.md) · [当前状态](../../codex/STATE.md) · [理论与符号](../../codex/THEORY.md) · [决策依据](../../codex/DECISIONS.md) · [待讨论问题](../../codex/ONGOING.md) · [历史结果](../../codex/REPORT.md)
 
-最新的 [Smooth 四行消融](../../results/bnn/ablation4/README.md)比较 100 份独立数据，每份数据训练四种方法各一次。每个方法的五选一、十份分组统计和逐 seed 配对差使用同一批拟合。上一轮联合 IAF 方案 A 在同一份数据上做五次初始化，两轮的五选一含义不同。
+[同数据五启动](../../results/bnn/multistart550/README.md)在 11 种场景与方法组合上完成 550 次拟合。每份数据训练五次，按末轮含噪验证集 MSE 选择一次。此前的 [Smooth 四行消融](../../results/bnn/ablation4/README.md)在 100 份独立数据上每种方法各训练一次，跨五份数据择优。两轮的五选一回答不同问题。
 
 | 实验 | 代码与读出 | 已发布结果 |
 |---|---|---|
+| 同数据五启动 | [场景与种子](multistart550/protocol.py) · [生成与校准](multistart550/datasets.py) · [训练](multistart550/engine.py) · [诊断](multistart550/diagnostics.py) · [选择](multistart550/analysis.py) · [配对与汇总](multistart550/stats.py) | [11 组对照](../../results/bnn/multistart550/README.md) · [完整报告](../../results/bnn/multistart550/ms550_20261226_e3f2501_a/report.md) |
 | Smooth 四行消融 | [四种模型](ablation4/models.py) · [训练](ablation4/engine.py) · [选择和统计](ablation4/analysis.py) · [托管与复算](ablation4/pipeline.py) | [报告](../../results/bnn/ablation4/ab4_20261226_5e9b8c6_a/report.md) · [摘要](../../results/bnn/ablation4/ab4_20261226_5e9b8c6_a/memory.md) |
 | 联合 IAF 方案 A | [结构变换](iaf_group_a/flow.py) · [本机实验](iaf_group_a/control.py) | [11 组及失败分析](../../results/bnn/iaf_group_a/README.md) |
 | 正弦交互精调 | [训练](finetune/engine.py) · [择优规则](finetune/selection.py) | [104 种配置](../../results/bnn/finetune/README.md) |
@@ -25,6 +26,8 @@ python -m unittest discover -s test/bnn -t . -p "test_*.py"
 部分回归测试会从 Git 历史读取固定版本，浅克隆可能缺失相应提交。硬件测试需要 CUDA 版 PyTorch 和可用显卡。未满足条件时，测试框架会列出跳过的检查。
 
 ## MSI 与历史批次
+
+同数据五启动批次已完成。可在仓库根目录用 `python -m unittest discover -s test/bnn -t . -p "test_multistart550*.py"` 运行本轮测试。已配置该批次的机器可用 [MSI-status.cmd](multistart550/MSI-status.cmd) 查询与核验回传。[MSI-recover.cmd](multistart550/MSI-recover.cmd) 只用于补缺，已完成的批次无需再次提交。
 
 Windows 登录名从环境变量 `NFLOW_MSI_USER` 或本机的 `data/bnn/msi-user.txt` 读取，前者优先。文件只写一行用户名。密码和 Duo 确认通过 OpenSSH 输入。已有四行消融批次可用 [MSI-status.cmd](ablation4/MSI-status.cmd) 查询并收回核验过的轻量结果。[MSI-recover.cmd](ablation4/MSI-recover.cmd) 只用于作业终止后补缺，会提交作业。
 

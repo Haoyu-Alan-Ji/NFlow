@@ -1,0 +1,1146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 1625" width="1210" height="1625">
+<title>Best of k starts, equal dataset weights</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#18334C" font-size="13">
+<text x="17" y="30" font-size="18" font-weight="bold">Smooth | ablation</text>
+<circle cx="22" cy="51" r="4" fill="#195DA7"/><text x="31" y="55">Dense</text>
+<circle cx="147" cy="51" r="4" fill="#DB510D"/><text x="156" y="55">Ordinary</text>
+<circle cx="272" cy="51" r="4" fill="#137C6A"/><text x="281" y="55">Role-aware</text>
+<circle cx="22" cy="73" r="4" fill="#782D9D"/><text x="31" y="77">Full</text>
+<text x="17" y="112" font-weight="bold">Signal R²</text>
+<path stroke="#D9E2EC" d="M72 240h296"/><text x="65" y="244" text-anchor="end">-0.378</text>
+<path stroke="#D9E2EC" d="M72 187h296"/><text x="65" y="191" text-anchor="end">0.16</text>
+<path stroke="#D9E2EC" d="M72 134h296"/><text x="65" y="138" text-anchor="end">0.698</text>
+<text x="72" y="261" text-anchor="middle">1</text>
+<text x="146" y="261" text-anchor="middle">2</text>
+<text x="220" y="261" text-anchor="middle">3</text>
+<text x="294" y="261" text-anchor="middle">4</text>
+<text x="368" y="261" text-anchor="middle">5</text>
+<circle cx="72" cy="240.00" r="3.1" fill="#195DA7"><title>Dense k=1, r2=-0.377984</title></circle>
+<path d="M72 240.00 L146 238.56" stroke="#195DA7" stroke-width="2"/>
+<circle cx="146" cy="238.56" r="3.1" fill="#195DA7"><title>Dense k=2, r2=-0.363373</title></circle>
+<path d="M146 238.56 L220 237.96" stroke="#195DA7" stroke-width="2"/>
+<circle cx="220" cy="237.96" r="3.1" fill="#195DA7"><title>Dense k=3, r2=-0.357264</title></circle>
+<path d="M220 237.96 L294 237.63" stroke="#195DA7" stroke-width="2"/>
+<circle cx="294" cy="237.63" r="3.1" fill="#195DA7"><title>Dense k=4, r2=-0.353933</title></circle>
+<path d="M294 237.63 L368 237.67" stroke="#195DA7" stroke-width="2"/>
+<circle cx="368" cy="237.67" r="3.1" fill="#195DA7"><title>Dense k=5, r2=-0.354304</title></circle>
+<circle cx="72" cy="220.61" r="3.1" fill="#DB510D"><title>Ordinary k=1, r2=-0.18118</title></circle>
+<path d="M72 220.61 L146 203.09" stroke="#DB510D" stroke-width="2"/>
+<circle cx="146" cy="203.09" r="3.1" fill="#DB510D"><title>Ordinary k=2, r2=-0.00334264</title></circle>
+<path d="M146 203.09 L220 188.87" stroke="#DB510D" stroke-width="2"/>
+<circle cx="220" cy="188.87" r="3.1" fill="#DB510D"><title>Ordinary k=3, r2=0.141029</title></circle>
+<path d="M220 188.87 L294 176.10" stroke="#DB510D" stroke-width="2"/>
+<circle cx="294" cy="176.10" r="3.1" fill="#DB510D"><title>Ordinary k=4, r2=0.270649</title></circle>
+<path d="M294 176.10 L368 163.90" stroke="#DB510D" stroke-width="2"/>
+<circle cx="368" cy="163.90" r="3.1" fill="#DB510D"><title>Ordinary k=5, r2=0.394491</title></circle>
+<circle cx="72" cy="163.50" r="3.1" fill="#137C6A"><title>Role-aware k=1, r2=0.398484</title></circle>
+<path d="M72 163.50 L146 143.51" stroke="#137C6A" stroke-width="2"/>
+<circle cx="146" cy="143.51" r="3.1" fill="#137C6A"><title>Role-aware k=2, r2=0.601442</title></circle>
+<path d="M146 143.51 L220 138.11" stroke="#137C6A" stroke-width="2"/>
+<circle cx="220" cy="138.11" r="3.1" fill="#137C6A"><title>Role-aware k=3, r2=0.656239</title></circle>
+<path d="M220 138.11 L294 137.09" stroke="#137C6A" stroke-width="2"/>
+<circle cx="294" cy="137.09" r="3.1" fill="#137C6A"><title>Role-aware k=4, r2=0.666603</title></circle>
+<path d="M294 137.09 L368 136.41" stroke="#137C6A" stroke-width="2"/>
+<circle cx="368" cy="136.41" r="3.1" fill="#137C6A"><title>Role-aware k=5, r2=0.673515</title></circle>
+<circle cx="72" cy="166.51" r="3.1" fill="#782D9D"><title>Full k=1, r2=0.367939</title></circle>
+<path d="M72 166.51 L146 146.65" stroke="#782D9D" stroke-width="2"/>
+<circle cx="146" cy="146.65" r="3.1" fill="#782D9D"><title>Full k=2, r2=0.569507</title></circle>
+<path d="M146 146.65 L220 140.99" stroke="#782D9D" stroke-width="2"/>
+<circle cx="220" cy="140.99" r="3.1" fill="#782D9D"><title>Full k=3, r2=0.626995</title></circle>
+<path d="M220 140.99 L294 138.50" stroke="#782D9D" stroke-width="2"/>
+<circle cx="294" cy="138.50" r="3.1" fill="#782D9D"><title>Full k=4, r2=0.652227</title></circle>
+<path d="M294 138.50 L368 137.73" stroke="#782D9D" stroke-width="2"/>
+<circle cx="368" cy="137.73" r="3.1" fill="#782D9D"><title>Full k=5, r2=0.660128</title></circle>
+<text x="17" y="302" font-weight="bold">Failure rate</text>
+<path stroke="#D9E2EC" d="M72 430h296"/><text x="65" y="434" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M72 377h296"/><text x="65" y="381" text-anchor="end">0.5</text>
+<path stroke="#D9E2EC" d="M72 324h296"/><text x="65" y="328" text-anchor="end">1</text>
+<text x="72" y="451" text-anchor="middle">1</text>
+<text x="146" y="451" text-anchor="middle">2</text>
+<text x="220" y="451" text-anchor="middle">3</text>
+<text x="294" y="451" text-anchor="middle">4</text>
+<text x="368" y="451" text-anchor="middle">5</text>
+<circle cx="72" cy="324.00" r="3.1" fill="#195DA7"><title>Dense k=1, failure_rate=1</title></circle>
+<path d="M72 324.00 L146 324.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="146" cy="324.00" r="3.1" fill="#195DA7"><title>Dense k=2, failure_rate=1</title></circle>
+<path d="M146 324.00 L220 324.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="220" cy="324.00" r="3.1" fill="#195DA7"><title>Dense k=3, failure_rate=1</title></circle>
+<path d="M220 324.00 L294 324.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="294" cy="324.00" r="3.1" fill="#195DA7"><title>Dense k=4, failure_rate=1</title></circle>
+<path d="M294 324.00 L368 324.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="368" cy="324.00" r="3.1" fill="#195DA7"><title>Dense k=5, failure_rate=1</title></circle>
+<circle cx="72" cy="343.08" r="3.1" fill="#DB510D"><title>Ordinary k=1, failure_rate=0.82</title></circle>
+<path d="M72 343.08 L146 358.98" stroke="#DB510D" stroke-width="2"/>
+<circle cx="146" cy="358.98" r="3.1" fill="#DB510D"><title>Ordinary k=2, failure_rate=0.67</title></circle>
+<path d="M146 358.98 L220 372.76" stroke="#DB510D" stroke-width="2"/>
+<circle cx="220" cy="372.76" r="3.1" fill="#DB510D"><title>Ordinary k=3, failure_rate=0.54</title></circle>
+<path d="M220 372.76 L294 385.48" stroke="#DB510D" stroke-width="2"/>
+<circle cx="294" cy="385.48" r="3.1" fill="#DB510D"><title>Ordinary k=4, failure_rate=0.42</title></circle>
+<path d="M294 385.48 L368 398.20" stroke="#DB510D" stroke-width="2"/>
+<circle cx="368" cy="398.20" r="3.1" fill="#DB510D"><title>Ordinary k=5, failure_rate=0.3</title></circle>
+<circle cx="72" cy="406.68" r="3.1" fill="#137C6A"><title>Role-aware k=1, failure_rate=0.22</title></circle>
+<path d="M72 406.68 L146 425.76" stroke="#137C6A" stroke-width="2"/>
+<circle cx="146" cy="425.76" r="3.1" fill="#137C6A"><title>Role-aware k=2, failure_rate=0.04</title></circle>
+<path d="M146 425.76 L220 430.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="220" cy="430.00" r="3.1" fill="#137C6A"><title>Role-aware k=3, failure_rate=0</title></circle>
+<path d="M220 430.00 L294 430.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="294" cy="430.00" r="3.1" fill="#137C6A"><title>Role-aware k=4, failure_rate=0</title></circle>
+<path d="M294 430.00 L368 430.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="368" cy="430.00" r="3.1" fill="#137C6A"><title>Role-aware k=5, failure_rate=0</title></circle>
+<circle cx="72" cy="402.44" r="3.1" fill="#782D9D"><title>Full k=1, failure_rate=0.26</title></circle>
+<path d="M72 402.44 L146 422.58" stroke="#782D9D" stroke-width="2"/>
+<circle cx="146" cy="422.58" r="3.1" fill="#782D9D"><title>Full k=2, failure_rate=0.07</title></circle>
+<path d="M146 422.58 L220 427.88" stroke="#782D9D" stroke-width="2"/>
+<circle cx="220" cy="427.88" r="3.1" fill="#782D9D"><title>Full k=3, failure_rate=0.02</title></circle>
+<path d="M220 427.88 L294 430.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="294" cy="430.00" r="3.1" fill="#782D9D"><title>Full k=4, failure_rate=0</title></circle>
+<path d="M294 430.00 L368 430.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="368" cy="430.00" r="3.1" fill="#782D9D"><title>Full k=5, failure_rate=0</title></circle>
+<text x="17" y="492" font-weight="bold">Missing rate</text>
+<path stroke="#D9E2EC" d="M72 620h296"/><text x="65" y="624" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M72 567h296"/><text x="65" y="571" text-anchor="end">0.5</text>
+<path stroke="#D9E2EC" d="M72 514h296"/><text x="65" y="518" text-anchor="end">1</text>
+<text x="72" y="641" text-anchor="middle">1</text>
+<text x="146" y="641" text-anchor="middle">2</text>
+<text x="220" y="641" text-anchor="middle">3</text>
+<text x="294" y="641" text-anchor="middle">4</text>
+<text x="368" y="641" text-anchor="middle">5</text>
+<circle cx="72" cy="620.00" r="3.1" fill="#195DA7"><title>Dense k=1, missing_rate=0</title></circle>
+<path d="M72 620.00 L146 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="146" cy="620.00" r="3.1" fill="#195DA7"><title>Dense k=2, missing_rate=0</title></circle>
+<path d="M146 620.00 L220 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="220" cy="620.00" r="3.1" fill="#195DA7"><title>Dense k=3, missing_rate=0</title></circle>
+<path d="M220 620.00 L294 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="294" cy="620.00" r="3.1" fill="#195DA7"><title>Dense k=4, missing_rate=0</title></circle>
+<path d="M294 620.00 L368 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="368" cy="620.00" r="3.1" fill="#195DA7"><title>Dense k=5, missing_rate=0</title></circle>
+<circle cx="72" cy="620.00" r="3.1" fill="#DB510D"><title>Ordinary k=1, missing_rate=0</title></circle>
+<path d="M72 620.00 L146 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="146" cy="620.00" r="3.1" fill="#DB510D"><title>Ordinary k=2, missing_rate=0</title></circle>
+<path d="M146 620.00 L220 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="220" cy="620.00" r="3.1" fill="#DB510D"><title>Ordinary k=3, missing_rate=0</title></circle>
+<path d="M220 620.00 L294 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="294" cy="620.00" r="3.1" fill="#DB510D"><title>Ordinary k=4, missing_rate=0</title></circle>
+<path d="M294 620.00 L368 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="368" cy="620.00" r="3.1" fill="#DB510D"><title>Ordinary k=5, missing_rate=0</title></circle>
+<circle cx="72" cy="620.00" r="3.1" fill="#137C6A"><title>Role-aware k=1, missing_rate=0</title></circle>
+<path d="M72 620.00 L146 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="146" cy="620.00" r="3.1" fill="#137C6A"><title>Role-aware k=2, missing_rate=0</title></circle>
+<path d="M146 620.00 L220 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="220" cy="620.00" r="3.1" fill="#137C6A"><title>Role-aware k=3, missing_rate=0</title></circle>
+<path d="M220 620.00 L294 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="294" cy="620.00" r="3.1" fill="#137C6A"><title>Role-aware k=4, missing_rate=0</title></circle>
+<path d="M294 620.00 L368 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="368" cy="620.00" r="3.1" fill="#137C6A"><title>Role-aware k=5, missing_rate=0</title></circle>
+<circle cx="72" cy="620.00" r="3.1" fill="#782D9D"><title>Full k=1, missing_rate=0</title></circle>
+<path d="M72 620.00 L146 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="146" cy="620.00" r="3.1" fill="#782D9D"><title>Full k=2, missing_rate=0</title></circle>
+<path d="M146 620.00 L220 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="220" cy="620.00" r="3.1" fill="#782D9D"><title>Full k=3, missing_rate=0</title></circle>
+<path d="M220 620.00 L294 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="294" cy="620.00" r="3.1" fill="#782D9D"><title>Full k=4, missing_rate=0</title></circle>
+<path d="M294 620.00 L368 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="368" cy="620.00" r="3.1" fill="#782D9D"><title>Full k=5, missing_rate=0</title></circle>
+<text x="17" y="682" font-weight="bold">False positives</text>
+<path stroke="#D9E2EC" d="M72 810h296"/><text x="65" y="814" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M72 757h296"/><text x="65" y="761" text-anchor="end">593</text>
+<path stroke="#D9E2EC" d="M72 704h296"/><text x="65" y="708" text-anchor="end">1.19e+03</text>
+<text x="72" y="831" text-anchor="middle">1</text>
+<text x="146" y="831" text-anchor="middle">2</text>
+<text x="220" y="831" text-anchor="middle">3</text>
+<text x="294" y="831" text-anchor="middle">4</text>
+<text x="368" y="831" text-anchor="middle">5</text>
+<circle cx="72" cy="796.02" r="3.1" fill="#DB510D"><title>Ordinary k=1, fp=156.4</title></circle>
+<path d="M72 796.02 L146 798.52" stroke="#DB510D" stroke-width="2"/>
+<circle cx="146" cy="798.52" r="3.1" fill="#DB510D"><title>Ordinary k=2, fp=128.44</title></circle>
+<path d="M146 798.52 L220 800.68" stroke="#DB510D" stroke-width="2"/>
+<circle cx="220" cy="800.68" r="3.1" fill="#DB510D"><title>Ordinary k=3, fp=104.25</title></circle>
+<path d="M220 800.68 L294 802.67" stroke="#DB510D" stroke-width="2"/>
+<circle cx="294" cy="802.67" r="3.1" fill="#DB510D"><title>Ordinary k=4, fp=81.96</title></circle>
+<path d="M294 802.67 L368 804.66" stroke="#DB510D" stroke-width="2"/>
+<circle cx="368" cy="804.66" r="3.1" fill="#DB510D"><title>Ordinary k=5, fp=59.7</title></circle>
+<circle cx="72" cy="806.05" r="3.1" fill="#137C6A"><title>Role-aware k=1, fp=44.22</title></circle>
+<path d="M72 806.05 L146 809.16" stroke="#137C6A" stroke-width="2"/>
+<circle cx="146" cy="809.16" r="3.1" fill="#137C6A"><title>Role-aware k=2, fp=9.44</title></circle>
+<path d="M146 809.16 L220 809.89" stroke="#137C6A" stroke-width="2"/>
+<circle cx="220" cy="809.89" r="3.1" fill="#137C6A"><title>Role-aware k=3, fp=1.22</title></circle>
+<path d="M220 809.89 L294 809.91" stroke="#137C6A" stroke-width="2"/>
+<circle cx="294" cy="809.91" r="3.1" fill="#137C6A"><title>Role-aware k=4, fp=1.02</title></circle>
+<path d="M294 809.91 L368 809.94" stroke="#137C6A" stroke-width="2"/>
+<circle cx="368" cy="809.94" r="3.1" fill="#137C6A"><title>Role-aware k=5, fp=0.7</title></circle>
+<circle cx="72" cy="805.78" r="3.1" fill="#782D9D"><title>Full k=1, fp=47.26</title></circle>
+<path d="M72 805.78 L146 809.06" stroke="#782D9D" stroke-width="2"/>
+<circle cx="146" cy="809.06" r="3.1" fill="#782D9D"><title>Full k=2, fp=10.48</title></circle>
+<path d="M146 809.06 L220 809.77" stroke="#782D9D" stroke-width="2"/>
+<circle cx="220" cy="809.77" r="3.1" fill="#782D9D"><title>Full k=3, fp=2.54</title></circle>
+<path d="M220 809.77 L294 809.96" stroke="#782D9D" stroke-width="2"/>
+<circle cx="294" cy="809.96" r="3.1" fill="#782D9D"><title>Full k=4, fp=0.46</title></circle>
+<path d="M294 809.96 L368 809.98" stroke="#782D9D" stroke-width="2"/>
+<circle cx="368" cy="809.98" r="3.1" fill="#782D9D"><title>Full k=5, fp=0.2</title></circle>
+<text x="17" y="872" font-weight="bold">False negatives</text>
+<path stroke="#D9E2EC" d="M72 1000h296"/><text x="65" y="1004" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M72 947h296"/><text x="65" y="951" text-anchor="end">4.12</text>
+<path stroke="#D9E2EC" d="M72 894h296"/><text x="65" y="898" text-anchor="end">8.24</text>
+<text x="72" y="1021" text-anchor="middle">1</text>
+<text x="146" y="1021" text-anchor="middle">2</text>
+<text x="220" y="1021" text-anchor="middle">3</text>
+<text x="294" y="1021" text-anchor="middle">4</text>
+<text x="368" y="1021" text-anchor="middle">5</text>
+<circle cx="72" cy="1000.00" r="3.1" fill="#DB510D"><title>Ordinary k=1, fn=0</title></circle>
+<path d="M72 1000.00 L146 1000.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="146" cy="1000.00" r="3.1" fill="#DB510D"><title>Ordinary k=2, fn=0</title></circle>
+<path d="M146 1000.00 L220 1000.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="220" cy="1000.00" r="3.1" fill="#DB510D"><title>Ordinary k=3, fn=0</title></circle>
+<path d="M220 1000.00 L294 1000.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="294" cy="1000.00" r="3.1" fill="#DB510D"><title>Ordinary k=4, fn=0</title></circle>
+<path d="M294 1000.00 L368 1000.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="368" cy="1000.00" r="3.1" fill="#DB510D"><title>Ordinary k=5, fn=0</title></circle>
+<circle cx="72" cy="992.80" r="3.1" fill="#137C6A"><title>Role-aware k=1, fn=0.56</title></circle>
+<path d="M72 992.80 L146 990.48" stroke="#137C6A" stroke-width="2"/>
+<circle cx="146" cy="990.48" r="3.1" fill="#137C6A"><title>Role-aware k=2, fn=0.74</title></circle>
+<path d="M146 990.48 L220 990.35" stroke="#137C6A" stroke-width="2"/>
+<circle cx="220" cy="990.35" r="3.1" fill="#137C6A"><title>Role-aware k=3, fn=0.75</title></circle>
+<path d="M220 990.35 L294 991.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="294" cy="991.00" r="3.1" fill="#137C6A"><title>Role-aware k=4, fn=0.7</title></circle>
+<path d="M294 991.00 L368 991.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="368" cy="991.00" r="3.1" fill="#137C6A"><title>Role-aware k=5, fn=0.7</title></circle>
+<circle cx="72" cy="988.42" r="3.1" fill="#782D9D"><title>Full k=1, fn=0.9</title></circle>
+<path d="M72 988.42 L146 986.24" stroke="#782D9D" stroke-width="2"/>
+<circle cx="146" cy="986.24" r="3.1" fill="#782D9D"><title>Full k=2, fn=1.07</title></circle>
+<path d="M146 986.24 L220 988.17" stroke="#782D9D" stroke-width="2"/>
+<circle cx="220" cy="988.17" r="3.1" fill="#782D9D"><title>Full k=3, fn=0.92</title></circle>
+<path d="M220 988.17 L294 990.22" stroke="#782D9D" stroke-width="2"/>
+<circle cx="294" cy="990.22" r="3.1" fill="#782D9D"><title>Full k=4, fn=0.76</title></circle>
+<path d="M294 990.22 L368 989.71" stroke="#782D9D" stroke-width="2"/>
+<circle cx="368" cy="989.71" r="3.1" fill="#782D9D"><title>Full k=5, fn=0.8</title></circle>
+<text x="17" y="1062" font-weight="bold">False discovery proportion</text>
+<path stroke="#D9E2EC" d="M72 1190h296"/><text x="65" y="1194" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M72 1137h296"/><text x="65" y="1141" text-anchor="end">0.408</text>
+<path stroke="#D9E2EC" d="M72 1084h296"/><text x="65" y="1088" text-anchor="end">0.816</text>
+<text x="72" y="1211" text-anchor="middle">1</text>
+<text x="146" y="1211" text-anchor="middle">2</text>
+<text x="220" y="1211" text-anchor="middle">3</text>
+<text x="294" y="1211" text-anchor="middle">4</text>
+<text x="368" y="1211" text-anchor="middle">5</text>
+<circle cx="72" cy="1084.00" r="3.1" fill="#DB510D"><title>Ordinary k=1, fdp=0.815953</title></circle>
+<path d="M72 1084.00 L146 1098.31" stroke="#DB510D" stroke-width="2"/>
+<circle cx="146" cy="1098.31" r="3.1" fill="#DB510D"><title>Ordinary k=2, fdp=0.705791</title></circle>
+<path d="M146 1098.31 L220 1110.45" stroke="#DB510D" stroke-width="2"/>
+<circle cx="220" cy="1110.45" r="3.1" fill="#DB510D"><title>Ordinary k=3, fdp=0.612321</title></circle>
+<path d="M220 1110.45 L294 1121.36" stroke="#DB510D" stroke-width="2"/>
+<circle cx="294" cy="1121.36" r="3.1" fill="#DB510D"><title>Ordinary k=4, fdp=0.528351</title></circle>
+<path d="M294 1121.36 L368 1131.97" stroke="#DB510D" stroke-width="2"/>
+<circle cx="368" cy="1131.97" r="3.1" fill="#DB510D"><title>Ordinary k=5, fdp=0.446688</title></circle>
+<circle cx="72" cy="1152.44" r="3.1" fill="#137C6A"><title>Role-aware k=1, fdp=0.289132</title></circle>
+<path d="M72 1152.44 L146 1175.37" stroke="#137C6A" stroke-width="2"/>
+<circle cx="146" cy="1175.37" r="3.1" fill="#137C6A"><title>Role-aware k=2, fdp=0.11264</title></circle>
+<path d="M146 1175.37 L220 1181.41" stroke="#137C6A" stroke-width="2"/>
+<circle cx="220" cy="1181.41" r="3.1" fill="#137C6A"><title>Role-aware k=3, fdp=0.0661257</title></circle>
+<path d="M220 1181.41 L294 1182.42" stroke="#137C6A" stroke-width="2"/>
+<circle cx="294" cy="1182.42" r="3.1" fill="#137C6A"><title>Role-aware k=4, fdp=0.0583502</title></circle>
+<path d="M294 1182.42 L368 1183.95" stroke="#137C6A" stroke-width="2"/>
+<circle cx="368" cy="1183.95" r="3.1" fill="#137C6A"><title>Role-aware k=5, fdp=0.0465909</title></circle>
+<circle cx="72" cy="1150.31" r="3.1" fill="#782D9D"><title>Full k=1, fdp=0.305542</title></circle>
+<path d="M72 1150.31 L146 1175.28" stroke="#782D9D" stroke-width="2"/>
+<circle cx="146" cy="1175.28" r="3.1" fill="#782D9D"><title>Full k=2, fdp=0.113335</title></circle>
+<path d="M146 1175.28 L220 1182.11" stroke="#782D9D" stroke-width="2"/>
+<circle cx="220" cy="1182.11" r="3.1" fill="#782D9D"><title>Full k=3, fdp=0.0607598</title></circle>
+<path d="M220 1182.11 L294 1185.20" stroke="#782D9D" stroke-width="2"/>
+<circle cx="294" cy="1185.20" r="3.1" fill="#782D9D"><title>Full k=4, fdp=0.036987</title></circle>
+<path d="M294 1185.20 L368 1187.83" stroke="#782D9D" stroke-width="2"/>
+<circle cx="368" cy="1187.83" r="3.1" fill="#782D9D"><title>Full k=5, fdp=0.0166667</title></circle>
+<text x="17" y="1252" font-weight="bold">Hidden path sparsity (%)</text>
+<path stroke="#D9E2EC" d="M72 1380h296"/><text x="65" y="1384" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M72 1327h296"/><text x="65" y="1331" text-anchor="end">49.8</text>
+<path stroke="#D9E2EC" d="M72 1274h296"/><text x="65" y="1278" text-anchor="end">99.6</text>
+<text x="72" y="1401" text-anchor="middle">1</text>
+<text x="146" y="1401" text-anchor="middle">2</text>
+<text x="220" y="1401" text-anchor="middle">3</text>
+<text x="294" y="1401" text-anchor="middle">4</text>
+<text x="368" y="1401" text-anchor="middle">5</text>
+<circle cx="72" cy="1380.00" r="3.1" fill="#195DA7"><title>Dense k=1, path_sparsity_pct=0</title></circle>
+<path d="M72 1380.00 L146 1380.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="146" cy="1380.00" r="3.1" fill="#195DA7"><title>Dense k=2, path_sparsity_pct=0</title></circle>
+<path d="M146 1380.00 L220 1380.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="220" cy="1380.00" r="3.1" fill="#195DA7"><title>Dense k=3, path_sparsity_pct=0</title></circle>
+<path d="M220 1380.00 L294 1380.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="294" cy="1380.00" r="3.1" fill="#195DA7"><title>Dense k=4, path_sparsity_pct=0</title></circle>
+<path d="M294 1380.00 L368 1380.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="368" cy="1380.00" r="3.1" fill="#195DA7"><title>Dense k=5, path_sparsity_pct=0</title></circle>
+<circle cx="72" cy="1287.45" r="3.1" fill="#DB510D"><title>Ordinary k=1, path_sparsity_pct=86.9691</title></circle>
+<path d="M72 1287.45 L146 1291.31" stroke="#DB510D" stroke-width="2"/>
+<circle cx="146" cy="1291.31" r="3.1" fill="#DB510D"><title>Ordinary k=2, path_sparsity_pct=83.3436</title></circle>
+<path d="M146 1291.31 L220 1294.58" stroke="#DB510D" stroke-width="2"/>
+<circle cx="220" cy="1294.58" r="3.1" fill="#DB510D"><title>Ordinary k=3, path_sparsity_pct=80.2698</title></circle>
+<path d="M220 1294.58 L294 1296.77" stroke="#DB510D" stroke-width="2"/>
+<circle cx="294" cy="1296.77" r="3.1" fill="#DB510D"><title>Ordinary k=4, path_sparsity_pct=78.2125</title></circle>
+<path d="M294 1296.77 L368 1297.95" stroke="#DB510D" stroke-width="2"/>
+<circle cx="368" cy="1297.95" r="3.1" fill="#DB510D"><title>Ordinary k=5, path_sparsity_pct=77.0987</title></circle>
+<circle cx="72" cy="1282.65" r="3.1" fill="#137C6A"><title>Role-aware k=1, path_sparsity_pct=91.4757</title></circle>
+<path d="M72 1282.65 L146 1284.07" stroke="#137C6A" stroke-width="2"/>
+<circle cx="146" cy="1284.07" r="3.1" fill="#137C6A"><title>Role-aware k=2, path_sparsity_pct=90.1473</title></circle>
+<path d="M146 1284.07 L220 1284.66" stroke="#137C6A" stroke-width="2"/>
+<circle cx="220" cy="1284.66" r="3.1" fill="#137C6A"><title>Role-aware k=3, path_sparsity_pct=89.5903</title></circle>
+<path d="M220 1284.66 L294 1285.18" stroke="#137C6A" stroke-width="2"/>
+<circle cx="294" cy="1285.18" r="3.1" fill="#137C6A"><title>Role-aware k=4, path_sparsity_pct=89.1033</title></circle>
+<path d="M294 1285.18 L368 1285.79" stroke="#137C6A" stroke-width="2"/>
+<circle cx="368" cy="1285.79" r="3.1" fill="#137C6A"><title>Role-aware k=5, path_sparsity_pct=88.5293</title></circle>
+<circle cx="72" cy="1282.82" r="3.1" fill="#782D9D"><title>Full k=1, path_sparsity_pct=91.3195</title></circle>
+<path d="M72 1282.82 L146 1283.56" stroke="#782D9D" stroke-width="2"/>
+<circle cx="146" cy="1283.56" r="3.1" fill="#782D9D"><title>Full k=2, path_sparsity_pct=90.6242</title></circle>
+<path d="M146 1283.56 L220 1283.75" stroke="#782D9D" stroke-width="2"/>
+<circle cx="220" cy="1283.75" r="3.1" fill="#782D9D"><title>Full k=3, path_sparsity_pct=90.4443</title></circle>
+<path d="M220 1283.75 L294 1283.71" stroke="#782D9D" stroke-width="2"/>
+<circle cx="294" cy="1283.71" r="3.1" fill="#782D9D"><title>Full k=4, path_sparsity_pct=90.4881</title></circle>
+<path d="M294 1283.71 L368 1283.38" stroke="#782D9D" stroke-width="2"/>
+<circle cx="368" cy="1283.38" r="3.1" fill="#782D9D"><title>Full k=5, path_sparsity_pct=90.7913</title></circle>
+<text x="17" y="1442" font-weight="bold">Wall time (s)</text>
+<path stroke="#D9E2EC" d="M72 1570h296"/><text x="65" y="1574" text-anchor="end">55</text>
+<path stroke="#D9E2EC" d="M72 1517h296"/><text x="65" y="1521" text-anchor="end">1.42e+03</text>
+<path stroke="#D9E2EC" d="M72 1464h296"/><text x="65" y="1468" text-anchor="end">2.78e+03</text>
+<text x="72" y="1591" text-anchor="middle">1</text>
+<text x="146" y="1591" text-anchor="middle">2</text>
+<text x="220" y="1591" text-anchor="middle">3</text>
+<text x="294" y="1591" text-anchor="middle">4</text>
+<text x="368" y="1591" text-anchor="middle">5</text>
+<circle cx="72" cy="1570.00" r="3.1" fill="#195DA7"><title>Dense k=1, wall_s=55.0306</title></circle>
+<path d="M72 1570.00 L146 1567.86" stroke="#195DA7" stroke-width="2"/>
+<circle cx="146" cy="1567.86" r="3.1" fill="#195DA7"><title>Dense k=2, wall_s=110.061</title></circle>
+<path d="M146 1567.86 L220 1565.72" stroke="#195DA7" stroke-width="2"/>
+<circle cx="220" cy="1565.72" r="3.1" fill="#195DA7"><title>Dense k=3, wall_s=165.092</title></circle>
+<path d="M220 1565.72 L294 1563.58" stroke="#195DA7" stroke-width="2"/>
+<circle cx="294" cy="1563.58" r="3.1" fill="#195DA7"><title>Dense k=4, wall_s=220.122</title></circle>
+<path d="M294 1563.58 L368 1561.44" stroke="#195DA7" stroke-width="2"/>
+<circle cx="368" cy="1561.44" r="3.1" fill="#195DA7"><title>Dense k=5, wall_s=275.153</title></circle>
+<circle cx="72" cy="1569.15" r="3.1" fill="#DB510D"><title>Ordinary k=1, wall_s=76.9311</title></circle>
+<path d="M72 1569.15 L146 1566.16" stroke="#DB510D" stroke-width="2"/>
+<circle cx="146" cy="1566.16" r="3.1" fill="#DB510D"><title>Ordinary k=2, wall_s=153.862</title></circle>
+<path d="M146 1566.16 L220 1563.16" stroke="#DB510D" stroke-width="2"/>
+<circle cx="220" cy="1563.16" r="3.1" fill="#DB510D"><title>Ordinary k=3, wall_s=230.793</title></circle>
+<path d="M220 1563.16 L294 1560.17" stroke="#DB510D" stroke-width="2"/>
+<circle cx="294" cy="1560.17" r="3.1" fill="#DB510D"><title>Ordinary k=4, wall_s=307.724</title></circle>
+<path d="M294 1560.17 L368 1557.18" stroke="#DB510D" stroke-width="2"/>
+<circle cx="368" cy="1557.18" r="3.1" fill="#DB510D"><title>Ordinary k=5, wall_s=384.655</title></circle>
+<circle cx="72" cy="1569.08" r="3.1" fill="#137C6A"><title>Role-aware k=1, wall_s=78.7564</title></circle>
+<path d="M72 1569.08 L146 1566.01" stroke="#137C6A" stroke-width="2"/>
+<circle cx="146" cy="1566.01" r="3.1" fill="#137C6A"><title>Role-aware k=2, wall_s=157.513</title></circle>
+<path d="M146 1566.01 L220 1562.95" stroke="#137C6A" stroke-width="2"/>
+<circle cx="220" cy="1562.95" r="3.1" fill="#137C6A"><title>Role-aware k=3, wall_s=236.269</title></circle>
+<path d="M220 1562.95 L294 1559.89" stroke="#137C6A" stroke-width="2"/>
+<circle cx="294" cy="1559.89" r="3.1" fill="#137C6A"><title>Role-aware k=4, wall_s=315.025</title></circle>
+<path d="M294 1559.89 L368 1556.82" stroke="#137C6A" stroke-width="2"/>
+<circle cx="368" cy="1556.82" r="3.1" fill="#137C6A"><title>Role-aware k=5, wall_s=393.782</title></circle>
+<circle cx="72" cy="1569.16" r="3.1" fill="#782D9D"><title>Full k=1, wall_s=76.7387</title></circle>
+<path d="M72 1569.16 L146 1566.17" stroke="#782D9D" stroke-width="2"/>
+<circle cx="146" cy="1566.17" r="3.1" fill="#782D9D"><title>Full k=2, wall_s=153.477</title></circle>
+<path d="M146 1566.17 L220 1563.18" stroke="#782D9D" stroke-width="2"/>
+<circle cx="220" cy="1563.18" r="3.1" fill="#782D9D"><title>Full k=3, wall_s=230.216</title></circle>
+<path d="M220 1563.18 L294 1560.20" stroke="#782D9D" stroke-width="2"/>
+<circle cx="294" cy="1560.20" r="3.1" fill="#782D9D"><title>Full k=4, wall_s=306.955</title></circle>
+<path d="M294 1560.20 L368 1557.21" stroke="#782D9D" stroke-width="2"/>
+<circle cx="368" cy="1557.21" r="3.1" fill="#782D9D"><title>Full k=5, wall_s=383.693</title></circle>
+<text x="417" y="30" font-size="18" font-weight="bold">Full | frequency, correlation</text>
+<circle cx="422" cy="51" r="4" fill="#195DA7"/><text x="431" y="55">Full</text>
+<circle cx="547" cy="51" r="4" fill="#DB510D"/><text x="556" y="55">ω=2</text>
+<circle cx="672" cy="51" r="4" fill="#137C6A"/><text x="681" y="55">ρ=0.25</text>
+<circle cx="422" cy="73" r="4" fill="#782D9D"/><text x="431" y="77">ρ=0.5</text>
+<circle cx="547" cy="73" r="4" fill="#925916"/><text x="556" y="77">ρ=0.75</text>
+<text x="417" y="112" font-weight="bold">Signal R²</text>
+<path stroke="#D9E2EC" d="M472 240h296"/><text x="465" y="244" text-anchor="end">-0.378</text>
+<path stroke="#D9E2EC" d="M472 187h296"/><text x="465" y="191" text-anchor="end">0.16</text>
+<path stroke="#D9E2EC" d="M472 134h296"/><text x="465" y="138" text-anchor="end">0.698</text>
+<text x="472" y="261" text-anchor="middle">1</text>
+<text x="546" y="261" text-anchor="middle">2</text>
+<text x="620" y="261" text-anchor="middle">3</text>
+<text x="694" y="261" text-anchor="middle">4</text>
+<text x="768" y="261" text-anchor="middle">5</text>
+<circle cx="472" cy="166.51" r="3.1" fill="#195DA7"><title>Full k=1, r2=0.367939</title></circle>
+<path d="M472 166.51 L546 146.65" stroke="#195DA7" stroke-width="2"/>
+<circle cx="546" cy="146.65" r="3.1" fill="#195DA7"><title>Full k=2, r2=0.569507</title></circle>
+<path d="M546 146.65 L620 140.99" stroke="#195DA7" stroke-width="2"/>
+<circle cx="620" cy="140.99" r="3.1" fill="#195DA7"><title>Full k=3, r2=0.626995</title></circle>
+<path d="M620 140.99 L694 138.50" stroke="#195DA7" stroke-width="2"/>
+<circle cx="694" cy="138.50" r="3.1" fill="#195DA7"><title>Full k=4, r2=0.652227</title></circle>
+<path d="M694 138.50 L768 137.73" stroke="#195DA7" stroke-width="2"/>
+<circle cx="768" cy="137.73" r="3.1" fill="#195DA7"><title>Full k=5, r2=0.660128</title></circle>
+<circle cx="472" cy="220.43" r="3.1" fill="#DB510D"><title>ω=2 k=1, r2=-0.179311</title></circle>
+<path d="M472 220.43 L546 205.14" stroke="#DB510D" stroke-width="2"/>
+<circle cx="546" cy="205.14" r="3.1" fill="#DB510D"><title>ω=2 k=2, r2=-0.0241718</title></circle>
+<path d="M546 205.14 L620 199.38" stroke="#DB510D" stroke-width="2"/>
+<circle cx="620" cy="199.38" r="3.1" fill="#DB510D"><title>ω=2 k=3, r2=0.0342757</title></circle>
+<path d="M620 199.38 L694 196.07" stroke="#DB510D" stroke-width="2"/>
+<circle cx="694" cy="196.07" r="3.1" fill="#DB510D"><title>ω=2 k=4, r2=0.0678695</title></circle>
+<path d="M694 196.07 L768 193.51" stroke="#DB510D" stroke-width="2"/>
+<circle cx="768" cy="193.51" r="3.1" fill="#DB510D"><title>ω=2 k=5, r2=0.0938914</title></circle>
+<circle cx="472" cy="156.33" r="3.1" fill="#137C6A"><title>ρ=0.25 k=1, r2=0.471275</title></circle>
+<path d="M472 156.33 L546 139.33" stroke="#137C6A" stroke-width="2"/>
+<circle cx="546" cy="139.33" r="3.1" fill="#137C6A"><title>ρ=0.25 k=2, r2=0.643847</title></circle>
+<path d="M546 139.33 L620 136.20" stroke="#137C6A" stroke-width="2"/>
+<circle cx="620" cy="136.20" r="3.1" fill="#137C6A"><title>ρ=0.25 k=3, r2=0.675607</title></circle>
+<path d="M620 136.20 L694 135.24" stroke="#137C6A" stroke-width="2"/>
+<circle cx="694" cy="135.24" r="3.1" fill="#137C6A"><title>ρ=0.25 k=4, r2=0.685363</title></circle>
+<path d="M694 135.24 L768 134.68" stroke="#137C6A" stroke-width="2"/>
+<circle cx="768" cy="134.68" r="3.1" fill="#137C6A"><title>ρ=0.25 k=5, r2=0.691011</title></circle>
+<circle cx="472" cy="153.03" r="3.1" fill="#782D9D"><title>ρ=0.5 k=1, r2=0.504796</title></circle>
+<path d="M472 153.03 L546 141.08" stroke="#782D9D" stroke-width="2"/>
+<circle cx="546" cy="141.08" r="3.1" fill="#782D9D"><title>ρ=0.5 k=2, r2=0.626128</title></circle>
+<path d="M546 141.08 L620 136.71" stroke="#782D9D" stroke-width="2"/>
+<circle cx="620" cy="136.71" r="3.1" fill="#782D9D"><title>ρ=0.5 k=3, r2=0.670437</title></circle>
+<path d="M620 136.71 L694 134.90" stroke="#782D9D" stroke-width="2"/>
+<circle cx="694" cy="134.90" r="3.1" fill="#782D9D"><title>ρ=0.5 k=4, r2=0.688839</title></circle>
+<path d="M694 134.90 L768 134.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="768" cy="134.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=5, r2=0.697951</title></circle>
+<circle cx="472" cy="147.26" r="3.1" fill="#925916"><title>ρ=0.75 k=1, r2=0.563402</title></circle>
+<path d="M472 147.26 L546 139.93" stroke="#925916" stroke-width="2"/>
+<circle cx="546" cy="139.93" r="3.1" fill="#925916"><title>ρ=0.75 k=2, r2=0.637756</title></circle>
+<path d="M546 139.93 L620 138.05" stroke="#925916" stroke-width="2"/>
+<circle cx="620" cy="138.05" r="3.1" fill="#925916"><title>ρ=0.75 k=3, r2=0.656824</title></circle>
+<path d="M620 138.05 L694 136.80" stroke="#925916" stroke-width="2"/>
+<circle cx="694" cy="136.80" r="3.1" fill="#925916"><title>ρ=0.75 k=4, r2=0.669566</title></circle>
+<path d="M694 136.80 L768 135.86" stroke="#925916" stroke-width="2"/>
+<circle cx="768" cy="135.86" r="3.1" fill="#925916"><title>ρ=0.75 k=5, r2=0.679087</title></circle>
+<text x="417" y="302" font-weight="bold">Failure rate</text>
+<path stroke="#D9E2EC" d="M472 430h296"/><text x="465" y="434" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M472 377h296"/><text x="465" y="381" text-anchor="end">0.5</text>
+<path stroke="#D9E2EC" d="M472 324h296"/><text x="465" y="328" text-anchor="end">1</text>
+<text x="472" y="451" text-anchor="middle">1</text>
+<text x="546" y="451" text-anchor="middle">2</text>
+<text x="620" y="451" text-anchor="middle">3</text>
+<text x="694" y="451" text-anchor="middle">4</text>
+<text x="768" y="451" text-anchor="middle">5</text>
+<circle cx="472" cy="402.44" r="3.1" fill="#195DA7"><title>Full k=1, failure_rate=0.26</title></circle>
+<path d="M472 402.44 L546 422.58" stroke="#195DA7" stroke-width="2"/>
+<circle cx="546" cy="422.58" r="3.1" fill="#195DA7"><title>Full k=2, failure_rate=0.07</title></circle>
+<path d="M546 422.58 L620 427.88" stroke="#195DA7" stroke-width="2"/>
+<circle cx="620" cy="427.88" r="3.1" fill="#195DA7"><title>Full k=3, failure_rate=0.02</title></circle>
+<path d="M620 427.88 L694 430.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="694" cy="430.00" r="3.1" fill="#195DA7"><title>Full k=4, failure_rate=0</title></circle>
+<path d="M694 430.00 L768 430.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="768" cy="430.00" r="3.1" fill="#195DA7"><title>Full k=5, failure_rate=0</title></circle>
+<circle cx="472" cy="334.60" r="3.1" fill="#DB510D"><title>ω=2 k=1, failure_rate=0.9</title></circle>
+<path d="M472 334.60 L546 344.14" stroke="#DB510D" stroke-width="2"/>
+<circle cx="546" cy="344.14" r="3.1" fill="#DB510D"><title>ω=2 k=2, failure_rate=0.81</title></circle>
+<path d="M546 344.14 L620 352.62" stroke="#DB510D" stroke-width="2"/>
+<circle cx="620" cy="352.62" r="3.1" fill="#DB510D"><title>ω=2 k=3, failure_rate=0.73</title></circle>
+<path d="M620 352.62 L694 360.04" stroke="#DB510D" stroke-width="2"/>
+<circle cx="694" cy="360.04" r="3.1" fill="#DB510D"><title>ω=2 k=4, failure_rate=0.66</title></circle>
+<path d="M694 360.04 L768 366.40" stroke="#DB510D" stroke-width="2"/>
+<circle cx="768" cy="366.40" r="3.1" fill="#DB510D"><title>ω=2 k=5, failure_rate=0.6</title></circle>
+<circle cx="472" cy="413.04" r="3.1" fill="#137C6A"><title>ρ=0.25 k=1, failure_rate=0.16</title></circle>
+<path d="M472 413.04 L546 427.88" stroke="#137C6A" stroke-width="2"/>
+<circle cx="546" cy="427.88" r="3.1" fill="#137C6A"><title>ρ=0.25 k=2, failure_rate=0.02</title></circle>
+<path d="M546 427.88 L620 430.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="620" cy="430.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=3, failure_rate=0</title></circle>
+<path d="M620 430.00 L694 430.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="694" cy="430.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=4, failure_rate=0</title></circle>
+<path d="M694 430.00 L768 430.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="768" cy="430.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=5, failure_rate=0</title></circle>
+<circle cx="472" cy="417.28" r="3.1" fill="#782D9D"><title>ρ=0.5 k=1, failure_rate=0.12</title></circle>
+<path d="M472 417.28 L546 427.88" stroke="#782D9D" stroke-width="2"/>
+<circle cx="546" cy="427.88" r="3.1" fill="#782D9D"><title>ρ=0.5 k=2, failure_rate=0.02</title></circle>
+<path d="M546 427.88 L620 430.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="620" cy="430.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=3, failure_rate=0</title></circle>
+<path d="M620 430.00 L694 430.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="694" cy="430.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=4, failure_rate=0</title></circle>
+<path d="M694 430.00 L768 430.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="768" cy="430.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=5, failure_rate=0</title></circle>
+<circle cx="472" cy="423.64" r="3.1" fill="#925916"><title>ρ=0.75 k=1, failure_rate=0.06</title></circle>
+<path d="M472 423.64 L546 430.00" stroke="#925916" stroke-width="2"/>
+<circle cx="546" cy="430.00" r="3.1" fill="#925916"><title>ρ=0.75 k=2, failure_rate=0</title></circle>
+<path d="M546 430.00 L620 430.00" stroke="#925916" stroke-width="2"/>
+<circle cx="620" cy="430.00" r="3.1" fill="#925916"><title>ρ=0.75 k=3, failure_rate=0</title></circle>
+<path d="M620 430.00 L694 430.00" stroke="#925916" stroke-width="2"/>
+<circle cx="694" cy="430.00" r="3.1" fill="#925916"><title>ρ=0.75 k=4, failure_rate=0</title></circle>
+<path d="M694 430.00 L768 430.00" stroke="#925916" stroke-width="2"/>
+<circle cx="768" cy="430.00" r="3.1" fill="#925916"><title>ρ=0.75 k=5, failure_rate=0</title></circle>
+<text x="417" y="492" font-weight="bold">Missing rate</text>
+<path stroke="#D9E2EC" d="M472 620h296"/><text x="465" y="624" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M472 567h296"/><text x="465" y="571" text-anchor="end">0.5</text>
+<path stroke="#D9E2EC" d="M472 514h296"/><text x="465" y="518" text-anchor="end">1</text>
+<text x="472" y="641" text-anchor="middle">1</text>
+<text x="546" y="641" text-anchor="middle">2</text>
+<text x="620" y="641" text-anchor="middle">3</text>
+<text x="694" y="641" text-anchor="middle">4</text>
+<text x="768" y="641" text-anchor="middle">5</text>
+<circle cx="472" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=1, missing_rate=0</title></circle>
+<path d="M472 620.00 L546 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="546" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=2, missing_rate=0</title></circle>
+<path d="M546 620.00 L620 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="620" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=3, missing_rate=0</title></circle>
+<path d="M620 620.00 L694 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="694" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=4, missing_rate=0</title></circle>
+<path d="M694 620.00 L768 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="768" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=5, missing_rate=0</title></circle>
+<circle cx="472" cy="620.00" r="3.1" fill="#DB510D"><title>ω=2 k=1, missing_rate=0</title></circle>
+<path d="M472 620.00 L546 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="546" cy="620.00" r="3.1" fill="#DB510D"><title>ω=2 k=2, missing_rate=0</title></circle>
+<path d="M546 620.00 L620 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="620" cy="620.00" r="3.1" fill="#DB510D"><title>ω=2 k=3, missing_rate=0</title></circle>
+<path d="M620 620.00 L694 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="694" cy="620.00" r="3.1" fill="#DB510D"><title>ω=2 k=4, missing_rate=0</title></circle>
+<path d="M694 620.00 L768 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="768" cy="620.00" r="3.1" fill="#DB510D"><title>ω=2 k=5, missing_rate=0</title></circle>
+<circle cx="472" cy="620.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=1, missing_rate=0</title></circle>
+<path d="M472 620.00 L546 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="546" cy="620.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=2, missing_rate=0</title></circle>
+<path d="M546 620.00 L620 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="620" cy="620.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=3, missing_rate=0</title></circle>
+<path d="M620 620.00 L694 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="694" cy="620.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=4, missing_rate=0</title></circle>
+<path d="M694 620.00 L768 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="768" cy="620.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=5, missing_rate=0</title></circle>
+<circle cx="472" cy="620.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=1, missing_rate=0</title></circle>
+<path d="M472 620.00 L546 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="546" cy="620.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=2, missing_rate=0</title></circle>
+<path d="M546 620.00 L620 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="620" cy="620.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=3, missing_rate=0</title></circle>
+<path d="M620 620.00 L694 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="694" cy="620.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=4, missing_rate=0</title></circle>
+<path d="M694 620.00 L768 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="768" cy="620.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=5, missing_rate=0</title></circle>
+<circle cx="472" cy="620.00" r="3.1" fill="#925916"><title>ρ=0.75 k=1, missing_rate=0</title></circle>
+<path d="M472 620.00 L546 620.00" stroke="#925916" stroke-width="2"/>
+<circle cx="546" cy="620.00" r="3.1" fill="#925916"><title>ρ=0.75 k=2, missing_rate=0</title></circle>
+<path d="M546 620.00 L620 620.00" stroke="#925916" stroke-width="2"/>
+<circle cx="620" cy="620.00" r="3.1" fill="#925916"><title>ρ=0.75 k=3, missing_rate=0</title></circle>
+<path d="M620 620.00 L694 620.00" stroke="#925916" stroke-width="2"/>
+<circle cx="694" cy="620.00" r="3.1" fill="#925916"><title>ρ=0.75 k=4, missing_rate=0</title></circle>
+<path d="M694 620.00 L768 620.00" stroke="#925916" stroke-width="2"/>
+<circle cx="768" cy="620.00" r="3.1" fill="#925916"><title>ρ=0.75 k=5, missing_rate=0</title></circle>
+<text x="417" y="682" font-weight="bold">False positives</text>
+<path stroke="#D9E2EC" d="M472 810h296"/><text x="465" y="814" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M472 757h296"/><text x="465" y="761" text-anchor="end">593</text>
+<path stroke="#D9E2EC" d="M472 704h296"/><text x="465" y="708" text-anchor="end">1.19e+03</text>
+<text x="472" y="831" text-anchor="middle">1</text>
+<text x="546" y="831" text-anchor="middle">2</text>
+<text x="620" y="831" text-anchor="middle">3</text>
+<text x="694" y="831" text-anchor="middle">4</text>
+<text x="768" y="831" text-anchor="middle">5</text>
+<circle cx="472" cy="805.78" r="3.1" fill="#195DA7"><title>Full k=1, fp=47.26</title></circle>
+<path d="M472 805.78 L546 809.06" stroke="#195DA7" stroke-width="2"/>
+<circle cx="546" cy="809.06" r="3.1" fill="#195DA7"><title>Full k=2, fp=10.48</title></circle>
+<path d="M546 809.06 L620 809.77" stroke="#195DA7" stroke-width="2"/>
+<circle cx="620" cy="809.77" r="3.1" fill="#195DA7"><title>Full k=3, fp=2.54</title></circle>
+<path d="M620 809.77 L694 809.96" stroke="#195DA7" stroke-width="2"/>
+<circle cx="694" cy="809.96" r="3.1" fill="#195DA7"><title>Full k=4, fp=0.46</title></circle>
+<path d="M694 809.96 L768 809.98" stroke="#195DA7" stroke-width="2"/>
+<circle cx="768" cy="809.98" r="3.1" fill="#195DA7"><title>Full k=5, fp=0.2</title></circle>
+<circle cx="472" cy="801.59" r="3.1" fill="#DB510D"><title>ω=2 k=1, fp=94.06</title></circle>
+<path d="M472 801.59 L546 804.89" stroke="#DB510D" stroke-width="2"/>
+<circle cx="546" cy="804.89" r="3.1" fill="#DB510D"><title>ω=2 k=2, fp=57.12</title></circle>
+<path d="M546 804.89 L620 806.13" stroke="#DB510D" stroke-width="2"/>
+<circle cx="620" cy="806.13" r="3.1" fill="#DB510D"><title>ω=2 k=3, fp=43.25</title></circle>
+<path d="M620 806.13 L694 806.94" stroke="#DB510D" stroke-width="2"/>
+<circle cx="694" cy="806.94" r="3.1" fill="#DB510D"><title>ω=2 k=4, fp=34.18</title></circle>
+<path d="M694 806.94 L768 807.38" stroke="#DB510D" stroke-width="2"/>
+<circle cx="768" cy="807.38" r="3.1" fill="#DB510D"><title>ω=2 k=5, fp=29.3</title></circle>
+<circle cx="472" cy="807.18" r="3.1" fill="#137C6A"><title>ρ=0.25 k=1, fp=31.52</title></circle>
+<path d="M472 807.18 L546 809.67" stroke="#137C6A" stroke-width="2"/>
+<circle cx="546" cy="809.67" r="3.1" fill="#137C6A"><title>ρ=0.25 k=2, fp=3.69</title></circle>
+<path d="M546 809.67 L620 809.94" stroke="#137C6A" stroke-width="2"/>
+<circle cx="620" cy="809.94" r="3.1" fill="#137C6A"><title>ρ=0.25 k=3, fp=0.68</title></circle>
+<path d="M620 809.94 L694 809.95" stroke="#137C6A" stroke-width="2"/>
+<circle cx="694" cy="809.95" r="3.1" fill="#137C6A"><title>ρ=0.25 k=4, fp=0.52</title></circle>
+<path d="M694 809.95 L768 809.96" stroke="#137C6A" stroke-width="2"/>
+<circle cx="768" cy="809.96" r="3.1" fill="#137C6A"><title>ρ=0.25 k=5, fp=0.4</title></circle>
+<circle cx="472" cy="807.94" r="3.1" fill="#782D9D"><title>ρ=0.5 k=1, fp=23.08</title></circle>
+<path d="M472 807.94 L546 809.64" stroke="#782D9D" stroke-width="2"/>
+<circle cx="546" cy="809.64" r="3.1" fill="#782D9D"><title>ρ=0.5 k=2, fp=4.05</title></circle>
+<path d="M546 809.64 L620 809.99" stroke="#782D9D" stroke-width="2"/>
+<circle cx="620" cy="809.99" r="3.1" fill="#782D9D"><title>ρ=0.5 k=3, fp=0.15</title></circle>
+<path d="M620 809.99 L694 809.99" stroke="#782D9D" stroke-width="2"/>
+<circle cx="694" cy="809.99" r="3.1" fill="#782D9D"><title>ρ=0.5 k=4, fp=0.06</title></circle>
+<path d="M694 809.99 L768 810.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="768" cy="810.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=5, fp=0</title></circle>
+<circle cx="472" cy="809.74" r="3.1" fill="#925916"><title>ρ=0.75 k=1, fp=2.94</title></circle>
+<path d="M472 809.74 L546 809.97" stroke="#925916" stroke-width="2"/>
+<circle cx="546" cy="809.97" r="3.1" fill="#925916"><title>ρ=0.75 k=2, fp=0.28</title></circle>
+<path d="M546 809.97 L620 809.97" stroke="#925916" stroke-width="2"/>
+<circle cx="620" cy="809.97" r="3.1" fill="#925916"><title>ρ=0.75 k=3, fp=0.31</title></circle>
+<path d="M620 809.97 L694 809.97" stroke="#925916" stroke-width="2"/>
+<circle cx="694" cy="809.97" r="3.1" fill="#925916"><title>ρ=0.75 k=4, fp=0.36</title></circle>
+<path d="M694 809.97 L768 809.96" stroke="#925916" stroke-width="2"/>
+<circle cx="768" cy="809.96" r="3.1" fill="#925916"><title>ρ=0.75 k=5, fp=0.4</title></circle>
+<text x="417" y="872" font-weight="bold">False negatives</text>
+<path stroke="#D9E2EC" d="M472 1000h296"/><text x="465" y="1004" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M472 947h296"/><text x="465" y="951" text-anchor="end">4.12</text>
+<path stroke="#D9E2EC" d="M472 894h296"/><text x="465" y="898" text-anchor="end">8.24</text>
+<text x="472" y="1021" text-anchor="middle">1</text>
+<text x="546" y="1021" text-anchor="middle">2</text>
+<text x="620" y="1021" text-anchor="middle">3</text>
+<text x="694" y="1021" text-anchor="middle">4</text>
+<text x="768" y="1021" text-anchor="middle">5</text>
+<circle cx="472" cy="988.42" r="3.1" fill="#195DA7"><title>Full k=1, fn=0.9</title></circle>
+<path d="M472 988.42 L546 986.24" stroke="#195DA7" stroke-width="2"/>
+<circle cx="546" cy="986.24" r="3.1" fill="#195DA7"><title>Full k=2, fn=1.07</title></circle>
+<path d="M546 986.24 L620 988.17" stroke="#195DA7" stroke-width="2"/>
+<circle cx="620" cy="988.17" r="3.1" fill="#195DA7"><title>Full k=3, fn=0.92</title></circle>
+<path d="M620 988.17 L694 990.22" stroke="#195DA7" stroke-width="2"/>
+<circle cx="694" cy="990.22" r="3.1" fill="#195DA7"><title>Full k=4, fn=0.76</title></circle>
+<path d="M694 990.22 L768 989.71" stroke="#195DA7" stroke-width="2"/>
+<circle cx="768" cy="989.71" r="3.1" fill="#195DA7"><title>Full k=5, fn=0.8</title></circle>
+<circle cx="472" cy="940.83" r="3.1" fill="#DB510D"><title>ω=2 k=1, fn=4.6</title></circle>
+<path d="M472 940.83 L546 919.47" stroke="#DB510D" stroke-width="2"/>
+<circle cx="546" cy="919.47" r="3.1" fill="#DB510D"><title>ω=2 k=2, fn=6.26</title></circle>
+<path d="M546 919.47 L620 913.30" stroke="#DB510D" stroke-width="2"/>
+<circle cx="620" cy="913.30" r="3.1" fill="#DB510D"><title>ω=2 k=3, fn=6.74</title></circle>
+<path d="M620 913.30 L694 910.72" stroke="#DB510D" stroke-width="2"/>
+<circle cx="694" cy="910.72" r="3.1" fill="#DB510D"><title>ω=2 k=4, fn=6.94</title></circle>
+<path d="M694 910.72 L768 911.24" stroke="#DB510D" stroke-width="2"/>
+<circle cx="768" cy="911.24" r="3.1" fill="#DB510D"><title>ω=2 k=5, fn=6.9</title></circle>
+<circle cx="472" cy="988.17" r="3.1" fill="#137C6A"><title>ρ=0.25 k=1, fn=0.92</title></circle>
+<path d="M472 988.17 L546 986.36" stroke="#137C6A" stroke-width="2"/>
+<circle cx="546" cy="986.36" r="3.1" fill="#137C6A"><title>ρ=0.25 k=2, fn=1.06</title></circle>
+<path d="M546 986.36 L620 986.88" stroke="#137C6A" stroke-width="2"/>
+<circle cx="620" cy="986.88" r="3.1" fill="#137C6A"><title>ρ=0.25 k=3, fn=1.02</title></circle>
+<path d="M620 986.88 L694 987.14" stroke="#137C6A" stroke-width="2"/>
+<circle cx="694" cy="987.14" r="3.1" fill="#137C6A"><title>ρ=0.25 k=4, fn=1</title></circle>
+<path d="M694 987.14 L768 987.14" stroke="#137C6A" stroke-width="2"/>
+<circle cx="768" cy="987.14" r="3.1" fill="#137C6A"><title>ρ=0.25 k=5, fn=1</title></circle>
+<circle cx="472" cy="986.88" r="3.1" fill="#782D9D"><title>ρ=0.5 k=1, fn=1.02</title></circle>
+<path d="M472 986.88 L546 986.36" stroke="#782D9D" stroke-width="2"/>
+<circle cx="546" cy="986.36" r="3.1" fill="#782D9D"><title>ρ=0.5 k=2, fn=1.06</title></circle>
+<path d="M546 986.36 L620 986.88" stroke="#782D9D" stroke-width="2"/>
+<circle cx="620" cy="986.88" r="3.1" fill="#782D9D"><title>ρ=0.5 k=3, fn=1.02</title></circle>
+<path d="M620 986.88 L694 987.91" stroke="#782D9D" stroke-width="2"/>
+<circle cx="694" cy="987.91" r="3.1" fill="#782D9D"><title>ρ=0.5 k=4, fn=0.94</title></circle>
+<path d="M694 987.91 L768 988.42" stroke="#782D9D" stroke-width="2"/>
+<circle cx="768" cy="988.42" r="3.1" fill="#782D9D"><title>ρ=0.5 k=5, fn=0.9</title></circle>
+<circle cx="472" cy="976.59" r="3.1" fill="#925916"><title>ρ=0.75 k=1, fn=1.82</title></circle>
+<path d="M472 976.59 L546 983.79" stroke="#925916" stroke-width="2"/>
+<circle cx="546" cy="983.79" r="3.1" fill="#925916"><title>ρ=0.75 k=2, fn=1.26</title></circle>
+<path d="M546 983.79 L620 985.46" stroke="#925916" stroke-width="2"/>
+<circle cx="620" cy="985.46" r="3.1" fill="#925916"><title>ρ=0.75 k=3, fn=1.13</title></circle>
+<path d="M620 985.46 L694 986.62" stroke="#925916" stroke-width="2"/>
+<circle cx="694" cy="986.62" r="3.1" fill="#925916"><title>ρ=0.75 k=4, fn=1.04</title></circle>
+<path d="M694 986.62 L768 987.14" stroke="#925916" stroke-width="2"/>
+<circle cx="768" cy="987.14" r="3.1" fill="#925916"><title>ρ=0.75 k=5, fn=1</title></circle>
+<text x="417" y="1062" font-weight="bold">False discovery proportion</text>
+<path stroke="#D9E2EC" d="M472 1190h296"/><text x="465" y="1194" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M472 1137h296"/><text x="465" y="1141" text-anchor="end">0.408</text>
+<path stroke="#D9E2EC" d="M472 1084h296"/><text x="465" y="1088" text-anchor="end">0.816</text>
+<text x="472" y="1211" text-anchor="middle">1</text>
+<text x="546" y="1211" text-anchor="middle">2</text>
+<text x="620" y="1211" text-anchor="middle">3</text>
+<text x="694" y="1211" text-anchor="middle">4</text>
+<text x="768" y="1211" text-anchor="middle">5</text>
+<circle cx="472" cy="1150.31" r="3.1" fill="#195DA7"><title>Full k=1, fdp=0.305542</title></circle>
+<path d="M472 1150.31 L546 1175.28" stroke="#195DA7" stroke-width="2"/>
+<circle cx="546" cy="1175.28" r="3.1" fill="#195DA7"><title>Full k=2, fdp=0.113335</title></circle>
+<path d="M546 1175.28 L620 1182.11" stroke="#195DA7" stroke-width="2"/>
+<circle cx="620" cy="1182.11" r="3.1" fill="#195DA7"><title>Full k=3, fdp=0.0607598</title></circle>
+<path d="M620 1182.11 L694 1185.20" stroke="#195DA7" stroke-width="2"/>
+<circle cx="694" cy="1185.20" r="3.1" fill="#195DA7"><title>Full k=4, fdp=0.036987</title></circle>
+<path d="M694 1185.20 L768 1187.83" stroke="#195DA7" stroke-width="2"/>
+<circle cx="768" cy="1187.83" r="3.1" fill="#195DA7"><title>Full k=5, fdp=0.0166667</title></circle>
+<circle cx="472" cy="1092.17" r="3.1" fill="#DB510D"><title>ω=2 k=1, fdp=0.753058</title></circle>
+<path d="M472 1092.17 L546 1102.96" stroke="#DB510D" stroke-width="2"/>
+<circle cx="546" cy="1102.96" r="3.1" fill="#DB510D"><title>ω=2 k=2, fdp=0.669967</title></circle>
+<path d="M546 1102.96 L620 1109.02" stroke="#DB510D" stroke-width="2"/>
+<circle cx="620" cy="1109.02" r="3.1" fill="#DB510D"><title>ω=2 k=3, fdp=0.623365</title></circle>
+<path d="M620 1109.02 L694 1115.32" stroke="#DB510D" stroke-width="2"/>
+<circle cx="694" cy="1115.32" r="3.1" fill="#DB510D"><title>ω=2 k=4, fdp=0.574888</title></circle>
+<path d="M694 1115.32 L768 1121.77" stroke="#DB510D" stroke-width="2"/>
+<circle cx="768" cy="1121.77" r="3.1" fill="#DB510D"><title>ω=2 k=5, fdp=0.525175</title></circle>
+<circle cx="472" cy="1160.66" r="3.1" fill="#137C6A"><title>ρ=0.25 k=1, fdp=0.225846</title></circle>
+<path d="M472 1160.66 L546 1180.58" stroke="#137C6A" stroke-width="2"/>
+<circle cx="546" cy="1180.58" r="3.1" fill="#137C6A"><title>ρ=0.25 k=2, fdp=0.0725333</title></circle>
+<path d="M546 1180.58 L620 1183.43" stroke="#137C6A" stroke-width="2"/>
+<circle cx="620" cy="1183.43" r="3.1" fill="#137C6A"><title>ρ=0.25 k=3, fdp=0.0505483</title></circle>
+<path d="M620 1183.43 L694 1184.84" stroke="#137C6A" stroke-width="2"/>
+<circle cx="694" cy="1184.84" r="3.1" fill="#137C6A"><title>ρ=0.25 k=4, fdp=0.0396825</title></circle>
+<path d="M694 1184.84 L768 1186.29" stroke="#137C6A" stroke-width="2"/>
+<circle cx="768" cy="1186.29" r="3.1" fill="#137C6A"><title>ρ=0.25 k=5, fdp=0.0285714</title></circle>
+<circle cx="472" cy="1171.91" r="3.1" fill="#782D9D"><title>ρ=0.5 k=1, fdp=0.139282</title></circle>
+<path d="M472 1171.91 L546 1184.65" stroke="#782D9D" stroke-width="2"/>
+<circle cx="546" cy="1184.65" r="3.1" fill="#782D9D"><title>ρ=0.5 k=2, fdp=0.0411709</title></circle>
+<path d="M546 1184.65 L620 1188.27" stroke="#782D9D" stroke-width="2"/>
+<circle cx="620" cy="1188.27" r="3.1" fill="#782D9D"><title>ρ=0.5 k=3, fdp=0.0133077</title></circle>
+<path d="M620 1188.27 L694 1189.28" stroke="#782D9D" stroke-width="2"/>
+<circle cx="694" cy="1189.28" r="3.1" fill="#782D9D"><title>ρ=0.5 k=4, fdp=0.00555556</title></circle>
+<path d="M694 1189.28 L768 1190.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="768" cy="1190.00" r="3.1" fill="#782D9D"><title>ρ=0.5 k=5, fdp=0</title></circle>
+<circle cx="472" cy="1179.22" r="3.1" fill="#925916"><title>ρ=0.75 k=1, fdp=0.0830152</title></circle>
+<path d="M472 1179.22 L546 1186.94" stroke="#925916" stroke-width="2"/>
+<circle cx="546" cy="1186.94" r="3.1" fill="#925916"><title>ρ=0.75 k=2, fdp=0.0235587</title></circle>
+<path d="M546 1186.94 L620 1186.67" stroke="#925916" stroke-width="2"/>
+<circle cx="620" cy="1186.67" r="3.1" fill="#925916"><title>ρ=0.75 k=3, fdp=0.0256643</title></circle>
+<path d="M620 1186.67 L694 1186.18" stroke="#925916" stroke-width="2"/>
+<circle cx="694" cy="1186.18" r="3.1" fill="#925916"><title>ρ=0.75 k=4, fdp=0.0293706</title></circle>
+<path d="M694 1186.18 L768 1185.82" stroke="#925916" stroke-width="2"/>
+<circle cx="768" cy="1185.82" r="3.1" fill="#925916"><title>ρ=0.75 k=5, fdp=0.0321678</title></circle>
+<text x="417" y="1252" font-weight="bold">Hidden path sparsity (%)</text>
+<path stroke="#D9E2EC" d="M472 1380h296"/><text x="465" y="1384" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M472 1327h296"/><text x="465" y="1331" text-anchor="end">49.8</text>
+<path stroke="#D9E2EC" d="M472 1274h296"/><text x="465" y="1278" text-anchor="end">99.6</text>
+<text x="472" y="1401" text-anchor="middle">1</text>
+<text x="546" y="1401" text-anchor="middle">2</text>
+<text x="620" y="1401" text-anchor="middle">3</text>
+<text x="694" y="1401" text-anchor="middle">4</text>
+<text x="768" y="1401" text-anchor="middle">5</text>
+<circle cx="472" cy="1282.82" r="3.1" fill="#195DA7"><title>Full k=1, path_sparsity_pct=91.3195</title></circle>
+<path d="M472 1282.82 L546 1283.56" stroke="#195DA7" stroke-width="2"/>
+<circle cx="546" cy="1283.56" r="3.1" fill="#195DA7"><title>Full k=2, path_sparsity_pct=90.6242</title></circle>
+<path d="M546 1283.56 L620 1283.75" stroke="#195DA7" stroke-width="2"/>
+<circle cx="620" cy="1283.75" r="3.1" fill="#195DA7"><title>Full k=3, path_sparsity_pct=90.4443</title></circle>
+<path d="M620 1283.75 L694 1283.71" stroke="#195DA7" stroke-width="2"/>
+<circle cx="694" cy="1283.71" r="3.1" fill="#195DA7"><title>Full k=4, path_sparsity_pct=90.4881</title></circle>
+<path d="M694 1283.71 L768 1283.38" stroke="#195DA7" stroke-width="2"/>
+<circle cx="768" cy="1283.38" r="3.1" fill="#195DA7"><title>Full k=5, path_sparsity_pct=90.7913</title></circle>
+<circle cx="472" cy="1276.68" r="3.1" fill="#DB510D"><title>ω=2 k=1, path_sparsity_pct=97.0872</title></circle>
+<path d="M472 1276.68 L546 1276.16" stroke="#DB510D" stroke-width="2"/>
+<circle cx="546" cy="1276.16" r="3.1" fill="#DB510D"><title>ω=2 k=2, path_sparsity_pct=97.5789</title></circle>
+<path d="M546 1276.16 L620 1276.47" stroke="#DB510D" stroke-width="2"/>
+<circle cx="620" cy="1276.47" r="3.1" fill="#DB510D"><title>ω=2 k=3, path_sparsity_pct=97.2909</title></circle>
+<path d="M620 1276.47 L694 1276.90" stroke="#DB510D" stroke-width="2"/>
+<circle cx="694" cy="1276.90" r="3.1" fill="#DB510D"><title>ω=2 k=4, path_sparsity_pct=96.8855</title></circle>
+<path d="M694 1276.90 L768 1277.42" stroke="#DB510D" stroke-width="2"/>
+<circle cx="768" cy="1277.42" r="3.1" fill="#DB510D"><title>ω=2 k=5, path_sparsity_pct=96.3909</title></circle>
+<circle cx="472" cy="1283.02" r="3.1" fill="#137C6A"><title>ρ=0.25 k=1, path_sparsity_pct=91.1291</title></circle>
+<path d="M472 1283.02 L546 1283.78" stroke="#137C6A" stroke-width="2"/>
+<circle cx="546" cy="1283.78" r="3.1" fill="#137C6A"><title>ρ=0.25 k=2, path_sparsity_pct=90.4213</title></circle>
+<path d="M546 1283.78 L620 1284.50" stroke="#137C6A" stroke-width="2"/>
+<circle cx="620" cy="1284.50" r="3.1" fill="#137C6A"><title>ρ=0.25 k=3, path_sparsity_pct=89.7445</title></circle>
+<path d="M620 1284.50 L694 1285.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="694" cy="1285.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=4, path_sparsity_pct=89.2753</title></circle>
+<path d="M694 1285.00 L768 1285.27" stroke="#137C6A" stroke-width="2"/>
+<circle cx="768" cy="1285.27" r="3.1" fill="#137C6A"><title>ρ=0.25 k=5, path_sparsity_pct=89.0191</title></circle>
+<circle cx="472" cy="1284.05" r="3.1" fill="#782D9D"><title>ρ=0.5 k=1, path_sparsity_pct=90.1616</title></circle>
+<path d="M472 1284.05 L546 1285.15" stroke="#782D9D" stroke-width="2"/>
+<circle cx="546" cy="1285.15" r="3.1" fill="#782D9D"><title>ρ=0.5 k=2, path_sparsity_pct=89.135</title></circle>
+<path d="M546 1285.15 L620 1285.71" stroke="#782D9D" stroke-width="2"/>
+<circle cx="620" cy="1285.71" r="3.1" fill="#782D9D"><title>ρ=0.5 k=3, path_sparsity_pct=88.6059</title></circle>
+<path d="M620 1285.71 L694 1285.93" stroke="#782D9D" stroke-width="2"/>
+<circle cx="694" cy="1285.93" r="3.1" fill="#782D9D"><title>ρ=0.5 k=4, path_sparsity_pct=88.4024</title></circle>
+<path d="M694 1285.93 L768 1285.73" stroke="#782D9D" stroke-width="2"/>
+<circle cx="768" cy="1285.73" r="3.1" fill="#782D9D"><title>ρ=0.5 k=5, path_sparsity_pct=88.5895</title></circle>
+<circle cx="472" cy="1282.65" r="3.1" fill="#925916"><title>ρ=0.75 k=1, path_sparsity_pct=91.4811</title></circle>
+<path d="M472 1282.65 L546 1284.66" stroke="#925916" stroke-width="2"/>
+<circle cx="546" cy="1284.66" r="3.1" fill="#925916"><title>ρ=0.75 k=2, path_sparsity_pct=89.5926</title></circle>
+<path d="M546 1284.66 L620 1285.54" stroke="#925916" stroke-width="2"/>
+<circle cx="620" cy="1285.54" r="3.1" fill="#925916"><title>ρ=0.75 k=3, path_sparsity_pct=88.7664</title></circle>
+<path d="M620 1285.54 L694 1285.96" stroke="#925916" stroke-width="2"/>
+<circle cx="694" cy="1285.96" r="3.1" fill="#925916"><title>ρ=0.75 k=4, path_sparsity_pct=88.3655</title></circle>
+<path d="M694 1285.96 L768 1286.11" stroke="#925916" stroke-width="2"/>
+<circle cx="768" cy="1286.11" r="3.1" fill="#925916"><title>ρ=0.75 k=5, path_sparsity_pct=88.2302</title></circle>
+<text x="417" y="1442" font-weight="bold">Wall time (s)</text>
+<path stroke="#D9E2EC" d="M472 1570h296"/><text x="465" y="1574" text-anchor="end">55</text>
+<path stroke="#D9E2EC" d="M472 1517h296"/><text x="465" y="1521" text-anchor="end">1.42e+03</text>
+<path stroke="#D9E2EC" d="M472 1464h296"/><text x="465" y="1468" text-anchor="end">2.78e+03</text>
+<text x="472" y="1591" text-anchor="middle">1</text>
+<text x="546" y="1591" text-anchor="middle">2</text>
+<text x="620" y="1591" text-anchor="middle">3</text>
+<text x="694" y="1591" text-anchor="middle">4</text>
+<text x="768" y="1591" text-anchor="middle">5</text>
+<circle cx="472" cy="1569.16" r="3.1" fill="#195DA7"><title>Full k=1, wall_s=76.7387</title></circle>
+<path d="M472 1569.16 L546 1566.17" stroke="#195DA7" stroke-width="2"/>
+<circle cx="546" cy="1566.17" r="3.1" fill="#195DA7"><title>Full k=2, wall_s=153.477</title></circle>
+<path d="M546 1566.17 L620 1563.18" stroke="#195DA7" stroke-width="2"/>
+<circle cx="620" cy="1563.18" r="3.1" fill="#195DA7"><title>Full k=3, wall_s=230.216</title></circle>
+<path d="M620 1563.18 L694 1560.20" stroke="#195DA7" stroke-width="2"/>
+<circle cx="694" cy="1560.20" r="3.1" fill="#195DA7"><title>Full k=4, wall_s=306.955</title></circle>
+<path d="M694 1560.20 L768 1557.21" stroke="#195DA7" stroke-width="2"/>
+<circle cx="768" cy="1557.21" r="3.1" fill="#195DA7"><title>Full k=5, wall_s=383.693</title></circle>
+<circle cx="472" cy="1569.11" r="3.1" fill="#DB510D"><title>ω=2 k=1, wall_s=77.8757</title></circle>
+<path d="M472 1569.11 L546 1566.08" stroke="#DB510D" stroke-width="2"/>
+<circle cx="546" cy="1566.08" r="3.1" fill="#DB510D"><title>ω=2 k=2, wall_s=155.751</title></circle>
+<path d="M546 1566.08 L620 1563.05" stroke="#DB510D" stroke-width="2"/>
+<circle cx="620" cy="1563.05" r="3.1" fill="#DB510D"><title>ω=2 k=3, wall_s=233.627</title></circle>
+<path d="M620 1563.05 L694 1560.02" stroke="#DB510D" stroke-width="2"/>
+<circle cx="694" cy="1560.02" r="3.1" fill="#DB510D"><title>ω=2 k=4, wall_s=311.503</title></circle>
+<path d="M694 1560.02 L768 1556.99" stroke="#DB510D" stroke-width="2"/>
+<circle cx="768" cy="1556.99" r="3.1" fill="#DB510D"><title>ω=2 k=5, wall_s=389.379</title></circle>
+<circle cx="472" cy="1569.09" r="3.1" fill="#137C6A"><title>ρ=0.25 k=1, wall_s=78.3434</title></circle>
+<path d="M472 1569.09 L546 1566.05" stroke="#137C6A" stroke-width="2"/>
+<circle cx="546" cy="1566.05" r="3.1" fill="#137C6A"><title>ρ=0.25 k=2, wall_s=156.687</title></circle>
+<path d="M546 1566.05 L620 1563.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="620" cy="1563.00" r="3.1" fill="#137C6A"><title>ρ=0.25 k=3, wall_s=235.03</title></circle>
+<path d="M620 1563.00 L694 1559.95" stroke="#137C6A" stroke-width="2"/>
+<circle cx="694" cy="1559.95" r="3.1" fill="#137C6A"><title>ρ=0.25 k=4, wall_s=313.373</title></circle>
+<path d="M694 1559.95 L768 1556.90" stroke="#137C6A" stroke-width="2"/>
+<circle cx="768" cy="1556.90" r="3.1" fill="#137C6A"><title>ρ=0.25 k=5, wall_s=391.717</title></circle>
+<circle cx="472" cy="1569.10" r="3.1" fill="#782D9D"><title>ρ=0.5 k=1, wall_s=78.151</title></circle>
+<path d="M472 1569.10 L546 1566.06" stroke="#782D9D" stroke-width="2"/>
+<circle cx="546" cy="1566.06" r="3.1" fill="#782D9D"><title>ρ=0.5 k=2, wall_s=156.302</title></circle>
+<path d="M546 1566.06 L620 1563.02" stroke="#782D9D" stroke-width="2"/>
+<circle cx="620" cy="1563.02" r="3.1" fill="#782D9D"><title>ρ=0.5 k=3, wall_s=234.453</title></circle>
+<path d="M620 1563.02 L694 1559.98" stroke="#782D9D" stroke-width="2"/>
+<circle cx="694" cy="1559.98" r="3.1" fill="#782D9D"><title>ρ=0.5 k=4, wall_s=312.604</title></circle>
+<path d="M694 1559.98 L768 1556.94" stroke="#782D9D" stroke-width="2"/>
+<circle cx="768" cy="1556.94" r="3.1" fill="#782D9D"><title>ρ=0.5 k=5, wall_s=390.755</title></circle>
+<circle cx="472" cy="1569.10" r="3.1" fill="#925916"><title>ρ=0.75 k=1, wall_s=78.2869</title></circle>
+<path d="M472 1569.10 L546 1566.05" stroke="#925916" stroke-width="2"/>
+<circle cx="546" cy="1566.05" r="3.1" fill="#925916"><title>ρ=0.75 k=2, wall_s=156.574</title></circle>
+<path d="M546 1566.05 L620 1563.00" stroke="#925916" stroke-width="2"/>
+<circle cx="620" cy="1563.00" r="3.1" fill="#925916"><title>ρ=0.75 k=3, wall_s=234.861</title></circle>
+<path d="M620 1563.00 L694 1559.96" stroke="#925916" stroke-width="2"/>
+<circle cx="694" cy="1559.96" r="3.1" fill="#925916"><title>ρ=0.75 k=4, wall_s=313.148</title></circle>
+<path d="M694 1559.96 L768 1556.91" stroke="#925916" stroke-width="2"/>
+<circle cx="768" cy="1556.91" r="3.1" fill="#925916"><title>ρ=0.75 k=5, wall_s=391.435</title></circle>
+<text x="817" y="30" font-size="18" font-weight="bold">Full | additional inputs</text>
+<circle cx="822" cy="51" r="4" fill="#195DA7"/><text x="831" y="55">Full</text>
+<circle cx="947" cy="51" r="4" fill="#DB510D"/><text x="956" y="55">p=500</text>
+<circle cx="1072" cy="51" r="4" fill="#137C6A"/><text x="1081" y="55">p=1000</text>
+<circle cx="822" cy="73" r="4" fill="#782D9D"/><text x="831" y="77">p=4000</text>
+<text x="817" y="112" font-weight="bold">Signal R²</text>
+<path stroke="#D9E2EC" d="M872 240h296"/><text x="865" y="244" text-anchor="end">-0.378</text>
+<path stroke="#D9E2EC" d="M872 187h296"/><text x="865" y="191" text-anchor="end">0.16</text>
+<path stroke="#D9E2EC" d="M872 134h296"/><text x="865" y="138" text-anchor="end">0.698</text>
+<text x="872" y="261" text-anchor="middle">1</text>
+<text x="946" y="261" text-anchor="middle">2</text>
+<text x="1020" y="261" text-anchor="middle">3</text>
+<text x="1094" y="261" text-anchor="middle">4</text>
+<text x="1168" y="261" text-anchor="middle">5</text>
+<circle cx="872" cy="166.51" r="3.1" fill="#195DA7"><title>Full k=1, r2=0.367939</title></circle>
+<path d="M872 166.51 L946 146.65" stroke="#195DA7" stroke-width="2"/>
+<circle cx="946" cy="146.65" r="3.1" fill="#195DA7"><title>Full k=2, r2=0.569507</title></circle>
+<path d="M946 146.65 L1020 140.99" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1020" cy="140.99" r="3.1" fill="#195DA7"><title>Full k=3, r2=0.626995</title></circle>
+<path d="M1020 140.99 L1094 138.50" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1094" cy="138.50" r="3.1" fill="#195DA7"><title>Full k=4, r2=0.652227</title></circle>
+<path d="M1094 138.50 L1168 137.73" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1168" cy="137.73" r="3.1" fill="#195DA7"><title>Full k=5, r2=0.660128</title></circle>
+<circle cx="872" cy="195.86" r="3.1" fill="#DB510D"><title>p=500 k=1, r2=0.0700707</title></circle>
+<path d="M872 195.86 L946 178.46" stroke="#DB510D" stroke-width="2"/>
+<circle cx="946" cy="178.46" r="3.1" fill="#DB510D"><title>p=500 k=2, r2=0.24669</title></circle>
+<path d="M946 178.46 L1020 169.18" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1020" cy="169.18" r="3.1" fill="#DB510D"><title>p=500 k=3, r2=0.34082</title></circle>
+<path d="M1020 169.18 L1094 162.62" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1094" cy="162.62" r="3.1" fill="#DB510D"><title>p=500 k=4, r2=0.407493</title></circle>
+<path d="M1094 162.62 L1168 157.69" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1168" cy="157.69" r="3.1" fill="#DB510D"><title>p=500 k=5, r2=0.457501</title></circle>
+<circle cx="872" cy="202.14" r="3.1" fill="#137C6A"><title>p=1000 k=1, r2=0.00628124</title></circle>
+<path d="M872 202.14 L946 194.73" stroke="#137C6A" stroke-width="2"/>
+<circle cx="946" cy="194.73" r="3.1" fill="#137C6A"><title>p=1000 k=2, r2=0.0815424</title></circle>
+<path d="M946 194.73 L1020 191.17" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1020" cy="191.17" r="3.1" fill="#137C6A"><title>p=1000 k=3, r2=0.117608</title></circle>
+<path d="M1020 191.17 L1094 187.95" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1094" cy="187.95" r="3.1" fill="#137C6A"><title>p=1000 k=4, r2=0.150321</title></circle>
+<path d="M1094 187.95 L1168 185.06" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1168" cy="185.06" r="3.1" fill="#137C6A"><title>p=1000 k=5, r2=0.179681</title></circle>
+<circle cx="872" cy="202.57" r="3.1" fill="#782D9D"><title>p=4000 k=1, r2=0.0019709</title></circle>
+<path d="M872 202.57 L946 201.99" stroke="#782D9D" stroke-width="2"/>
+<circle cx="946" cy="201.99" r="3.1" fill="#782D9D"><title>p=4000 k=2, r2=0.00781577</title></circle>
+<path d="M946 201.99 L1020 201.57" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1020" cy="201.57" r="3.1" fill="#782D9D"><title>p=4000 k=3, r2=0.0120583</title></circle>
+<path d="M1020 201.57 L1094 201.16" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1094" cy="201.16" r="3.1" fill="#782D9D"><title>p=4000 k=4, r2=0.0163012</title></circle>
+<path d="M1094 201.16 L1168 200.74" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1168" cy="200.74" r="3.1" fill="#782D9D"><title>p=4000 k=5, r2=0.0205451</title></circle>
+<text x="817" y="302" font-weight="bold">Failure rate</text>
+<path stroke="#D9E2EC" d="M872 430h296"/><text x="865" y="434" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M872 377h296"/><text x="865" y="381" text-anchor="end">0.5</text>
+<path stroke="#D9E2EC" d="M872 324h296"/><text x="865" y="328" text-anchor="end">1</text>
+<text x="872" y="451" text-anchor="middle">1</text>
+<text x="946" y="451" text-anchor="middle">2</text>
+<text x="1020" y="451" text-anchor="middle">3</text>
+<text x="1094" y="451" text-anchor="middle">4</text>
+<text x="1168" y="451" text-anchor="middle">5</text>
+<circle cx="872" cy="402.44" r="3.1" fill="#195DA7"><title>Full k=1, failure_rate=0.26</title></circle>
+<path d="M872 402.44 L946 422.58" stroke="#195DA7" stroke-width="2"/>
+<circle cx="946" cy="422.58" r="3.1" fill="#195DA7"><title>Full k=2, failure_rate=0.07</title></circle>
+<path d="M946 422.58 L1020 427.88" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1020" cy="427.88" r="3.1" fill="#195DA7"><title>Full k=3, failure_rate=0.02</title></circle>
+<path d="M1020 427.88 L1094 430.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1094" cy="430.00" r="3.1" fill="#195DA7"><title>Full k=4, failure_rate=0</title></circle>
+<path d="M1094 430.00 L1168 430.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1168" cy="430.00" r="3.1" fill="#195DA7"><title>Full k=5, failure_rate=0</title></circle>
+<circle cx="872" cy="360.04" r="3.1" fill="#DB510D"><title>p=500 k=1, failure_rate=0.66</title></circle>
+<path d="M872 360.04 L946 386.54" stroke="#DB510D" stroke-width="2"/>
+<circle cx="946" cy="386.54" r="3.1" fill="#DB510D"><title>p=500 k=2, failure_rate=0.41</title></circle>
+<path d="M946 386.54 L1020 404.56" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1020" cy="404.56" r="3.1" fill="#DB510D"><title>p=500 k=3, failure_rate=0.24</title></circle>
+<path d="M1020 404.56 L1094 415.16" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1094" cy="415.16" r="3.1" fill="#DB510D"><title>p=500 k=4, failure_rate=0.14</title></circle>
+<path d="M1094 415.16 L1168 419.40" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1168" cy="419.40" r="3.1" fill="#DB510D"><title>p=500 k=5, failure_rate=0.1</title></circle>
+<circle cx="872" cy="347.32" r="3.1" fill="#137C6A"><title>p=1000 k=1, failure_rate=0.78</title></circle>
+<path d="M872 347.32 L946 360.04" stroke="#137C6A" stroke-width="2"/>
+<circle cx="946" cy="360.04" r="3.1" fill="#137C6A"><title>p=1000 k=2, failure_rate=0.66</title></circle>
+<path d="M946 360.04 L1020 374.88" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1020" cy="374.88" r="3.1" fill="#137C6A"><title>p=1000 k=3, failure_rate=0.52</title></circle>
+<path d="M1020 374.88 L1094 387.60" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1094" cy="387.60" r="3.1" fill="#137C6A"><title>p=1000 k=4, failure_rate=0.4</title></circle>
+<path d="M1094 387.60 L1168 398.20" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1168" cy="398.20" r="3.1" fill="#137C6A"><title>p=1000 k=5, failure_rate=0.3</title></circle>
+<circle cx="872" cy="326.12" r="3.1" fill="#782D9D"><title>p=4000 k=1, failure_rate=0.98</title></circle>
+<path d="M872 326.12 L946 328.24" stroke="#782D9D" stroke-width="2"/>
+<circle cx="946" cy="328.24" r="3.1" fill="#782D9D"><title>p=4000 k=2, failure_rate=0.96</title></circle>
+<path d="M946 328.24 L1020 330.36" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1020" cy="330.36" r="3.1" fill="#782D9D"><title>p=4000 k=3, failure_rate=0.94</title></circle>
+<path d="M1020 330.36 L1094 332.48" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1094" cy="332.48" r="3.1" fill="#782D9D"><title>p=4000 k=4, failure_rate=0.92</title></circle>
+<path d="M1094 332.48 L1168 334.60" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1168" cy="334.60" r="3.1" fill="#782D9D"><title>p=4000 k=5, failure_rate=0.9</title></circle>
+<text x="817" y="492" font-weight="bold">Missing rate</text>
+<path stroke="#D9E2EC" d="M872 620h296"/><text x="865" y="624" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M872 567h296"/><text x="865" y="571" text-anchor="end">0.5</text>
+<path stroke="#D9E2EC" d="M872 514h296"/><text x="865" y="518" text-anchor="end">1</text>
+<text x="872" y="641" text-anchor="middle">1</text>
+<text x="946" y="641" text-anchor="middle">2</text>
+<text x="1020" y="641" text-anchor="middle">3</text>
+<text x="1094" y="641" text-anchor="middle">4</text>
+<text x="1168" y="641" text-anchor="middle">5</text>
+<circle cx="872" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=1, missing_rate=0</title></circle>
+<path d="M872 620.00 L946 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="946" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=2, missing_rate=0</title></circle>
+<path d="M946 620.00 L1020 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1020" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=3, missing_rate=0</title></circle>
+<path d="M1020 620.00 L1094 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1094" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=4, missing_rate=0</title></circle>
+<path d="M1094 620.00 L1168 620.00" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1168" cy="620.00" r="3.1" fill="#195DA7"><title>Full k=5, missing_rate=0</title></circle>
+<circle cx="872" cy="620.00" r="3.1" fill="#DB510D"><title>p=500 k=1, missing_rate=0</title></circle>
+<path d="M872 620.00 L946 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="946" cy="620.00" r="3.1" fill="#DB510D"><title>p=500 k=2, missing_rate=0</title></circle>
+<path d="M946 620.00 L1020 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1020" cy="620.00" r="3.1" fill="#DB510D"><title>p=500 k=3, missing_rate=0</title></circle>
+<path d="M1020 620.00 L1094 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1094" cy="620.00" r="3.1" fill="#DB510D"><title>p=500 k=4, missing_rate=0</title></circle>
+<path d="M1094 620.00 L1168 620.00" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1168" cy="620.00" r="3.1" fill="#DB510D"><title>p=500 k=5, missing_rate=0</title></circle>
+<circle cx="872" cy="620.00" r="3.1" fill="#137C6A"><title>p=1000 k=1, missing_rate=0</title></circle>
+<path d="M872 620.00 L946 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="946" cy="620.00" r="3.1" fill="#137C6A"><title>p=1000 k=2, missing_rate=0</title></circle>
+<path d="M946 620.00 L1020 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1020" cy="620.00" r="3.1" fill="#137C6A"><title>p=1000 k=3, missing_rate=0</title></circle>
+<path d="M1020 620.00 L1094 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1094" cy="620.00" r="3.1" fill="#137C6A"><title>p=1000 k=4, missing_rate=0</title></circle>
+<path d="M1094 620.00 L1168 620.00" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1168" cy="620.00" r="3.1" fill="#137C6A"><title>p=1000 k=5, missing_rate=0</title></circle>
+<circle cx="872" cy="620.00" r="3.1" fill="#782D9D"><title>p=4000 k=1, missing_rate=0</title></circle>
+<path d="M872 620.00 L946 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="946" cy="620.00" r="3.1" fill="#782D9D"><title>p=4000 k=2, missing_rate=0</title></circle>
+<path d="M946 620.00 L1020 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1020" cy="620.00" r="3.1" fill="#782D9D"><title>p=4000 k=3, missing_rate=0</title></circle>
+<path d="M1020 620.00 L1094 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1094" cy="620.00" r="3.1" fill="#782D9D"><title>p=4000 k=4, missing_rate=0</title></circle>
+<path d="M1094 620.00 L1168 620.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1168" cy="620.00" r="3.1" fill="#782D9D"><title>p=4000 k=5, missing_rate=0</title></circle>
+<text x="817" y="682" font-weight="bold">False positives</text>
+<path stroke="#D9E2EC" d="M872 810h296"/><text x="865" y="814" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M872 757h296"/><text x="865" y="761" text-anchor="end">593</text>
+<path stroke="#D9E2EC" d="M872 704h296"/><text x="865" y="708" text-anchor="end">1.19e+03</text>
+<text x="872" y="831" text-anchor="middle">1</text>
+<text x="946" y="831" text-anchor="middle">2</text>
+<text x="1020" y="831" text-anchor="middle">3</text>
+<text x="1094" y="831" text-anchor="middle">4</text>
+<text x="1168" y="831" text-anchor="middle">5</text>
+<circle cx="872" cy="805.78" r="3.1" fill="#195DA7"><title>Full k=1, fp=47.26</title></circle>
+<path d="M872 805.78 L946 809.06" stroke="#195DA7" stroke-width="2"/>
+<circle cx="946" cy="809.06" r="3.1" fill="#195DA7"><title>Full k=2, fp=10.48</title></circle>
+<path d="M946 809.06 L1020 809.77" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1020" cy="809.77" r="3.1" fill="#195DA7"><title>Full k=3, fp=2.54</title></circle>
+<path d="M1020 809.77 L1094 809.96" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1094" cy="809.96" r="3.1" fill="#195DA7"><title>Full k=4, fp=0.46</title></circle>
+<path d="M1094 809.96 L1168 809.98" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1168" cy="809.98" r="3.1" fill="#195DA7"><title>Full k=5, fp=0.2</title></circle>
+<circle cx="872" cy="798.24" r="3.1" fill="#DB510D"><title>p=500 k=1, fp=131.6</title></circle>
+<path d="M872 798.24 L946 806.04" stroke="#DB510D" stroke-width="2"/>
+<circle cx="946" cy="806.04" r="3.1" fill="#DB510D"><title>p=500 k=2, fp=44.26</title></circle>
+<path d="M946 806.04 L1020 808.02" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1020" cy="808.02" r="3.1" fill="#DB510D"><title>p=500 k=3, fp=22.18</title></circle>
+<path d="M1020 808.02 L1094 808.93" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1094" cy="808.93" r="3.1" fill="#DB510D"><title>p=500 k=4, fp=12.02</title></circle>
+<path d="M1094 808.93 L1168 809.99" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1168" cy="809.99" r="3.1" fill="#DB510D"><title>p=500 k=5, fp=0.1</title></circle>
+<circle cx="872" cy="793.69" r="3.1" fill="#137C6A"><title>p=1000 k=1, fp=182.48</title></circle>
+<path d="M872 793.69 L946 803.38" stroke="#137C6A" stroke-width="2"/>
+<circle cx="946" cy="803.38" r="3.1" fill="#137C6A"><title>p=1000 k=2, fp=74.09</title></circle>
+<path d="M946 803.38 L1020 804.33" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1020" cy="804.33" r="3.1" fill="#137C6A"><title>p=1000 k=3, fp=63.48</title></circle>
+<path d="M1020 804.33 L1094 805.83" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1094" cy="805.83" r="3.1" fill="#137C6A"><title>p=1000 k=4, fp=46.7</title></circle>
+<path d="M1094 805.83 L1168 806.61" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1168" cy="806.61" r="3.1" fill="#137C6A"><title>p=1000 k=5, fp=37.9</title></circle>
+<circle cx="872" cy="704.00" r="3.1" fill="#782D9D"><title>p=4000 k=1, fp=1185.86</title></circle>
+<path d="M872 704.00 L946 728.84" stroke="#782D9D" stroke-width="2"/>
+<circle cx="946" cy="728.84" r="3.1" fill="#782D9D"><title>p=4000 k=2, fp=908.01</title></circle>
+<path d="M946 728.84 L1020 742.38" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1020" cy="742.38" r="3.1" fill="#782D9D"><title>p=4000 k=3, fp=756.44</title></circle>
+<path d="M1020 742.38 L1094 743.67" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1094" cy="743.67" r="3.1" fill="#782D9D"><title>p=4000 k=4, fp=742.1</title></circle>
+<path d="M1094 743.67 L1168 734.50" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1168" cy="734.50" r="3.1" fill="#782D9D"><title>p=4000 k=5, fp=844.7</title></circle>
+<text x="817" y="872" font-weight="bold">False negatives</text>
+<path stroke="#D9E2EC" d="M872 1000h296"/><text x="865" y="1004" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M872 947h296"/><text x="865" y="951" text-anchor="end">4.12</text>
+<path stroke="#D9E2EC" d="M872 894h296"/><text x="865" y="898" text-anchor="end">8.24</text>
+<text x="872" y="1021" text-anchor="middle">1</text>
+<text x="946" y="1021" text-anchor="middle">2</text>
+<text x="1020" y="1021" text-anchor="middle">3</text>
+<text x="1094" y="1021" text-anchor="middle">4</text>
+<text x="1168" y="1021" text-anchor="middle">5</text>
+<circle cx="872" cy="988.42" r="3.1" fill="#195DA7"><title>Full k=1, fn=0.9</title></circle>
+<path d="M872 988.42 L946 986.24" stroke="#195DA7" stroke-width="2"/>
+<circle cx="946" cy="986.24" r="3.1" fill="#195DA7"><title>Full k=2, fn=1.07</title></circle>
+<path d="M946 986.24 L1020 988.17" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1020" cy="988.17" r="3.1" fill="#195DA7"><title>Full k=3, fn=0.92</title></circle>
+<path d="M1020 988.17 L1094 990.22" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1094" cy="990.22" r="3.1" fill="#195DA7"><title>Full k=4, fn=0.76</title></circle>
+<path d="M1094 990.22 L1168 989.71" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1168" cy="989.71" r="3.1" fill="#195DA7"><title>Full k=5, fn=0.8</title></circle>
+<circle cx="872" cy="938.25" r="3.1" fill="#DB510D"><title>p=500 k=1, fn=4.8</title></circle>
+<path d="M872 938.25 L946 939.15" stroke="#DB510D" stroke-width="2"/>
+<circle cx="946" cy="939.15" r="3.1" fill="#DB510D"><title>p=500 k=2, fn=4.73</title></circle>
+<path d="M946 939.15 L1020 948.42" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1020" cy="948.42" r="3.1" fill="#DB510D"><title>p=500 k=3, fn=4.01</title></circle>
+<path d="M1020 948.42 L1094 953.43" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1094" cy="953.43" r="3.1" fill="#DB510D"><title>p=500 k=4, fn=3.62</title></circle>
+<path d="M1094 953.43 L1168 952.40" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1168" cy="952.40" r="3.1" fill="#DB510D"><title>p=500 k=5, fn=3.7</title></circle>
+<circle cx="872" cy="911.50" r="3.1" fill="#137C6A"><title>p=1000 k=1, fn=6.88</title></circle>
+<path d="M872 911.50 L946 909.05" stroke="#137C6A" stroke-width="2"/>
+<circle cx="946" cy="909.05" r="3.1" fill="#137C6A"><title>p=1000 k=2, fn=7.07</title></circle>
+<path d="M946 909.05 L1020 919.99" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1020" cy="919.99" r="3.1" fill="#137C6A"><title>p=1000 k=3, fn=6.22</title></circle>
+<path d="M1020 919.99 L1094 928.22" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1094" cy="928.22" r="3.1" fill="#137C6A"><title>p=1000 k=4, fn=5.58</title></circle>
+<path d="M1094 928.22 L1168 935.68" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1168" cy="935.68" r="3.1" fill="#137C6A"><title>p=1000 k=5, fn=5</title></circle>
+<circle cx="872" cy="908.41" r="3.1" fill="#782D9D"><title>p=4000 k=1, fn=7.12</title></circle>
+<path d="M872 908.41 L946 899.40" stroke="#782D9D" stroke-width="2"/>
+<circle cx="946" cy="899.40" r="3.1" fill="#782D9D"><title>p=4000 k=2, fn=7.82</title></circle>
+<path d="M946 899.40 L1020 894.64" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1020" cy="894.64" r="3.1" fill="#782D9D"><title>p=4000 k=3, fn=8.19</title></circle>
+<path d="M1020 894.64 L1094 894.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1094" cy="894.00" r="3.1" fill="#782D9D"><title>p=4000 k=4, fn=8.24</title></circle>
+<path d="M1094 894.00 L1168 897.09" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1168" cy="897.09" r="3.1" fill="#782D9D"><title>p=4000 k=5, fn=8</title></circle>
+<text x="817" y="1062" font-weight="bold">False discovery proportion</text>
+<path stroke="#D9E2EC" d="M872 1190h296"/><text x="865" y="1194" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M872 1137h296"/><text x="865" y="1141" text-anchor="end">0.408</text>
+<path stroke="#D9E2EC" d="M872 1084h296"/><text x="865" y="1088" text-anchor="end">0.816</text>
+<text x="872" y="1211" text-anchor="middle">1</text>
+<text x="946" y="1211" text-anchor="middle">2</text>
+<text x="1020" y="1211" text-anchor="middle">3</text>
+<text x="1094" y="1211" text-anchor="middle">4</text>
+<text x="1168" y="1211" text-anchor="middle">5</text>
+<circle cx="872" cy="1150.31" r="3.1" fill="#195DA7"><title>Full k=1, fdp=0.305542</title></circle>
+<path d="M872 1150.31 L946 1175.28" stroke="#195DA7" stroke-width="2"/>
+<circle cx="946" cy="1175.28" r="3.1" fill="#195DA7"><title>Full k=2, fdp=0.113335</title></circle>
+<path d="M946 1175.28 L1020 1182.11" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1020" cy="1182.11" r="3.1" fill="#195DA7"><title>Full k=3, fdp=0.0607598</title></circle>
+<path d="M1020 1182.11 L1094 1185.20" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1094" cy="1185.20" r="3.1" fill="#195DA7"><title>Full k=4, fdp=0.036987</title></circle>
+<path d="M1094 1185.20 L1168 1187.83" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1168" cy="1187.83" r="3.1" fill="#195DA7"><title>Full k=5, fdp=0.0166667</title></circle>
+<circle cx="872" cy="1127.69" r="3.1" fill="#DB510D"><title>p=500 k=1, fdp=0.479671</title></circle>
+<path d="M872 1127.69 L946 1155.04" stroke="#DB510D" stroke-width="2"/>
+<circle cx="946" cy="1155.04" r="3.1" fill="#DB510D"><title>p=500 k=2, fdp=0.269116</title></circle>
+<path d="M946 1155.04 L1020 1167.49" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1020" cy="1167.49" r="3.1" fill="#DB510D"><title>p=500 k=3, fdp=0.173312</title></circle>
+<path d="M1020 1167.49 L1094 1177.72" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1094" cy="1177.72" r="3.1" fill="#DB510D"><title>p=500 k=4, fdp=0.0945003</title></circle>
+<path d="M1094 1177.72 L1168 1188.38" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1168" cy="1188.38" r="3.1" fill="#DB510D"><title>p=500 k=5, fdp=0.0125</title></circle>
+<circle cx="872" cy="1138.97" r="3.1" fill="#137C6A"><title>p=1000 k=1, fdp=0.392823</title></circle>
+<path d="M872 1138.97 L946 1147.33" stroke="#137C6A" stroke-width="2"/>
+<circle cx="946" cy="1147.33" r="3.1" fill="#137C6A"><title>p=1000 k=2, fdp=0.328494</title></circle>
+<path d="M946 1147.33 L1020 1147.15" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1020" cy="1147.15" r="3.1" fill="#137C6A"><title>p=1000 k=3, fdp=0.329842</title></circle>
+<path d="M1020 1147.15 L1094 1149.86" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1094" cy="1149.86" r="3.1" fill="#137C6A"><title>p=1000 k=4, fdp=0.30902</title></circle>
+<path d="M1094 1149.86 L1168 1156.76" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1168" cy="1156.76" r="3.1" fill="#137C6A"><title>p=1000 k=5, fdp=0.255848</title></circle>
+<circle cx="872" cy="1122.58" r="3.1" fill="#782D9D"><title>p=4000 k=1, fdp=0.519004</title></circle>
+<path d="M872 1122.58 L946 1130.35" stroke="#782D9D" stroke-width="2"/>
+<circle cx="946" cy="1130.35" r="3.1" fill="#782D9D"><title>p=4000 k=2, fdp=0.459148</title></circle>
+<path d="M946 1130.35 L1020 1135.54" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1020" cy="1135.54" r="3.1" fill="#782D9D"><title>p=4000 k=3, fdp=0.419243</title></circle>
+<path d="M1020 1135.54 L1094 1138.13" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1094" cy="1138.13" r="3.1" fill="#782D9D"><title>p=4000 k=4, fdp=0.399299</title></circle>
+<path d="M1094 1138.13 L1168 1138.13" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1168" cy="1138.13" r="3.1" fill="#782D9D"><title>p=4000 k=5, fdp=0.399276</title></circle>
+<text x="817" y="1252" font-weight="bold">Hidden path sparsity (%)</text>
+<path stroke="#D9E2EC" d="M872 1380h296"/><text x="865" y="1384" text-anchor="end">0</text>
+<path stroke="#D9E2EC" d="M872 1327h296"/><text x="865" y="1331" text-anchor="end">49.8</text>
+<path stroke="#D9E2EC" d="M872 1274h296"/><text x="865" y="1278" text-anchor="end">99.6</text>
+<text x="872" y="1401" text-anchor="middle">1</text>
+<text x="946" y="1401" text-anchor="middle">2</text>
+<text x="1020" y="1401" text-anchor="middle">3</text>
+<text x="1094" y="1401" text-anchor="middle">4</text>
+<text x="1168" y="1401" text-anchor="middle">5</text>
+<circle cx="872" cy="1282.82" r="3.1" fill="#195DA7"><title>Full k=1, path_sparsity_pct=91.3195</title></circle>
+<path d="M872 1282.82 L946 1283.56" stroke="#195DA7" stroke-width="2"/>
+<circle cx="946" cy="1283.56" r="3.1" fill="#195DA7"><title>Full k=2, path_sparsity_pct=90.6242</title></circle>
+<path d="M946 1283.56 L1020 1283.75" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1020" cy="1283.75" r="3.1" fill="#195DA7"><title>Full k=3, path_sparsity_pct=90.4443</title></circle>
+<path d="M1020 1283.75 L1094 1283.71" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1094" cy="1283.71" r="3.1" fill="#195DA7"><title>Full k=4, path_sparsity_pct=90.4881</title></circle>
+<path d="M1094 1283.71 L1168 1283.38" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1168" cy="1283.38" r="3.1" fill="#195DA7"><title>Full k=5, path_sparsity_pct=90.7913</title></circle>
+<circle cx="872" cy="1274.88" r="3.1" fill="#DB510D"><title>p=500 k=1, path_sparsity_pct=98.7776</title></circle>
+<path d="M872 1274.88 L946 1275.40" stroke="#DB510D" stroke-width="2"/>
+<circle cx="946" cy="1275.40" r="3.1" fill="#DB510D"><title>p=500 k=2, path_sparsity_pct=98.2886</title></circle>
+<path d="M946 1275.40 L1020 1276.03" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1020" cy="1276.03" r="3.1" fill="#DB510D"><title>p=500 k=3, path_sparsity_pct=97.7055</title></circle>
+<path d="M1020 1276.03 L1094 1276.59" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1094" cy="1276.59" r="3.1" fill="#DB510D"><title>p=500 k=4, path_sparsity_pct=97.1728</title></circle>
+<path d="M1094 1276.59 L1168 1277.09" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1168" cy="1277.09" r="3.1" fill="#DB510D"><title>p=500 k=5, path_sparsity_pct=96.7068</title></circle>
+<circle cx="872" cy="1274.00" r="3.1" fill="#137C6A"><title>p=1000 k=1, path_sparsity_pct=99.6087</title></circle>
+<path d="M872 1274.00 L946 1274.22" stroke="#137C6A" stroke-width="2"/>
+<circle cx="946" cy="1274.22" r="3.1" fill="#137C6A"><title>p=1000 k=2, path_sparsity_pct=99.4039</title></circle>
+<path d="M946 1274.22 L1020 1274.50" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1020" cy="1274.50" r="3.1" fill="#137C6A"><title>p=1000 k=3, path_sparsity_pct=99.137</title></circle>
+<path d="M1020 1274.50 L1094 1274.76" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1094" cy="1274.76" r="3.1" fill="#137C6A"><title>p=1000 k=4, path_sparsity_pct=98.89</title></circle>
+<path d="M1094 1274.76 L1168 1275.01" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1168" cy="1275.01" r="3.1" fill="#137C6A"><title>p=1000 k=5, path_sparsity_pct=98.663</title></circle>
+<circle cx="872" cy="1277.22" r="3.1" fill="#782D9D"><title>p=4000 k=1, path_sparsity_pct=96.5797</title></circle>
+<path d="M872 1277.22 L946 1278.64" stroke="#782D9D" stroke-width="2"/>
+<circle cx="946" cy="1278.64" r="3.1" fill="#782D9D"><title>p=4000 k=2, path_sparsity_pct=95.2497</title></circle>
+<path d="M946 1278.64 L1020 1280.06" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1020" cy="1280.06" r="3.1" fill="#782D9D"><title>p=4000 k=3, path_sparsity_pct=93.9151</title></circle>
+<path d="M1020 1280.06 L1094 1282.22" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1094" cy="1282.22" r="3.1" fill="#782D9D"><title>p=4000 k=4, path_sparsity_pct=91.8879</title></circle>
+<path d="M1094 1282.22 L1168 1284.37" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1168" cy="1284.37" r="3.1" fill="#782D9D"><title>p=4000 k=5, path_sparsity_pct=89.8609</title></circle>
+<text x="817" y="1442" font-weight="bold">Wall time (s)</text>
+<path stroke="#D9E2EC" d="M872 1570h296"/><text x="865" y="1574" text-anchor="end">55</text>
+<path stroke="#D9E2EC" d="M872 1517h296"/><text x="865" y="1521" text-anchor="end">1.42e+03</text>
+<path stroke="#D9E2EC" d="M872 1464h296"/><text x="865" y="1468" text-anchor="end">2.78e+03</text>
+<text x="872" y="1591" text-anchor="middle">1</text>
+<text x="946" y="1591" text-anchor="middle">2</text>
+<text x="1020" y="1591" text-anchor="middle">3</text>
+<text x="1094" y="1591" text-anchor="middle">4</text>
+<text x="1168" y="1591" text-anchor="middle">5</text>
+<circle cx="872" cy="1569.16" r="3.1" fill="#195DA7"><title>Full k=1, wall_s=76.7387</title></circle>
+<path d="M872 1569.16 L946 1566.17" stroke="#195DA7" stroke-width="2"/>
+<circle cx="946" cy="1566.17" r="3.1" fill="#195DA7"><title>Full k=2, wall_s=153.477</title></circle>
+<path d="M946 1566.17 L1020 1563.18" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1020" cy="1563.18" r="3.1" fill="#195DA7"><title>Full k=3, wall_s=230.216</title></circle>
+<path d="M1020 1563.18 L1094 1560.20" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1094" cy="1560.20" r="3.1" fill="#195DA7"><title>Full k=4, wall_s=306.955</title></circle>
+<path d="M1094 1560.20 L1168 1557.21" stroke="#195DA7" stroke-width="2"/>
+<circle cx="1168" cy="1557.21" r="3.1" fill="#195DA7"><title>Full k=5, wall_s=383.693</title></circle>
+<circle cx="872" cy="1568.06" r="3.1" fill="#DB510D"><title>p=500 k=1, wall_s=104.834</title></circle>
+<path d="M872 1568.06 L946 1563.98" stroke="#DB510D" stroke-width="2"/>
+<circle cx="946" cy="1563.98" r="3.1" fill="#DB510D"><title>p=500 k=2, wall_s=209.668</title></circle>
+<path d="M946 1563.98 L1020 1559.91" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1020" cy="1559.91" r="3.1" fill="#DB510D"><title>p=500 k=3, wall_s=314.501</title></circle>
+<path d="M1020 1559.91 L1094 1555.83" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1094" cy="1555.83" r="3.1" fill="#DB510D"><title>p=500 k=4, wall_s=419.335</title></circle>
+<path d="M1094 1555.83 L1168 1551.75" stroke="#DB510D" stroke-width="2"/>
+<circle cx="1168" cy="1551.75" r="3.1" fill="#DB510D"><title>p=500 k=5, wall_s=524.169</title></circle>
+<circle cx="872" cy="1564.52" r="3.1" fill="#137C6A"><title>p=1000 k=1, wall_s=195.79</title></circle>
+<path d="M872 1564.52 L946 1556.91" stroke="#137C6A" stroke-width="2"/>
+<circle cx="946" cy="1556.91" r="3.1" fill="#137C6A"><title>p=1000 k=2, wall_s=391.58</title></circle>
+<path d="M946 1556.91 L1020 1549.29" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1020" cy="1549.29" r="3.1" fill="#137C6A"><title>p=1000 k=3, wall_s=587.37</title></circle>
+<path d="M1020 1549.29 L1094 1541.67" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1094" cy="1541.67" r="3.1" fill="#137C6A"><title>p=1000 k=4, wall_s=783.16</title></circle>
+<path d="M1094 1541.67 L1168 1534.06" stroke="#137C6A" stroke-width="2"/>
+<circle cx="1168" cy="1534.06" r="3.1" fill="#137C6A"><title>p=1000 k=5, wall_s=978.95</title></circle>
+<circle cx="872" cy="1550.51" r="3.1" fill="#782D9D"><title>p=4000 k=1, wall_s=555.938</title></circle>
+<path d="M872 1550.51 L946 1528.88" stroke="#782D9D" stroke-width="2"/>
+<circle cx="946" cy="1528.88" r="3.1" fill="#782D9D"><title>p=4000 k=2, wall_s=1111.88</title></circle>
+<path d="M946 1528.88 L1020 1507.26" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1020" cy="1507.26" r="3.1" fill="#782D9D"><title>p=4000 k=3, wall_s=1667.82</title></circle>
+<path d="M1020 1507.26 L1094 1485.63" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1094" cy="1485.63" r="3.1" fill="#782D9D"><title>p=4000 k=4, wall_s=2223.75</title></circle>
+<path d="M1094 1485.63 L1168 1464.00" stroke="#782D9D" stroke-width="2"/>
+<circle cx="1168" cy="1464.00" r="3.1" fill="#782D9D"><title>p=4000 k=5, wall_s=2779.69</title></circle>
+</g></svg>

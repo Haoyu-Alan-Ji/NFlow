@@ -5,3 +5,6 @@
 # Slurm reads the uploaded scripts on Linux, including snapshots built on Windows.
 /experiments/bnn/**/*.sh text eol=lf
 /experiments/bnn/msi_bnn/nflow_bnn_status text eol=lf
+
+# Keep downloaded reports identical to the MSI SHA-256 receipts after Windows checkout.
+/results/bnn/multistart550/ms550_20261226_e3f2501_a/* text eol=lf

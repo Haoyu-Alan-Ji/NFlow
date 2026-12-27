@@ -11,6 +11,38 @@
 # Keep the MSI username local. The published ablation summary contains only results.
 /data/bnn/msi-user.txt
 
+# Five starts per dataset. Only the overview and verified MSI summaries are published.
+/results/bnn/multistart550/*
+!/results/bnn/multistart550/README.md
+!/results/bnn/multistart550/overview.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/
+/results/bnn/multistart550/ms550_20261226_e3f2501_a/*
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/best5.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/best_of_k.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/best_of_k.svg
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/calibration.json
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/checkpoints.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/fp_distance.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/inclusion.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/initialization.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/k_by_data.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/k_gain.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/k_summary.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/memory.md
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/metrics.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/paired.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/paired_by_data.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/proxies.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/report.md
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/runs.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/selection.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/sensitivity.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/sensitivity_by_data.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/stability.csv
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/summary.json
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/tables.tex
+!/results/bnn/multistart550/ms550_20261226_e3f2501_a/trajectories.csv
+
 # Continuous polynomial inputs: compact tables, research note and three figures.
 /results/bnn/poly_input/*
 !/results/bnn/poly_input/研究说明.md

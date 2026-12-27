@@ -1,0 +1,33 @@
+\begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\caption{Single starts. Signal $R_f^2$ requires complete coverage. Other metrics use available scores. Time sums all attempted starts per decision, including failures. Ordinary and Role-aware denote DSS-LVR with uniform MADE masks. Full uses role boundaries.}
+\begin{tabular}{l*{14}{r}}\hline
+Model & $p$ & $\rho$ & $\omega$ & Success & Fail & NA & $R_f^2$ & TPR & FPR & FP & FN & FDP & Sparse (\%) & Time (s) \\ \hline
+Dense & 200 & 0.0 & 1 & 0/50 & 50 & 0 & -0.3780 & NA & NA & NA & NA & NA & 0.0 & 55.0 \\
+Ordinary & 200 & 0.0 & 1 & 9/50 & 41 & 0 & -0.1812 & 1.000 & 0.823 & 156.400 & 0.000 & 0.816 & 87.0 & 76.9 \\
+Role-aware & 200 & 0.0 & 1 & 39/50 & 11 & 0 & 0.3985 & 0.944 & 0.233 & 44.220 & 0.560 & 0.289 & 91.5 & 78.8 \\
+Full & 200 & 0.0 & 1 & 37/50 & 13 & 0 & 0.3679 & 0.910 & 0.249 & 47.260 & 0.900 & 0.306 & 91.3 & 76.7 \\
+Full & 200 & 0.0 & 2 & 5/50 & 45 & 0 & -0.1793 & 0.540 & 0.495 & 94.060 & 4.600 & 0.753 & 97.1 & 77.9 \\
+Full & 200 & 0.25 & 1 & 42/50 & 8 & 0 & 0.4713 & 0.908 & 0.166 & 31.520 & 0.920 & 0.226 & 91.1 & 78.3 \\
+Full & 200 & 0.5 & 1 & 44/50 & 6 & 0 & 0.5048 & 0.898 & 0.121 & 23.080 & 1.020 & 0.139 & 90.2 & 78.2 \\
+Full & 200 & 0.75 & 1 & 47/50 & 3 & 0 & 0.5634 & 0.818 & 0.015 & 2.940 & 1.820 & 0.083 & 91.5 & 78.3 \\
+Full & 500 & 0.0 & 1 & 17/50 & 33 & 0 & 0.0701 & 0.520 & 0.269 & 131.600 & 4.800 & 0.480 & 98.8 & 104.8 \\
+Full & 1000 & 0.0 & 1 & 11/50 & 39 & 0 & 0.0063 & 0.312 & 0.184 & 182.480 & 6.880 & 0.393 & 99.6 & 195.8 \\
+Full & 4000 & 0.0 & 1 & 1/50 & 49 & 0 & 0.0020 & 0.288 & 0.297 & 1185.860 & 7.120 & 0.519 & 96.6 & 555.9 \\
+\hline\end{tabular}\end{table*}
+
+\begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\caption{Five starts per dataset, minimum noisy validation MSE. Signal $R_f^2$ requires complete coverage. Other metrics use available scores. Time sums all attempted starts per decision, including failures. Ordinary and Role-aware denote DSS-LVR with uniform MADE masks. Full uses role boundaries.}
+\begin{tabular}{l*{14}{r}}\hline
+Model & $p$ & $\rho$ & $\omega$ & Success & Fail & NA & $R_f^2$ & TPR & FPR & FP & FN & FDP & Sparse (\%) & Time (s) \\ \hline
+Dense & 200 & 0.0 & 1 & 0/10 & 10 & 0 & -0.3543 & NA & NA & NA & NA & NA & 0.0 & 275.2 \\
+Ordinary & 200 & 0.0 & 1 & 7/10 & 3 & 0 & 0.3945 & 1.000 & 0.314 & 59.700 & 0.000 & 0.447 & 77.1 & 384.7 \\
+Role-aware & 200 & 0.0 & 1 & 10/10 & 0 & 0 & 0.6735 & 0.930 & 0.004 & 0.700 & 0.700 & 0.047 & 88.5 & 393.8 \\
+Full & 200 & 0.0 & 1 & 10/10 & 0 & 0 & 0.6601 & 0.920 & 0.001 & 0.200 & 0.800 & 0.017 & 90.8 & 383.7 \\
+Full & 200 & 0.0 & 2 & 4/10 & 6 & 0 & 0.0939 & 0.310 & 0.154 & 29.300 & 6.900 & 0.525 & 96.4 & 389.4 \\
+Full & 200 & 0.25 & 1 & 10/10 & 0 & 0 & 0.6910 & 0.900 & 0.002 & 0.400 & 1.000 & 0.029 & 89.0 & 391.7 \\
+Full & 200 & 0.5 & 1 & 10/10 & 0 & 0 & 0.6980 & 0.910 & 0.000 & 0.000 & 0.900 & 0.000 & 88.6 & 390.8 \\
+Full & 200 & 0.75 & 1 & 10/10 & 0 & 0 & 0.6791 & 0.900 & 0.002 & 0.400 & 1.000 & 0.032 & 88.2 & 391.4 \\
+Full & 500 & 0.0 & 1 & 9/10 & 1 & 0 & 0.4575 & 0.630 & 2.04e-04 & 0.100 & 3.700 & 0.013 & 96.7 & 524.2 \\
+Full & 1000 & 0.0 & 1 & 7/10 & 3 & 0 & 0.1797 & 0.500 & 0.038 & 37.900 & 5.000 & 0.256 & 98.7 & 979.0 \\
+Full & 4000 & 0.0 & 1 & 1/10 & 9 & 0 & 0.0205 & 0.200 & 0.212 & 844.700 & 8.000 & 0.399 & 89.9 & 2779.7 \\
+\hline\end{tabular}\end{table*}
