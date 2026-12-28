@@ -6,6 +6,7 @@
 
 | 实验 | 代码与读出 | 已发布结果 |
 |---|---|---|
+| 高维与高频的深度对照 | [实验矩阵](depth_tuning/design.py) · [训练](depth_tuning/engine.py) · [分支选型](depth_tuning/selection.py) · [诊断](depth_tuning/diagnostics.py) · [评分](depth_tuning/analysis.py) · [配对统计](depth_tuning/stats.py) | [独立确认与迁移](../../results/bnn/depth_tuning/README.md) · [完整报告](../../results/bnn/depth_tuning/depth_20261227_dd50bfa_a/report.md) |
 | 同数据五启动 | [场景与种子](multistart550/protocol.py) · [生成与校准](multistart550/datasets.py) · [训练](multistart550/engine.py) · [诊断](multistart550/diagnostics.py) · [选择](multistart550/analysis.py) · [配对与汇总](multistart550/stats.py) | [11 组对照](../../results/bnn/multistart550/README.md) · [完整报告](../../results/bnn/multistart550/ms550_20261226_e3f2501_a/report.md) |
 | Smooth 四行消融 | [四种模型](ablation4/models.py) · [训练](ablation4/engine.py) · [选择和统计](ablation4/analysis.py) · [托管与复算](ablation4/pipeline.py) | [报告](../../results/bnn/ablation4/ab4_20261226_5e9b8c6_a/report.md) · [摘要](../../results/bnn/ablation4/ab4_20261226_5e9b8c6_a/memory.md) |
 | 联合 IAF 方案 A | [结构变换](iaf_group_a/flow.py) · [本机实验](iaf_group_a/control.py) | [11 组及失败分析](../../results/bnn/iaf_group_a/README.md) |
@@ -26,6 +27,8 @@ python -m unittest discover -s test/bnn -t . -p "test_*.py"
 部分回归测试会从 Git 历史读取固定版本，浅克隆可能缺失相应提交。硬件测试需要 CUDA 版 PyTorch 和可用显卡。未满足条件时，测试框架会列出跳过的检查。
 
 ## MSI 与历史批次
+
+深度实验已完成并独立复算。用 `python -m unittest discover -s test/bnn -t . -p "test_depth*.py"` 运行这批测试。登录已部署的 MSI 环境后，`~/NFlow/depth-status --report` 显示完整报告。已配置批次的本机可用 [MSI-status.cmd](depth_tuning/MSI-status.cmd) 核验回传。详细的[阶段调度](depth_tuning/schedule.py)和[复算入口](depth_tuning/pipeline.py)使用同一份冻结名单。
 
 同数据五启动批次已完成。可在仓库根目录用 `python -m unittest discover -s test/bnn -t . -p "test_multistart550*.py"` 运行本轮测试。已配置该批次的机器可用 [MSI-status.cmd](multistart550/MSI-status.cmd) 查询与核验回传。[MSI-recover.cmd](multistart550/MSI-recover.cmd) 只用于补缺，已完成的批次无需再次提交。
 

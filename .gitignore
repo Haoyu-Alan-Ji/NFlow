@@ -11,6 +11,35 @@
 # Keep the MSI username local. The published ablation summary contains only results.
 /data/bnn/msi-user.txt
 
+# Depth study. Only the index and the verified compact return package are public.
+/results/bnn/depth_tuning/*
+!/results/bnn/depth_tuning/README.md
+!/results/bnn/depth_tuning/overview.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/
+/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/*
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/best5.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/checkpoints.csv.gz
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/configurations.json
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/costs.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/decisions.json
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/failure_types.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/flags.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/inclusion.csv.gz
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/initialization.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/k_by_data.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/k_summary.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/memory.md
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/metrics.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/paired_by_data.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/paired.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/report.md
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/runs.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/selection.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/stability.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/subsets.csv
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/summary.json
+!/results/bnn/depth_tuning/depth_20261227_dd50bfa_a/trajectories.csv.gz
+
 # Five starts per dataset. Only the overview and verified MSI summaries are published.
 /results/bnn/multistart550/*
 !/results/bnn/multistart550/README.md
