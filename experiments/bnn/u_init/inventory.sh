@@ -6,6 +6,13 @@ squeue -h -u "$USER" -o '%i|%a|%T|%R|%Z' | head -30
 sinfo -h -p msigpu,msismall -o '%P|%G|%t|%D|%m|%l' | sort
 scontrol show config | grep -Ei 'MaxArraySize|MaxJobCount|DependencyParameters'
 scontrol show partition msigpu | grep -E 'MaxTime|MaxNodes|QoS|TRES='
+if [[ "$NFLOW_U_CPU" == 1 ]]; then
+  scontrol show partition msismall | grep -E 'MaxTime|MaxNodes|QoS|TRES=|State=|DefMem|MaxMem'
+  sinfo -p msismall -h -o '%P|%C|%F|%l'
+  sinfo -p msismall -N -h -o '%f' | sort | uniq -c | head -15
+  squeue -r -h -u "$USER" -o '%P %T' | sort | uniq -c
+  find "$HOME/NFlow/msi_bnn" -maxdepth 1 -type d -iname '*ucpu*' -print
+fi
 sacctmgr -nP show user "$USER" format=User,DefaultAccount
 sacctmgr -nP show assoc where user="$USER" format=Account,Partition,DefaultQOS,QOS,MaxJobs,MaxSubmit,MaxTRES,GrpTRES
 sacctmgr -nP show qos normal,common_agate format=Name,MaxTRESPA,MaxTRESPU,MaxJobsPU,MaxSubmitPU,MaxWall
@@ -14,6 +21,8 @@ storage=("$HOME" /scratch.global)
 if [[ "$account" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]]; then
   squeue -A "$account" -h -r -o '%T|%b' | sort | uniq -c | head -20
   storage+=("/projects/standard/$account/shared")
+  ls -ld "/projects/standard/$account/shared"
+  if test -w "/projects/standard/$account/shared"; then echo "Project storage writable"; fi
 fi
 userquota
 groupquota

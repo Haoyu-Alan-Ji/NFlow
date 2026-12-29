@@ -1,4 +1,5 @@
 """Generate the Chinese report from the same locked estimands as the compact CSVs."""
+from . import CPU
 from .stats import finite, mean
 
 
@@ -50,6 +51,52 @@ def result_tables(lines, names, obs):
 
 def counts_any(w):
     return f'{w["any_success_n"]}/{w["any_corrected_n"]}'
+
+
+def cpu_summary(lines, memory, d, obs, pairs, summary):
+    """Separate finding a useful start from selecting it without B."""
+    scope = ("CPU 独立训练并按本批开发 A 选型。不同设备的同名种子可能产生不同的初值和抽样，"
+             "本批衡量 CPU 环境内的方法差异，不检验与 GPU 的逐次等价性。")
+    rule = ("下表按剔除近常数后的成功口径。单次统计 100 次启动。其余计数按 10 份数据计算。"
+            "“至少一次”用锁定后的 B 和门记录判断十次中是否出现成功候选。"
+            "实际使用时只凭 A 选一次。“漏选”仅计有成功候选却选到可判定失败者的情形，"
+            "无法判定的胜者另列。十次启动不能保证每份新数据或每种环境都能成功。")
+    rows = table("配方 单次成功/100 至少一次/10 A选中成功/10 漏选/10 A胜者未知/10 十次平均线程小时")
+    for name, mode in sorted(obs):
+        if mode != "best10":
+            continue
+        single, winner = obs[name,"single"], obs[name,mode]
+        if winner["any_corrected_n"] != sum(winner[k] for k in
+                ("corrected_n","missed_corrected_n","unknown_with_corrected_n")):
+            raise ValueError("Unaccounted successful candidates in "+name)
+        rows.append(line(name,single["corrected_n"],winner["any_corrected_n"],winner["corrected_n"],
+                         winner["missed_corrected_n"],winner["unknown_n"],f(winner["attempt_thread_hours"],2)))
+    lines.extend(["","### 十次启动能否找到并选中可用结果", "",scope,"",rule,*rows])
+    memory.extend(["",scope,"",rule,*rows,""])
+    lines.extend(["","### 同一数据上相对基准的改善","",
+                  "高频按预先选定的 U★ 对照同调度 U0，高维按相同深度对照 H0。"
+                  "各差值均为左减右。成功率用 10 份数据作分母，未知不记为成功。"
+                  "全体 ΔR² 包含负分，只在双方可评分的数据上求差。共同成功 ΔR² 另限于双方都选中成功者。"
+                  "区间为按数据份配对重抽的探索性 95% 区间。"])
+    lines.extend(table("对照 Δ至少一次率 Δ选中成功率 新增成功 失去成功 未知 全体ΔR² 可评对数 共同成功 共同成功ΔR²"))
+    contrasts = [(d["u_star"]+"-"+s,"U0-"+s) for s in ("L0", d["l_star"])]
+    contrasts.extend((h+"-"+s,h+"-H0") for h in ("20x40","20x20x20") for s in ("H1","H2"))
+    for left, right in contrasts:
+        p = next(t for t in pairs if t["contrast"]==left+" vs "+right
+                 and t["mode"]==t["reference_mode"]=="best10")
+        label = left+" − "+right
+        lines.append(line(label,ci(p,"any_corrected"),ci(p,"corrected"),p["corrected_rescued"],
+                          p["corrected_lost"],p["corrected_unknown"],ci(p),p["r2_n_data"],
+                          p["corrected_common"],f(p["delta_corrected_common_r2"])))
+        memory.append(f'{label} 在十选一修正口径下新增成功 {p["corrected_rescued"]} 份，'
+                      f'失去 {p["corrected_lost"]} 份，未知 {p["corrected_unknown"]} 份。'
+                      f'可评 {p["r2_n_data"]} 对的 ΔR² 为 {ci(p)}，'
+                      f'共同成功 {p["corrected_common"]} 对的 ΔR² 为 {f(p["delta_corrected_common_r2"])}。')
+    cost = (f'CPU 正式拟合累计约 {f(summary["attempt_thread_hours"],2)} 线程小时，'
+            '按每次尝试耗时乘以训练线程数估算。中断尝试只计至最后一次进度记录。'
+            '每行十次成本按数据份取平均，均不含排队、预检和独立汇总，实际完成时间还取决于并行度。')
+    lines.extend(["",cost+" 详见[分阶段成本](costs.csv)及[配对差](paired.csv)。"])
+    memory.append(cost)
 
 
 def decisions_text(d):
@@ -224,6 +271,8 @@ def render(out,tables,decisions,summary):
             obs[name,mode]["input_failures"] = sum(bool(t.get("all_inputs")) and not t["success"]
                         for t in runs if t["cohort"]=="confirm" and t["name"]==name)
         pairs = tables["paired.csv"]
+        if CPU:
+            cpu_summary(lines,memory,decisions,obs,pairs,summary)
         lines.extend(["","### 高频交互"])
         result_tables(lines,sorted(name for name,m in obs if name.startswith("U") and m=="single"),obs)
         evidence(lines,memory,decisions,obs,pairs,tables,summary)
@@ -247,10 +296,12 @@ def render(out,tables,decisions,summary):
                       '单个启动按实际表现统计。所有子集用训练完整且含噪 A 可评分者的未舍入 MSE 择优，同分取更小 r。'
                       '全组无可评者记缺失，不用 B 递补。子集重叠，仅以数据份为重复单位。'
                       '主对比区间为 10,000 次按数据份配对重抽的百分位数，不代表因果关系。'])
-        lines.extend(table("阶段 启动 数值失败 训练秒 诊断秒 评分秒 尝试总秒"))
+        lines.extend(table("阶段 启动 数值失败 训练秒 诊断秒 评分秒 尝试总秒"+
+                           (" 线程数 线程小时 单次最大RSS(MiB)" if CPU else "")))
         for c in summary["costs"]:
+            extra = (c["cpu_threads"],f(c["attempt_thread_hours"],2),f(c["peak_rss_mb"],1)) if CPU else ()
             lines.append(line(c["stage"],c["n"],c["numeric_n"],*(f(c[k],1) for k in
-                              ("train_s","diag_s","score_s","attempt_s"))))
+                              ("train_s","diag_s","score_s","attempt_s")),*extra))
         lines.extend(["", "历史成功要求完整可评，R² 正，结构可核验，输入与所有隐藏层没有同时全选，"
                       "且 500 个联合抽样中至少一次有完整通路。PIP 严格大于 0.5 才入选。隐藏路径先在每抽内乘各层开启数。"
                       "全输入失败中另标末端探针训练响应 R² 正而 A 响应 R² 非正的子集。"

@@ -1,5 +1,8 @@
 """Full DSS-LVR, independent 2,000-step starts with matched diagnostic and readout streams."""
 import math
+import os
+import platform
+import sys
 import time
 
 import numpy as np
@@ -8,7 +11,7 @@ import torch
 from ..ablation4.engine import DRAWS, MC, configure_cuda
 from ..depth_tuning import engine as depth
 from ..depth_tuning.models import describe, digest, noise, prepare, streams, transform
-from . import design, diagnostics, heads
+from . import CPU, design, diagnostics, heads
 
 
 PILOT_STEPS, PILOT_WARMUP, PILOT_SWITCH = heads.PILOT_TOTAL, heads.PILOT_W, heads.PILOT_SWITCH
@@ -116,20 +119,68 @@ def _compare_old(cfg, unit, x, y, step, block, audit, expected):
     return observed
 
 
-def fit(cfg, run_seed, data, progress, info, pilot=False):
-    """Public entry point always requires CUDA and the complete 4000/1000/1000 data."""
-    p = cfg["p"]
+def _check_shapes(p, data):
     shapes = dict(x=(4000, p), y=(4000,), xa=(1000, p), ya=(1000,), xb=(1000, p))
     if set(data) != set(shapes) or any(tuple(data[k].shape) != v for k, v in shapes.items()):
         raise ValueError("Expected training and noisy A data, and held-out inputs only")
-    configure_cuda()
-    torch.cuda.reset_peak_memory_stats()
-    return _run(cfg, run_seed, data, progress, info, pilot, torch.device("cuda"))
+
+
+def _configure_cpu():
+    """One fit per task. The job script pins the math libraries before Python starts."""
+    n = int(os.environ["SLURM_CPUS_PER_TASK"])
+    if n < 1 or (hasattr(os, "sched_getaffinity") and n > len(os.sched_getaffinity(0))):
+        raise RuntimeError("CPU thread request exceeds the allocation")
+    torch.set_num_threads(n)
+    if torch.get_num_interop_threads() != 1:
+        torch.set_num_interop_threads(1)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.use_deterministic_algorithms(True)
+    if torch.get_num_threads() != n:
+        raise RuntimeError("Incorrect CPU thread count")
+
+
+def _cpu_model():
+    if sys.platform.startswith("linux"):
+        with open("/proc/cpuinfo", encoding="utf8") as f:
+            for line in f:
+                if line.startswith("model name"):
+                    return line.partition(":")[2].strip()
+    return platform.processor() or platform.machine()
+
+
+def _peak_rss_mb():
+    if sys.platform == "win32":
+        # Local timing checks only. Linux jobs require no third-party RSS library.
+        try:
+            import psutil
+        except ImportError:
+            return None
+        return psutil.Process().memory_info().peak_wset / 2**20
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (2**20 if sys.platform == "darwin" else 1024)
+
+
+def fit(cfg, run_seed, data, progress, info, pilot=False):
+    """Use the frozen batch's device for all starts, with no automatic fallback."""
+    _check_shapes(cfg["p"], data)
+    if CPU:
+        _configure_cpu()
+        device = torch.device("cpu")
+    else:
+        configure_cuda()
+        torch.cuda.reset_peak_memory_stats()
+        device = torch.device("cuda")
+    return _run(cfg, run_seed, data, progress, info, pilot, device)
 
 
 def _run(cfg, run_seed, data, progress, info, pilot, device):
-    if bool(pilot) != (run_seed == PILOT_SEED) or (not pilot and device.type != "cuda"):
+    if bool(pilot) != (run_seed == PILOT_SEED):
         raise ValueError("Only the independent preflight seed can be used in tests")
+    if not pilot:
+        if device.type != ("cpu" if CPU else "cuda"):
+            raise ValueError("Cannot mix training devices in this batch")
+        _check_shapes(cfg["p"], data)
     p = cfg["p"]
     if p not in BLOCKS or cfg["schedule"][0] != ("L" if p == 200 else "H"):
         raise ValueError("Incompatible schedule and scene")
@@ -155,7 +206,7 @@ def _run(cfg, run_seed, data, progress, info, pilot, device):
         meta = dict(steps=done, train_s=train_s, score_s=score_s, diag_s=diag_s,
                     replay_s=replay_s, replay_steps=replay_steps,
                     fit_wall_s=depth._clock(device)-start, numeric_failure=reason, failure_step=failure_step,
-                    gpu=torch.cuda.get_device_name() if device.type == "cuda" else "CPU test",
+                    gpu=torch.cuda.get_device_name() if device.type == "cuda" else "CPU",
                     checkpoint_bytes=checkpoint_bytes, prefix_hashes=hashes,
                     prefix_sha=hashes.get(str(boundary), "") if p == 200 else "",
                     peak_gpu_mb=peak(), peak_reserved_mb=(torch.cuda.max_memory_reserved()/2**20
@@ -169,6 +220,10 @@ def _run(cfg, run_seed, data, progress, info, pilot, device):
                     a_invalid=not bool(np.isfinite(arrays.get("pred_a", np.nan)).all()),
                     b_invalid=not bool(np.isfinite(arrays.get("pred_b", np.nan)).all()))
         arrays.update({k: np.stack(v) for k, v in storage.items()})
+        if device.type == "cpu":
+            meta.update(device="cpu", cpu_threads=torch.get_num_threads(), cpu_model=_cpu_model(),
+                        peak_rss_mb=_peak_rss_mb(), cpu_capability=torch.backends.cpu.get_cpu_capability(),
+                        mkl_cbwr=os.getenv("MKL_CBWR", ""))
         return meta, arrays
 
     for step in range(nsteps+1):
@@ -207,7 +262,10 @@ def _run(cfg, run_seed, data, progress, info, pilot, device):
                 replay_s += depth._clock(device)-ts
                 replay_steps = step
         if progress and (step == 1 or step % 25 == 0 or probe):
-            progress(dict(step=step, elapsed_s=time.perf_counter()-start, peak_gpu_mb=peak()))
+            beat = dict(step=step, elapsed_s=time.perf_counter()-start, peak_gpu_mb=peak())
+            if device.type == "cpu":
+                beat.update(peak_rss_mb=_peak_rss_mb(), cpu_threads=torch.get_num_threads())
+            progress(beat)
     ts = depth._clock(device)
     xb = torch.as_tensor(data["xb"], dtype=torch.float32, device=device)
     reason, arrays = _readout(net.eval(), unit, xa, xb)

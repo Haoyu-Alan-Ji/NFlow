@@ -1,15 +1,16 @@
-"""MSI stage controller. Release only validated arrays. One process and one A100 per key."""
+"""MSI stage controller. One process per fit on the device bound to this run."""
 import math
 import json
 import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from collections import defaultdict
 
 from ..finetune.status import call,query
-from . import design as d
+from . import CPU,design as d
 from .protocol import ROOT,RUN,read,write,now,sha,ident,verify,plans,valid,pilots,LIMITS
 
 
@@ -29,21 +30,38 @@ def budget(site,receipt):
     cost={}
     for t,obs in zip(pilots(),receipt['rows'],strict=True):
         c=t['config']
-        if (not 0<obs['peak_gpu_mb']<receipt['total_mb']*.95 or 'A100' not in obs['gpu']
+        if CPU:
+            peak=obs['peak_rss_mb']
+            hardware=(obs['device']=='cpu' and obs['gpu']=='CPU' and obs['peak_gpu_mb']==0
+                      and obs['cpu_threads']==site['worker_cpus'] and obs['mkl_cbwr']=='AVX2'
+                      and 0<peak<site['worker_mem_gb']*1024*.90)
+        else:
+            peak=obs['peak_gpu_mb']
+            hardware=0<peak<receipt['total_mb']*.95 and 'A100' in obs['gpu']
+        if (not hardware
             or any(obs[k]!=c[k] for k in ('p','hidden','made','schedule','u'))
             or not 0<obs['steady_p90_s']<60 or obs['checkpoint_bytes']<=0 or obs['max_grad_error']>=.001):
             raise ValueError('Preflight identity, memory, timing or derivative mismatch')
         k=band(c)
         profile=dict(step=obs['steady_p90_s'],probe=obs['diag_s']/obs['probes'],
-                     overhead=15+obs['score_s'],peak=obs['peak_gpu_mb'])
+                     overhead=15+obs['score_s'],peak=peak)
         cost[k]={x:max(v,cost.get(k,{}).get(x,0.)) for x,v in profile.items()}
     counts=dict(osc=1475,high2=300,high3=300)
     hours={k:n*estimate(cost,k,2000)/3600 for k,n in counts.items()}
     # Max 23 probes versus 6 in pilot. Separate 16 score files, raw data and replay space.
     gb=math.ceil(20+2075*receipt['max_fit_bytes']*5/1e9)
-    if (min(site['available_gb'],site['group_gb'])<gb or site['available_files']<52000 or
+    space=site['group_gb'] if CPU else min(site['available_gb'],site['group_gb'])
+    if (space<gb or site['available_files']<52000 or
             site['max_submitted']<1610 or site['max_array']<1600):
         raise RuntimeError('Insufficient storage, array size or scheduling quota')
+    if CPU:
+        if (site['available_gb']<12 or site['group_files']<52000 or
+                site['worker_cpus']*1600>site['account_cpus'] or
+                site['worker_mem_gb']*1600>site['account_mem_gb']):
+            raise RuntimeError('Insufficient CPU, memory or archive quota')
+        return dict(cost=cost,reserve_gb=gb,reserve_files=52000,counts=counts,
+                    fit_hours=sum(hours.values()),hours_by_band=hours,
+                    core_hours=sum(hours.values())*site['worker_cpus'],threads=site['worker_cpus'])
     return dict(cost=cost,reserve_gb=gb,reserve_files=52000,counts=counts,
                 gpu_hours=sum(hours.values()),hours_by_band=hours)
 
@@ -59,7 +77,7 @@ def ranges(indices):
 
 
 def spec(role,stage,attempt,site,revision,dep='',indices=(),band_id='',minutes=None,plan_sha=''):
-    gpu=role in ('worker','pilot')
+    gpu=not CPU and role in ('worker','pilot')
     kind='gpu' if gpu else 'cpu'
     array=''
     if role=='worker':
@@ -67,13 +85,31 @@ def spec(role,stage,attempt,site,revision,dep='',indices=(),band_id='',minutes=N
             raise ValueError('Array bounds')
         array=ranges(indices)+'%'+str(min(len(indices),site['concurrency']))
     label=f'{role}-{stage}-{attempt}'+('-'+band_id if band_id else '')
-    name='nfu'+revision[:7]+'-'+label
+    name=('nfc' if CPU else 'nfu')+revision[:7]+'-'+label
     log=str(ROOT/'logs'/(label+('-%A_%a' if array else '-%j')+'.log'))
-    minutes=minutes or (60 if role in ('prepare','advance') else site['pilot_minutes' if gpu else 'cpu_minutes'])
+    minutes=minutes or (60 if role in ('prepare','advance') else site['pilot_minutes' if gpu or role=='pilot' else 'cpu_minutes'])
+    if CPU and role in ('worker','prepare','advance','finish'):
+        from .cpu_walltime import MINUTES
+        # Node-to-node speed varied widely in the first CPU array. Keep the
+        # measured cost estimate separate from the scheduler's kill deadline.
+        floor=MINUTES.get(band_id if role=='worker' else role,0)
+        minutes=min(site.get('cpu_max_minutes',5760),max(minutes,floor))
+    cpus=site[kind+'_cpus']
+    mem=20 if role in ('prepare','advance') else site[kind+'_mem_gb']
+    if CPU and role in ('worker','pilot'):
+        if site['cpu_partition']!='msismall':
+            raise ValueError('Unexpected CPU partition')
+        cpus=site['worker_cpus']
+        mem=site['worker_mem_gb']
+        if role=='pilot':
+            cpus*=site['pilot_slots']
+            mem*=site['pilot_slots']
+    if role=='handoff':
+        cpus,mem,minutes=2,6,15
     args=['sbatch','--parsable','--job-name='+name,'--nodes=1','--ntasks=1','--no-requeue',
           '--account='+site['account'],'--partition='+site[kind+'_partition'],
           '--chdir='+str(ROOT/'src'),'--output='+log,'--error='+log,'--time='+str(minutes),
-          '--mem='+str(20 if role in ('prepare','advance') else site[kind+'_mem_gb'])+'G','--cpus-per-task='+str(site[kind+'_cpus'])]
+          '--mem='+str(mem)+'G','--cpus-per-task='+str(cpus)]
     if gpu:
         args+=['--gres=gpu:'+site['gpu_type']+':1','--tmp=4G']
     if array:
@@ -178,11 +214,28 @@ def setup(meta):
         raise RuntimeError('Runtime or plan changed')
     env=dict(python=sys.executable,version=sys.version,torch=torch.__version__,cuda=torch.version.cuda,
              numpy=numpy.__version__,scipy=scipy.__version__,revision=meta['revision'],activation=sha(ROOT/'activate.sh'))
+    if CPU:
+        import getpass
+        account=read(ROOT/'site.json')['account']
+        if not re.fullmatch(r'[A-Za-z0-9._-]+',account):
+            raise ValueError('Unexpected account')
+        base=Path('/projects/standard')/account/'shared'
+        if base.resolve()!=base or not base.is_dir():
+            raise ValueError('Project path unavailable')
+        archive=base/(getpass.getuser()+'-NFlow-'+RUN+'-'+meta['revision'][:12])
+        archive.mkdir(mode=0o700)
+        archive.chmod(0o700)
+        if archive.resolve()!=archive or archive.stat().st_uid!=os.getuid() or archive.stat().st_mode&0o077:
+            raise ValueError('Private archive unavailable')
+        for key in ('fits','scores','data'):
+            (archive/key).mkdir(mode=0o700)
+            (ROOT/key).symlink_to(archive/key,target_is_directory=True)
+        env.update(device='cpu',archive=str(archive))
     print(env)
     write(ROOT/'environment.json',env,True)
     monitor=ROOT/'monitor'
     monitor.chmod(0o700)
-    shortcut=ROOT.parents[1]/'uinit-status'
+    shortcut=ROOT.parents[1]/('ucpu-status' if CPU else 'uinit-status')
     if not os.path.lexists(shortcut):
         shortcut.symlink_to(monitor)
     print('Monitor',shortcut if shortcut.resolve()==monitor else monitor)
@@ -205,7 +258,7 @@ def launch(reg,site,plan,indices,parent):
     jobs=[]
     for (k,end),group in sorted(partitions(plan,indices).items()):
         minutes=max(10,math.ceil(5+estimate(cost,k,end)*(2.5 if n==1 else 4)/60))
-        minutes=min(site['gpu_max_minutes'],minutes)
+        minutes=min(site['cpu_max_minutes' if CPU else 'gpu_max_minutes'],minutes)
         jobs.append(accept(reg,spec('worker',stage,n,site,rev,'afterok:'+parent,group,
                                     k+'-'+str(end),minutes,digest)))
     if sorted(x for j in jobs for x in j['indices'])!=sorted(set(indices)):
@@ -298,6 +351,26 @@ def restart_point(root,revision):
     return next(reversed(registered)),[]
 
 
+def before_submission(reg,action):
+    if action!='handoff':
+        return live(reg)
+    # An afterok controller starts just before the accounting service can
+    # reflect the last allocation. Check only the registered predecessor.
+    jid=os.environ['SLURM_JOB_ID']
+    jobs=[j for j in reg['jobs'] if j['role']=='pilot']
+    if (not CPU or len(jobs)!=1 or not any(j['role']=='handoff' and j['id']==jid and
+            j['dependency']=='afterok:'+jobs[0]['id'] for j in reg['jobs'])):
+        raise RuntimeError('Unregistered handoff')
+    for _ in range(48):
+        q,a,err=query([jobs[0]['id']])
+        if (not err and not q and (ROOT/'pilot/accepted.json').is_file() and
+                any(r['id']==jobs[0]['id'] and r['state']=='COMPLETED' and
+                    r['name']==jobs[0]['name'] for r in a)):
+            return q,a
+        time.sleep(10)
+    raise RuntimeError('Pilot receipt or accounting not yet visible')
+
+
 def main():
     import fcntl
     action=sys.argv[1]
@@ -315,7 +388,10 @@ def main():
         if reg['revision']!=rev or reg['run_id']!=RUN:
             raise ValueError('Wrong run')
         if action=='pilot':
-            return accept(reg,spec('pilot','pilot',0,site,rev))
+            pilot=accept(reg,spec('pilot','pilot',0,site,rev))
+            if CPU:
+                accept(reg,spec('handoff','pilot',0,site,rev,'afterok:'+pilot['id']))
+            return
         if action=='verify':
             live(reg)
             return subprocess.run([str(ROOT/'monitor')],check=True)
@@ -334,29 +410,29 @@ def main():
                 return advance(reg,site,stage,plan,jid)
             from .pipeline import finish
             return finish(ROOT,meta)
-        if action not in ('submit','recover'):
+        if action not in ('submit','recover','handoff'):
             raise ValueError(action)
         prior=reg.get('batch')
         if prior and not prior.get('released'):
             return handoff(reg,site)
-        if prior and action=='submit':
+        if prior and action in ('submit','handoff'):
             return live(reg)
         if (ROOT/'complete.json').exists():
             print('Already complete. No additional training submitted.')
             return
-        q,a=live(reg)
+        q,a=before_submission(reg,action)
         if q or any(r['state'] in {'PENDING','RUNNING','CONFIGURING','COMPLETING'} for r in a):
             raise RuntimeError('A previous allocation is still active')
-        if not set(j['id'] for j in reg['jobs'])<={r['id'] for r in a}:
+        if not set(j['id'] for j in reg['jobs'] if action!='handoff' or j['role']!='handoff')<={r['id'] for r in a}:
             raise RuntimeError('Wait for accounting')
         pilot=read(ROOT/'pilot/accepted.json')
         if (pilot['revision']!=rev or not any(j['id']==pilot['job'] and j['stage']=='pilot'
                 for j in reg['jobs']) or not any(r['id']==pilot['job'] and r['state']=='COMPLETED' for r in a)):
-            raise RuntimeError('GPU pilot not validated')
+            raise RuntimeError('Training pilot not validated')
         rc=budget(site,pilot)
         write(ROOT/'budget.json',rc,True)
         if prior is None:
-            if action!='submit':
+            if action not in ('submit','handoff'):
                 raise RuntimeError('No study to recover')
             write(ROOT/'plans/dev1.json',read(ROOT/'manifest.json')['dev1'],True)
             reg['workflow']=list(d.STAGES)
@@ -374,5 +450,6 @@ if __name__=='__main__':
     except Exception as exc:
         if os.getenv('SLURM_JOB_ID'):
             write(ROOT/'errors'/(sys.argv[1]+'-'+os.environ['SLURM_JOB_ID']+'.json'),
-                  dict(stage=sys.argv[2],job=os.environ['SLURM_JOB_ID'],updated=now(),error=repr(exc)[:1200]))
+                  dict(stage=sys.argv[2] if len(sys.argv)>2 else sys.argv[1],
+                       job=os.environ['SLURM_JOB_ID'],updated=now(),error=repr(exc)[:1200]))
         raise

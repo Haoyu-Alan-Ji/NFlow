@@ -1,5 +1,9 @@
 # DSS-LVR BNN 首层 U 初始化与十启动
 
+[GPU 汇总报告](../../../results/bnn/u_init/README.md) · [16 组确认表](../../../results/bnn/u_init/gpu_summary.csv) · [GPU 运行版本](https://github.com/Haoyu-Alan-Ji/NFlow/tree/ed6b352e818f4d5f8ed8010be2d0e4abe0787c26/experiments/bnn/u_init)
+
+在仓库根目录运行 `python -m experiments.bnn.u_init.gpu_summary`，可离线核验 GPU 回执和汇总表。加 `--write` 可从原表重建 16 行 CSV。该命令只依赖标准库，不会连接 MSI。后续 CPU 支持与发布工具不属于 GPU 运行时的冻结版本。
+
 本轮为 `uinit_20261228_5ff89e6_a`。基线取自 `depth_20261227_dd50bfa_a`，复用其数据生成、校准、Full 模型和随机模板。保留上一轮完整复算材料。以下是看本轮结果前锁定的执行规则。任务表、源码摘要、分阶段决定与作业登记见批次目录的 manifest.json、source.json、plans、decisions 和 jobs.json。
 
 ## 数据与选择
@@ -25,3 +29,13 @@
 MSI 登录后用 `~/NFlow/uinit-status`，加 `--watch` 连续查看，加 `--report` 查看完成后的中文报告。原始数据、预测和同抽门记录在 MSI 的 `~/NFlow/msi_bnn/uinit_20261228_5ff89e6_a/`。需要再核对时在分配的 CPU 节点进入该目录的 src，执行 `source ../activate.sh` 和 `python -B -m experiments.bnn.u_init.pipeline recompute`。
 
 Windows 在项目根目录运行 `.\experiments\bnn\u_init\MSI-status.cmd`，已完成时自动收取并核验轻量结果到 `results/bnn/u_init/uinit_20261228_5ff89e6_a/`。本地部署记录在 `data/bnn/u_init/`。只有确认调度中断或文件损坏且没有活动作业时才用同目录的 `MSI-recover.cmd`，按原键原种子续交。监控不自动发布，不改论文。
+
+## 独立 CPU 实验
+
+批次 `ucpu_20261228_5ff89e6_a` 复用 GPU 批次的数据生成、校准、种子编号、2,075 次启动及判据。打包时逐字段比较实验清单，允许设备和批次名不同。CPU 重新生成同设备内配对的初始化、训练、诊断和读出随机数，各自按开发 A 选型，锁定后独立复算。不把 CPU 结果补入 GPU 空缺，也不将同种子编号解释为跨设备逐抽相同。两批使用相同的数据份，分析时不能当作两倍独立样本。
+
+确认先看每种方法在十次启动中至少出现一次成功的数据份数，再看实际使用时验证集 A 能选出多少份成功模型，另列有成功候选却漏选的份数。以同设备、同数据、同预算的基准做配对差。共同成功时比较预测与交互恢复，保留全部失败及未评分分母。十次启动并不保证每份数据都能成功。
+
+MSI 的 `msismall` 分区每项拟合用 4 核、15 GiB，固定 AVX2 和数学库线程数。独立预检在一个 24 核作业内分 6 组运行。预检通过且调度记账完成后，依赖作业自动提交正式阶段。阶段内所有启动均可同时调度，开发三个阶段依次开放 225、50、200 次，冻结后开放 1,600 次确认。具体并发数取决于可用资源。原始数据、分箱评分和逐次拟合在项目存储的私有子目录，通过批次目录中的 data、scores 和 fits 访问，位置记在 environment.json。
+
+MSI 查询用 `~/NFlow/ucpu-status --watch`，完成后用 `~/NFlow/ucpu-status --report`。复算时在分配的 CPU 节点进入 `~/NFlow/msi_bnn/ucpu_20261228_5ff89e6_a/src`，执行 `source ../activate.sh` 和 `OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_CBWR=AVX2 ATEN_CPU_CAPABILITY=avx2 PYTHONHASHSEED=0 python -B -m experiments.bnn.u_init.pipeline recompute`。Windows 本地查询和回传用 `.\experiments\bnn\u_init\MSI-CPU-status.cmd`，中断后核对原作业都已结束再用 `MSI-CPU-recover.cmd`。CPU 结果在 `results/bnn/u_init/ucpu_20261228_5ff89e6_a/`。在本机运行 CPU 部署模块时设置 `NFLOW_U_CPU=1`，冻结目录按批次名自行识别设备。

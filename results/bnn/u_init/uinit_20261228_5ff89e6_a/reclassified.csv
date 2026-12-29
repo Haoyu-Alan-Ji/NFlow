@@ -1,0 +1,2 @@
+cohort,scenario,config_id,data_seed,r,run_seed,name,r2,b_sd,path_rate,selected_full,selected_first5,reason
+confirm,osc_p200_r0_w2,db28ea33932b0484,8250,9,8259,U4a-L0,1.0200025652995492e-06,5.430232442747089e-05,0.028,False,False,b_sd_below_1e-4

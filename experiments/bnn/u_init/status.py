@@ -3,11 +3,13 @@ import argparse
 import base64
 from collections import Counter
 import datetime
+import getpass
 import hashlib
 import io
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import zipfile
 
@@ -15,8 +17,8 @@ import os
 import time
 
 from .protocol import ROOT, RUN, plans, folder, valid, LIMITS
-from . import design as d
-from ..finetune.status import kind, normalized, query, read, sha
+from . import CPU, design as d
+from ..finetune.status import call, kind, normalized, query, read, sha
 
 REQUIRED=set("""runs.csv winners.csv overview.csv k_by_data.csv.gz k_summary.csv
 paired_by_data.csv.gz paired.csv failure_types.csv reclassified.csv costs.csv initialization.csv
@@ -40,7 +42,27 @@ def registry(root):
     return meta
 
 
-def scheduler(jobs, queue, history):
+def estimated_starts(queue):
+    """Slurm can estimate only a subset of pending slots. Missing estimates are harmless."""
+    wanted = {r['id'] for r in queue if kind(r)=='等资源'}
+    if not wanted:
+        return {}
+    try:
+        output=call(['squeue','--start','-h','-u',getpass.getuser(),'-o','%i|%S'], timeout=10)
+    except (OSError,RuntimeError,subprocess.SubprocessError):
+        return {}
+    starts={}
+    now=datetime.datetime.now().isoformat(timespec='seconds')
+    for line in output.splitlines():
+        item,_,stamp=line.partition('|')
+        jid,stamp=item.strip().partition('_')[0],stamp.strip()
+        if (jid in wanted and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d',stamp)
+                and stamp>=now and stamp<starts.get(jid,'9999')):
+            starts[jid]=stamp
+    return starts
+
+
+def scheduler(jobs, queue, history, starts=None):
     # Expand sacct's compact IDs against actual fit indices, including sparse
     # repair arrays. The queue overrides accounting; latest submission wins.
     expected = {j["id"]: dict(j, count=max(LIMITS.values())) for j in jobs}
@@ -66,6 +88,9 @@ def scheduler(jobs, queue, history):
         lines.append("  {}  {}  {}  {}  {}".format(
             stage+"."+ (j.get("band") or j["role"]), jid, "，".join(k + str(n) for k, n in counts.items()),
             " ".join(sorted(reasons)), j.get("dependency") or "").rstrip())
+        if CPU and counts['等资源']:
+            stamp=(starts or {}).get(jid)
+            lines[-1]+=f"  预计开跑 {stamp}（集群当地时间，可能调整）" if stamp else "  暂无预计开跑时间"
     return workers, stages, lines
 
 
@@ -92,8 +117,8 @@ def package(root, revision, download):
     return buffer.getvalue()
 
 
-def snapshot(root,meta,queue,history,errors,collect=False,report=False):
-    workers,cpu,detail=scheduler(meta['jobs'],queue,history)
+def snapshot(root,meta,queue,history,errors,collect=False,report=False,starts=None):
+    workers,cpu,detail=scheduler(meta['jobs'],queue,history,starts)
     rev=meta['revision']
     registered=plans(root)
     active=[]
@@ -131,8 +156,14 @@ def snapshot(root,meta,queue,history,errors,collect=False,report=False):
             if state=='运行':
                 p=read(path/'progress.json')
                 if p and p.get('array')==jid:
+                    if CPU:
+                        resource=f"  {p['cpu_threads']} 线程" if p.get('cpu_threads') else ""
+                        if p.get('peak_rss_mb'):
+                            resource+=f"  峰值内存 {p['peak_rss_mb']:.0f} MiB"
+                    else:
+                        resource=f"  峰值 {p['peak_gpu_mb']:.0f} MiB"
                     active.append((p['updated'],f"{stage} {jid}_{i} {b}  {p['step']}/{t['endpoint']} 步  "
-                                   f"已用 {p['elapsed_s']:.1f} 秒  峰值 {p['peak_gpu_mb']:.0f} MiB"))
+                                   f"已用 {p['elapsed_s']:.1f} 秒"+resource))
         counts['reuse']+=c['reused']
         rows.append(f"  {stage} {LABELS[stage]}   {done}/{len(plan['tasks'])}  复用 {c['reused']}  "
                     +('已核验' if sealed else '待核验'))
@@ -157,7 +188,7 @@ def snapshot(root,meta,queue,history,errors,collect=False,report=False):
                numerical=sum(numeric.values()),infrastructure=len(issues)+len(failed),
                warnings=warnings,pilot_passed=bool(pilot.get('ok')),jobs=[j['id'] for j in meta['jobs']])
     lines=[summary+' | '+root.name+' | '+datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
-           f"GPU 预检 {'通过' if state['pilot_passed'] else cpu.get(('pilot','pilot'),'待提交')}   "
+           f"{'CPU' if CPU else 'GPU'} 预检 {'通过' if state['pilot_passed'] else cpu.get(('pilot','pilot'),'待提交')}   "
            f"汇总 {final}   最后写入 {last or '暂无'}",
            f"正式记录 {counts['done']}/2075  当前已登记 {counts['plan']}  复用 L0 {counts['reuse']}",
            f"数值失败 {state['numerical']} {dict(numeric) or ''}  任务缺口或调度异常 {state['infrastructure']}  "
@@ -193,7 +224,8 @@ def main():
     while True:
         meta=registry(ROOT)
         q,a,e=query([j['id'] for j in meta['jobs']])
-        output,state=snapshot(ROOT,meta,q,a,e,args.collect,args.report)
+        starts=estimated_starts(q) if CPU else None
+        output,state=snapshot(ROOT,meta,q,a,e,args.collect,args.report,starts)
         if args.watch and sys.stdout.isatty():
             print('\033[2J\033[H',end='')
         print(output,flush=True)

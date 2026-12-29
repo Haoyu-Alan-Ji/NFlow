@@ -7,6 +7,10 @@ import numpy as np
 
 from ..depth_tuning.stats import (finite, groups, key, mean, pick, scorable_a, total,
                                   COSTS, STRUCTURE)
+from . import CPU
+
+if CPU:
+    COSTS = (*COSTS, "attempt_thread_hours")
 
 REPS, BOOT_SEED = 10_000, 835091
 DESIGN = ("cohort", "scenario", "config_id")
@@ -33,6 +37,8 @@ CONTRAST = ("success", "corrected", "r2", "c_h", "r2_minus_c_h", "recall4", "rec
             "w_natural_pre1_var", "end_w1_flow_draw_sd", "end_xw1_var", "end_natural_pre1_var",
             "w_flow_energy", "post_flow_energy", "w_flow_load", "post_flow_load",
             *(f"beta_{ij}" for ij in PAIRS), *COSTS)
+if CPU:
+    CONTRAST += ("any_success", "any_corrected", "missed_success", "missed_corrected")
 MODES = ("single", "first5", "enum5", "best10")
 COMMON = ("r2", "c_h", "recall6", "any_pair", "fp", "fn", "path_rate")
 

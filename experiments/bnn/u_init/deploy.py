@@ -3,11 +3,11 @@ import argparse
 from pathlib import Path
 import time
 from ..msi_bnn import client
-from . import RUN, REMOTE
+from . import RUN, REMOTE, CPU
 
 HERE = Path(__file__).resolve().parent
 LOCAL = HERE.parents[2] / 'data/bnn/u_init' / RUN
-OPS = ('inventory', 'upload', 'repilot', 'pilot', 'peek', 'submit', 'inspect', 'status', 'verify', 'recover', 'close')
+OPS = ('inventory', 'upload', 'repilot', 'pilot', 'peek', 'submit', 'inspect', 'status', 'verify', 'recover', 'close', 'queue')
 
 
 def script(local, run, op):
@@ -16,8 +16,23 @@ def script(local, run, op):
     p = (f'set -eo pipefail\numask 077\ntest "$(id -un)" = "{client.msi_user()}"\n'
          'test "$HOME" = "$(getent passwd "$(id -un)" | cut -d: -f6)"\ncd "$HOME"\n'
          f'run="$HOME/{REMOTE}"\nold="$HOME/NFlow/msi_bnn/depth_20261227_dd50bfa_a"\n')
+    if CPU:
+        p += 'export NFLOW_U_CPU=1 CUDA_VISIBLE_DEVICES=""\n'
     if op == 'inventory':
         return p + (HERE/'inventory.sh').read_text(encoding='utf8')
+    if op == 'queue':
+        return p + """cd "$run"
+date -Is
+squeue -h -u "$USER" -o '%i|%j|%T|%M|%l|%R|%S' | head -18 || true
+squeue --start -h -u "$USER" -o '%i|%T|%S|%R' | head -10 || true
+squeue -h -r -u "$USER" -o '%P|%T|%R' | sort | uniq -c | head -14 || true
+python3 -c 'import json; print([(j["id"],j["role"],j["stage"], j["dependency"]) for j in json.load(open("jobs.json"))["jobs"]])'
+for f in logs/handoff*.log logs/prepare*.log logs/advance*.log logs/finish*.log; do if test -f "$f"; then tail -18 "$f"; fi; done
+for f in $(ls -t logs/worker*.log 2>/dev/null | head -3); do tail -8 "$f"; done
+if test -s budget.json; then cat budget.json; fi
+if test -e errors; then ls -t errors | head -5 || true; fi
+./monitor
+"""
     if op in ('upload','repilot'):
         blob = (local/'source.tar.gz').read_bytes()
         if len(blob)>3000000:
@@ -53,10 +68,10 @@ python -B -m experiments.bnn.u_init.schedule environment
         return p + """cd "$run"
 squeue -u "$USER" -h -o '%i|%j|%T|%R|%M|%b' | head -20 || true
 python3 -c 'import json; print([(j["id"], j["stage"], j["dependency"]) for j in json.load(open("jobs.json"))["jobs"]])'
-for f in logs/prepare*.log logs/advance*.log logs/finish*.log logs/score*.log; do if test -f "$f"; then tail -15 "$f"; fi; done
+for f in logs/prepare*.log logs/advance*.log logs/finish*.log logs/score*.log logs/handoff*.log; do if test -f "$f"; then tail -15 "$f"; fi; done
 for f in $(ls -t logs/worker*.log 2>/dev/null | head -3); do tail -8 "$f"; done
 for f in logs/pilot*.log; do if test -f "$f"; then tail -45 "$f"; fi; done
-if test -s pilot/accepted.json; then head -c 15000 pilot/accepted.json; fi
+if test -s pilot/accepted.json; then head -c 40000 pilot/accepted.json; fi
 """
     if op == 'inspect':
         return p + 'cd "$run"\n./monitor\n'

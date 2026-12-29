@@ -6,8 +6,16 @@
 /experiments/bnn/**/*.sh text eol=lf
 /experiments/bnn/msi_bnn/nflow_bnn_status text eol=lf
 /experiments/bnn/depth_tuning/depth-status text eol=lf
+/experiments/bnn/u_init/uinit-status text eol=lf
+/experiments/bnn/u_init/cpu-status text eol=lf
 
 # Keep downloaded reports identical to the MSI SHA-256 receipts after Windows checkout.
 /results/bnn/multistart550/ms550_20261226_e3f2501_a/* text eol=lf
 /results/bnn/depth_tuning/depth_20261227_dd50bfa_a/* text eol=lf
 /results/bnn/depth_tuning/depth_20261227_dd50bfa_a/*.csv.gz binary
+/results/bnn/u_init/uinit_20261228_5ff89e6_a/* text eol=lf
+/results/bnn/u_init/uinit_20261228_5ff89e6_a/*.csv.gz binary
+/results/bnn/u_init/gpu_summary.csv text eol=lf
+/results/bnn/u_init/gpu_receipt.json text eol=lf
+/results/bnn/u_init/ucpu_20261228_5ff89e6_a/* text eol=lf
+/results/bnn/u_init/ucpu_20261228_5ff89e6_a/*.csv.gz binary

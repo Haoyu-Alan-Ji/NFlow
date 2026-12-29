@@ -9,7 +9,7 @@ import numpy as np
 from ..depth_tuning import analysis as old, stats as prior
 from ..depth_tuning.analysis import structure
 from ..depth_tuning.stats import finite, groups, mean, pick
-from . import report, stats
+from . import CPU, report, stats
 
 FLOW = tuple(f"flow{i}_w1_{item}" for i in range(1,7)
              for item in ("in_sd", "out_sd", "shift_mean", "shift_sd", "scale_mean",
@@ -99,6 +99,11 @@ def _stratum(run):
 def score(row):
     cfg = row["config"]
     run = old.score(row)
+    if CPU:
+        run.update(pick(row, ("device", "cpu_model", "cpu_threads", "peak_rss_mb")))
+        threads, elapsed = run["cpu_threads"], run["attempt_s"]
+        run["attempt_thread_hours"] = (elapsed*threads/3600
+                                       if finite(threads) and finite(elapsed) else None)
     run["warmup"] = row.get("warmup", cfg["warmup"])
     prior.attach_probes(row, run)
     run.update(pick(cfg, ("u", "alpha", "schedule", "base_id")))
@@ -254,10 +259,15 @@ def _costs(runs, registered):
         stage = stage[0]
         if len(registered[stage]["tasks"]) != len(group):
             raise ValueError("Unexpected count at "+stage)
-        yield dict(stage=stage, n=len(group), steps=sum(t["steps"] for t in group),
+        rec = dict(stage=stage, n=len(group), steps=sum(t["steps"] for t in group),
                    numeric_n=sum(bool(t["numeric_failure"]) for t in group),
                    prev_attempts=sum(t.get("prior_attempts") or 0 for t in group),
                    **{k:prior.total(t.get(k) for t in group) for k in stats.COSTS})
+        if CPU:
+            rec.update(cpu_models=" | ".join(sorted({t["cpu_model"] for t in group if t["cpu_model"]})),
+                       cpu_threads=" ".join(map(str,sorted({t["cpu_threads"] for t in group if t["cpu_threads"]}))),
+                       peak_rss_mb=max((t["peak_rss_mb"] for t in group if finite(t["peak_rss_mb"])), default=None))
+        yield rec
 
 
 def summarize(rows, choices, registered, out, score_summary):
@@ -303,6 +313,12 @@ def summarize(rows, choices, registered, out, score_summary):
                                      "any_success_n","missed_success_n","unknown_n","r2","r2_n_obs",
                                      "success_r2","success_r2_n_obs","corrected_r2","c_h","any_pair",
                                      "fp","fn","recall6","path_rate","attempt_s")) for t in overview])
+    if CPU:
+        summary["device"] = "cpu"
+        summary["attempt_thread_hours"] = prior.total(c["attempt_thread_hours"] for c in costs)
+        for dest, row in zip(summary["overview"],overview,strict=True):
+            dest.update(pick(row, ("any_corrected_n", "missed_corrected_n", "unknown_with_corrected_n",
+                                   "attempt_thread_hours")))
     if "confirm" in registered and (len(runs),len(locks),summary["subsets"]) != (2075,255,163680):
         raise ValueError("Wrong final study denominator")
     (out/"summary.json").write_text(json.dumps(summary, allow_nan=False, ensure_ascii=False,

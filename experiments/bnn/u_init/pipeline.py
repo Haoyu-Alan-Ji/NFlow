@@ -1,4 +1,4 @@
-"""Scheduled GPU workers and sealed CPU-only replay. No selections use B."""
+"""Scheduled training and sealed CPU-only replay. No selections use B."""
 import csv
 import gzip
 import json
@@ -11,7 +11,7 @@ import tempfile
 import time
 import numpy as np
 
-from . import design as d,selection,scoring
+from . import CPU,design as d,selection,scoring
 import math
 from .protocol import (RUN,ROOT,FILES,LIMITS,read,write,ident,now,sha,encode,verify,folder,
                        data_dir,valid,plans,pilots)
@@ -90,8 +90,14 @@ def fit_one(root,t,stage,meta,pilot=False):
     import torch
     from . import engine
     import fcntl
-    if not torch.cuda.is_available() or 'SLURM_JOB_ID' not in os.environ:
-        raise RuntimeError('Slurm GPU required')
+    if 'SLURM_JOB_ID' not in os.environ or (not CPU and not torch.cuda.is_available()):
+        raise RuntimeError('Missing Slurm allocation or requested training device')
+    if CPU:
+        site=read(ROOT/'site.json')
+        if (os.getenv('SLURM_JOB_PARTITION')!=site['cpu_partition']
+                or int(os.environ['SLURM_CPUS_PER_TASK'])!=site['worker_cpus']
+                or os.getenv('MKL_CBWR')!='AVX2' or os.getenv('ATEN_CPU_CAPABILITY')!='avx2'):
+            raise ValueError('Incorrect CPU training environment')
     start=time.perf_counter()
     rev=meta['revision']
     path=folder(root,t)
@@ -239,6 +245,9 @@ def check_pairing(root,ts):
         loc=folder(root,t)
         audit=read(loc/'audit.json')
         r=read(loc/'done.json')
+        if CPU and (r.get('device')!='cpu' or r['cpu_threads']!=read(ROOT/'site.json')['worker_cpus']
+                    or r['mkl_cbwr']!='AVX2' or not r['deterministic']):
+            raise ValueError('Inconsistent CPU environment')
         if (r['task']!=t or not audit['identity'] or not math.isclose(audit['baseline_kl'],audit['initial_kl'],
                 abs_tol=1e-6,rel_tol=1e-10) or (c['u']=='U0' and audit['template_sha256']!=audit['init_sha256'])):
             raise ValueError('Initial KL, flow or reference mismatch')
@@ -371,15 +380,38 @@ def finish(root,meta,recompute=False):
         print((target/'memory.md').read_text(encoding='utf8'))
 
 
+def cpu_trials(site):
+    """Partition one allocation across disjoint four-core preflight workers."""
+    from concurrent.futures import ThreadPoolExecutor
+    slots,threads=site['pilot_slots'],site['worker_cpus']
+    affinity=sorted(os.sched_getaffinity(0))
+    if slots*threads>min(len(affinity),int(os.environ['SLURM_CPUS_PER_TASK'])):
+        raise RuntimeError('Insufficient cores for parallel CPU preflight')
+    env=dict(os.environ,SLURM_CPUS_PER_TASK=str(threads),OMP_NUM_THREADS=str(threads),
+             MKL_NUM_THREADS=str(threads),NUMEXPR_NUM_THREADS=str(threads))
+    def work(slot):
+        cores=affinity[slot*threads:(slot+1)*threads]
+        for i in range(slot,len(pilots()),slots):
+            print('CPU preflight',i,'cores',cores,flush=True)
+            subprocess.run(['taskset','-c',','.join(map(str,cores)),sys.executable,
+                            '-Bu','-m',MOD,'trial',str(i)],env=env,check=True)
+    with ThreadPoolExecutor(max_workers=slots) as pool:
+        list(pool.map(work,range(slots)))
+
+
 def pilot_run(meta):
     root=ROOT/'pilot'
     prepare(root,'pilot')
     rows=[]
     maxbytes=0
     prior=time.perf_counter()
+    site=read(ROOT/'site.json')
+    if CPU:
+        cpu_trials(site)
     for i,t in enumerate(pilots()):
-        print('Preflight',i,t,flush=True)
-        subprocess.run([sys.executable,'-Bu','-m',MOD,'trial',str(i)],check=True)
+        if not CPU:
+            print('Preflight',i,t,flush=True)
+            subprocess.run([sys.executable,'-Bu','-m',MOD,'trial',str(i)],check=True)
         if not valid(root,t,meta['revision']):
             raise ValueError('Pilot receipt invalid')
         path=folder(root,t)
@@ -402,7 +434,9 @@ def pilot_run(meta):
         row={k:r[k] for k in ('gpu','train_s','diag_s','wall_s','score_s','peak_gpu_mb',
                               'peak_reserved_mb','train_block','checkpoint_bytes','steady_p90_s')}
         if c['schedule'] in ('H0','L0') and c['u']=='U0' and read(path/'audit.json')['previous_prefix']!=r['prefix_hashes']['6']:
-            raise ValueError('CUDA reference mismatch')
+            raise ValueError('Full reference mismatch')
+        if CPU:
+            row.update({k:r[k] for k in ('device','cpu_model','cpu_threads','peak_rss_mb','mkl_cbwr')})
         row.update(u=c['u'],schedule=c['schedule'],p=c['p'],hidden=c['hidden'],made=c['made'],probes=len(q),
                    max_grad_error=max(c['grad_check_rel'] for c in q))
         maxbytes=max(maxbytes,sum(f.stat().st_size for f in path.iterdir()))
@@ -413,11 +447,11 @@ def pilot_run(meta):
     render(root,meta,out,True)
     import torch
     receipt=dict(job=os.environ['SLURM_JOB_ID'],at=now(),revision=meta['revision'],rows=rows,
-                 max_fit_bytes=maxbytes,total_mb=torch.cuda.get_device_properties(0).total_memory/2**20,
+                 max_fit_bytes=maxbytes,total_mb=(site['worker_mem_gb']*1024 if CPU else
+                 torch.cuda.get_device_properties(0).total_memory/2**20),
                  wall_s=time.perf_counter()-prior,ok=True)
     # Slurm submission from compute nodes is needed by the conditional controller.
     from .schedule import budget,spec
-    site=read(ROOT/'site.json')
     budget(site,receipt)
     args=spec('advance','dev1',1,site,meta['revision'])['command']
     subprocess.run(['sbatch','--test-only',*args[2:]],check=True,timeout=90)

@@ -15,7 +15,7 @@ import sys
 import tempfile
 import zipfile
 
-from . import RUN, REMOTE, design as d, selection
+from . import CPU, RUN, REMOTE, design as d, selection
 from .deploy import LOCAL
 from ..msi_bnn.client import msi_host
 from ..msi_bnn.common import ident, now, read, sha, write
@@ -211,12 +211,13 @@ def update_notes(doc):
     """Append a verified result once. Existing user edits always take precedence."""
     tag, end = f"<!-- {RUN}-verified -->", f"<!-- /{RUN}-verified -->"
     loc = f"../results/bnn/u_init/{RUN}"
-    link = f"[首层 U 初始化与高维十启动报告]({loc}/report.md)"
+    label = "CPU 独立复现 · " if CPU else ""
+    link = f"[{label}首层 U 初始化与高维十启动报告]({loc}/report.md)"
     memory = (RESULT / "memory.md").read_text(encoding="utf8").strip()
     decisions = read(RESULT/"decisions.json")
     summary = read(RESULT/"summary.json")
     signals = [line for line in memory.splitlines()
-               if any(key in line for key in ("候选", "ΔC_H", "H1", "H2"))]
+               if not line.lstrip().startswith("|") and any(key in line for key in ("候选", "ΔC_H", "H1", "H2"))]
     blocks = {
         "STATE": (f"{link}已在 MSI 独立复算并回传。{doc['fits']} 次正式启动，"
                   f"开发 95 组、独立确认 160 组，核对了 {doc['subsets']:,} 个非空确认子集。"
@@ -234,7 +235,7 @@ def update_notes(doc):
     conflicts = []
     for name, body in blocks.items():
         path = WORK / "codex" / (name+".md")
-        mark = f"{tag}\n## {doc['finished'][:10]} · 首层 U 初始化与十启动回传\n\n{body}\n{end}"
+        mark = f"{tag}\n## {doc['finished'][:10]} · {label}首层 U 初始化与十启动回传\n\n{body}\n{end}"
         raw = path.read_bytes() if path.is_file() else b""
         text = raw.decode("utf8").replace("\r\n", "\n")
         if mark in text:
@@ -266,8 +267,9 @@ def request(action, session):
             raise RuntimeError("当前部署连接已断开")
         return rc, (LOCAL / (action+".output")).read_text(encoding="utf8")
     target = "status --collect" if action == "status" else "schedule recover"
+    mode = "NFLOW_U_CPU=1 " if CPU else ""
     command = (f"""bash -lc 'umask 077 && cd "$HOME/{REMOTE}/src" && source ../activate.sh """
-               f"""&& python -Bu -m {MODULE}{target}'""")
+               f"""&& {mode}python -Bu -m {MODULE}{target}'""")
     proc = subprocess.run(["ssh.exe", "-T", "-o", "StrictHostKeyChecking=yes", "-o",
                            "ConnectTimeout=25", msi_host(), command], stdout=subprocess.PIPE)
     return proc.returncode, proc.stdout.decode("utf8", "replace")
@@ -275,7 +277,8 @@ def request(action, session):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--session", action="store_true", default=os.getenv("NFLOW_UINIT_SESSION") == RUN)
+    connected = os.getenv("NFLOW_UINIT_SESSION") == RUN or (CPU and os.getenv("NFLOW_UCPU_SESSION") == RUN)
+    parser.add_argument("--session", action="store_true", default=connected)
     parser.add_argument("--recover", action="store_true", help="resume gaps only")
     args = parser.parse_args()
     if args.recover:

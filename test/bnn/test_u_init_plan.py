@@ -64,6 +64,7 @@ class Plan(unittest.TestCase):
         with self.assertRaises(ValueError):
             selection.plan('dev2',history)
 
+    @patch.object(schedule,'CPU',False)
     def test_streams_and_arrays(self):
         manifest=p.source_plan()
         self.assertEqual(len(manifest['streams']['models']),227)

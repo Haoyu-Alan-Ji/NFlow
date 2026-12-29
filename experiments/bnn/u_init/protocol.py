@@ -3,7 +3,7 @@ from pathlib import Path
 
 from ..msi_bnn.common import now,sha,read,write,ident,encode
 from ..depth_tuning.protocol import folder,data_dir
-from . import RUN,BASE,PRIOR,design as d
+from . import CPU,RUN,BASE,PRIOR,design as d
 from .design import LIMITS,pilots
 
 ROOT=Path(__file__).resolve().parents[4]
@@ -47,7 +47,7 @@ def source_plan():
                 flow='6 affine IAF, UVT VTU TUV twice, boundary MADE 64x64, scale clip=3',
                 init='Original jitter .05, common ambient template; only W1 q0.loc changed for oscillatory',
                 adam=dict(base_lr=.0003,betas=[.9,.999],eps=1e-8,weight_decay=0,clip=40000),
-                device='cuda',dtype='float32',tf32=False,steps=2000,mc=256,diagnostic=64,draws=500,
+                device='cpu' if CPU else 'cuda',dtype='float32',tf32=False,steps=2000,mc=256,diagnostic=64,draws=500,
                 a='Only training status and A metrics for development. Full precision MSE then r.',
                 strength=d.STRENGTHS,common_prefix=575,dev=475,confirm=1600,subsets=163680,
                 bootstrap=dict(seed=835091,replicates=10000,unit='dataset'))

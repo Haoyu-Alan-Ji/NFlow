@@ -7,6 +7,7 @@ import subprocess
 import tarfile
 
 from .deploy import LOCAL
+from . import CPU,GPU_RUN
 from .protocol import BASE,PRIOR,RUN,source_plan,now,write,read,sha,ident,verify
 
 WORK=Path(__file__).resolve().parents[3]
@@ -31,6 +32,10 @@ def included():
             yield Path(f)
     for f in ('job.sh','inventory.sh','uinit-status','MSI-status.cmd','MSI-recover.cmd','README.md'):
         yield B/'u_init'/f
+    if CPU:
+        yield B/'u_init'/'cpu_walltime.py'
+        for f in ('cpu-status','MSI-CPU-status.cmd','MSI-CPU-recover.cmd'):
+            yield B/'u_init'/f
     for f in sorted((WORK/'test/bnn').glob('test_u_init*.py')):
         yield f.relative_to(WORK)
 
@@ -74,8 +79,14 @@ def build(repilot=False):
     if sha(cal)!=old['artifacts']['calibration.json']:
         raise ValueError('Changed population calibration')
     shutil.copyfile(cal,LOCAL/'calibration.json')
-    shutil.copyfile(LOCAL/'src'/B/'u_init/uinit-status',LOCAL/'monitor')
+    shutil.copyfile(LOCAL/'src'/B/'u_init'/('cpu-status' if CPU else 'uinit-status'),LOCAL/'monitor')
     manifest=source_plan()
+    if CPU:
+        gpu=LOCAL.parent/GPU_RUN
+        original=read(gpu/'manifest.json')
+        if (original['device']!='cuda' or manifest!={**original,'run_id':RUN,'device':'cpu'}
+                or sha(gpu/'calibration.json')!=sha(LOCAL/'calibration.json')):
+            raise ValueError('CPU replication must match the GPU design and calibration')
     write(LOCAL/'manifest.json',manifest)
     files={k:sha(LOCAL/k) for k in ('manifest.json','site.json','monitor','calibration.json','tests.json')}
     meta=dict(run_id=RUN,created=now(),branch=branch,head=head,plan_head=BASE,tests=int(count[1]),
