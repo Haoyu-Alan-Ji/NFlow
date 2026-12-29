@@ -1,0 +1,97 @@
+"""Use a single user-authenticated Windows OpenSSH session during deployment."""
+import argparse
+from pathlib import Path
+import time
+from ..msi_bnn import client
+from . import RUN, REMOTE
+
+HERE = Path(__file__).resolve().parent
+LOCAL = HERE.parents[2] / 'data/bnn/u_init' / RUN
+OPS = ('inventory', 'upload', 'repilot', 'pilot', 'peek', 'submit', 'inspect', 'status', 'verify', 'recover', 'close')
+
+
+def script(local, run, op):
+    if run != RUN or op not in OPS:
+        raise ValueError(op)
+    p = (f'set -eo pipefail\numask 077\ntest "$(id -un)" = "{client.msi_user()}"\n'
+         'test "$HOME" = "$(getent passwd "$(id -un)" | cut -d: -f6)"\ncd "$HOME"\n'
+         f'run="$HOME/{REMOTE}"\nold="$HOME/NFlow/msi_bnn/depth_20261227_dd50bfa_a"\n')
+    if op == 'inventory':
+        return p + (HERE/'inventory.sh').read_text(encoding='utf8')
+    if op in ('upload','repilot'):
+        blob = (local/'source.tar.gz').read_bytes()
+        if len(blob)>3000000:
+            raise ValueError('Only a compact source snapshot is allowed')
+        if op=='repilot':
+            # Retain failed preflight in full. No changes after a successful pilot or any production submission.
+            p += """test -d "$run" && test ! -e "$run/pilot/accepted.json" || exit 1
+python3 - "$run" <<'PY'
+import json, pathlib, subprocess, sys
+p=pathlib.Path(sys.argv[1])
+if (p/'jobs.json').exists():
+    x=json.loads((p/'jobs.json').read_text())
+    assert not x.get('pending') and not x.get('batch')
+    for j in x['jobs']:
+        assert j['stage']=='pilot' and j['id'].isdigit()
+        assert not subprocess.check_output(['squeue','-h','-u',__import__('getpass').getuser(),'-o','%A']).decode().splitlines().count(j['id'])
+        state=subprocess.check_output(['sacct','-nPX','-j',j['id'],'-o','State']).decode().strip().split()[0]
+        assert state in ('COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL')
+assert not (p/'prepared.json').exists()
+p.rename(p.with_name('failed-pilot-'+p.name+'-'+str((p/'source.tar.gz').stat().st_mtime_ns)))
+PY
+"""
+        return p + 'mkdir "$run"; cd "$run"; mkdir logs pilot\n' + client.blob(blob, 'source.tar.gz') + """
+tar -xzf source.tar.gz
+cp "$old/activate.sh" ./activate.sh
+sha256sum -c checksums.txt
+source ./activate.sh
+cd src
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONNOUSERSITE=1
+python -B -m experiments.bnn.u_init.schedule environment
+"""
+    if op == 'peek':
+        return p + """cd "$run"
+squeue -u "$USER" -h -o '%i|%j|%T|%R|%M|%b' | head -20 || true
+python3 -c 'import json; print([(j["id"], j["stage"], j["dependency"]) for j in json.load(open("jobs.json"))["jobs"]])'
+for f in logs/prepare*.log logs/advance*.log logs/finish*.log logs/score*.log; do if test -f "$f"; then tail -15 "$f"; fi; done
+for f in $(ls -t logs/worker*.log 2>/dev/null | head -3); do tail -8 "$f"; done
+for f in logs/pilot*.log; do if test -f "$f"; then tail -45 "$f"; fi; done
+if test -s pilot/accepted.json; then head -c 15000 pilot/accepted.json; fi
+"""
+    if op == 'inspect':
+        return p + 'cd "$run"\n./monitor\n'
+    if op == 'status':
+        return p + 'cd "$run/src"; source ../activate.sh; python -B -m experiments.bnn.u_init.status --collect\n'
+    return p + 'cd "$run/src"\nsource ../activate.sh\npython -Bu -m experiments.bnn.u_init.schedule ' + op + '\n'
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('action', choices=('connect',)+OPS)
+    op = parser.parse_args().action
+    client.ACTIONS = OPS
+    client.script = script
+    LOCAL.mkdir(parents=True, exist_ok=True)
+    if op == 'connect':
+        for name in ('closed','request','inventory.done'):
+            (LOCAL/name).unlink(missing_ok=True)
+        client.session(LOCAL, RUN, client.msi_host())
+        return
+    if op!='close' and not (LOCAL/'inventory.done').exists():
+        raise RuntimeError('Please start the MSI console first')
+    client.request(LOCAL,op)
+    if op == 'close':
+        return
+    for _ in range(2400):
+        time.sleep(0.5)
+        done = LOCAL/(op+'.done')
+        if done.exists() and done.stat().st_size:
+            print((LOCAL/(op+'.output')).read_text(encoding='utf8').split('NFLOW_BUNDLE:')[0])
+            raise SystemExit(int(done.read_text()))
+        if (LOCAL/'closed').exists():
+            raise RuntimeError('MSI SSH closed')
+    raise TimeoutError('Check operation receipt before retrying')
+
+
+if __name__ == '__main__':
+    main()

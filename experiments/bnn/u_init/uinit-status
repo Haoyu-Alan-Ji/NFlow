@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eo pipefail
+umask 077
+root=$(dirname "$(readlink -f "$0")")
+cd "$root/src"
+source ../activate.sh
+export PYTHONNOUSERSITE=1 PYTHONPATH="$root/src"
+exec python -Bu -m experiments.bnn.u_init.status "$@"
