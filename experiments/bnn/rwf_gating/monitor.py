@@ -158,7 +158,9 @@ def update_notes(doc):
     tag, end = f'<!-- {RUN}-verified -->', f'<!-- /{RUN}-verified -->'
     loc = f'../results/bnn/rwf_gating/{RUN}'
     device = 'CPU' if CPU else 'GPU'
-    report = f'[RWF 与分层门控 {device} 报告]({loc}/report.md)'
+    published = (RESULT.parent/'README.md').is_file() and (RESULT/'receipt.json').is_file()
+    link = '../results/bnn/rwf_gating/README.md' if published else loc+'/report.md'
+    report = f'[RWF 与分层门控 {device} 报告]({link})'
     summary = read(RESULT/'summary.json')
     blocks = {
         'STATE': (f'{report}已从 MSI 回传并核验。24 个配置，2,400 个正式启动，'

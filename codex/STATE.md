@@ -346,3 +346,25 @@ MSI 中部时间 17:41，独立种子 8350 的 CPU 预检 `11526939` 通过。AM
 上面的回传回执描述接收时点。用户随后授权同步 GPU 成果。[GPU 运行版本](https://github.com/Haoyu-Alan-Ji/NFlow/commit/ed6b352e818f4d5f8ed8010be2d0e4abe0787c26)的 69 个源码文件与 MSI 冻结摘要一致。原版通过 27 项测试，兼容 CPU 的工作树通过 40 项。已核对 [26 份文件](../results/bnn/u_init/gpu_receipt.json)，从逐次结果独立重建 320 个五次和十次选择及[16 行汇总](../results/bnn/u_init/gpu_summary.csv)。[中文解读](../results/bnn/u_init/README.md)与派生表单独保存，不改动 MSI 原表。
 
 中部时间 10:38，CPU 单项补跑和三个开发阶段均已通过，独立确认完成 1,585/1,600，15 个高维任务仍在运行。开发 A 锁定 U4b、U4b、L2。此次发布仅含 GPU 结果。两批原始训练档案仍在 MSI。
+
+## 2026-12-29 · 高频 RWF 与高维分层门控
+
+**上轮状态更正**　上文首层 U 初始化进度为清理前快照。用户随后要求终止未完成的 CPU 对照并清理本轮档案。两批 MSI 原始运行目录和 CPU 项目盘档案已删除，未做 CPU 正式报告。已发布的 [GPU 轻表](../results/bnn/u_init/README.md) 和 `ed6b352e` 的 GPU 源码仍可核对。清理后无法依靠上轮原始抽样重算。再前一批深度实验及共用环境保留。
+
+**GPU 批次已取消**　原批次 `rwf_20261229_09c3115_a`，运行快照 `803367a6dee6c54df7ee4d66a107662ff97fd22077f6d46bf9df0f0181f6a616`。2026-12-29 22:09（美国中部时间）按用户要求取消排队中的 A100 预检 `11719619` 和自动接续 `11719621`，MSI 已核对两项均为 CANCELLED，正式拟合为 0。原本地 24 组验证保留在[本地预检](REPORT.md#2026-12-29--rwf-与分层门控的本地预检)。不得从旧批次恢复。
+
+**现行 CPU 批次**　[实现与命令](../experiments/bnn/rwf_gating/README.md)以 `09c31159a033a2a50ae39068c6403c5ec025ed34` 为基线，批次 `rwfcpu_20261229_09c3115_a`，运行快照 `e27b1fb6108266dc1a29059666001d34406e5fb8c06c355b8c4aae2112e5b835`。原清单逐项对照一致，设备和批次名已更换。88 份源码与测试文件已通过 MSI 校验，本机冻结副本的 35 项测试通过。沿用 Python 3.11.15、Torch 2.2.2+cu121、NumPy 1.26.4、SciPy 1.14.1，禁用 CUDA。代码和记录只在本机与 MSI，未改稿、未推送。
+
+**调度**　12 月 29 日 22:36（美国中部时间）确认 msismall 预检 `11722292` 通过，接续 `11722293` 完成，正式作业全部登记并放行。数据准备 `11724839`，高频 1,300 项 `11724840`，高维两层 400 项 `11724841`，高维三层 700 项 `11724842`。训练每次占一个数组元素。尾部检测与补跑 `11724843` 确认齐备后，`11724844` 锁定 245,520 个 A 选择，`11724845` 用 260 个分片重放 1,300 个高频启动，`11724846` 最后独立汇总两次并逐文件比对。任务状态和原始存储路径见 `~/NFlow/msi_bnn/rwfcpu_20261229_09c3115_a/` 下的 `jobs.json`、`logs/`、`guard/` 与 `environment.json`。
+
+**接续**　登录 MSI 后用 `~/NFlow/rwf-cpu-status --watch --report`。仅在自动修复未能补齐、先前作业全无活动副本后用 `~/NFlow/rwf-cpu-status --recover`。本机部署回执在 `data/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/`，从仓库根运行 `.\experiments\bnn\rwf_gating\MSI-status.cmd` 取回并复核轻量结果，输出到 `results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/`。在已分配的计算节点进入批次的 src，执行 `source ../activate.sh`，再运行 `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -m experiments.bnn.rwf_gating.pipeline recompute`。待通过回执后按[未决问题](ONGOING.md)核对四项研究结论。
+
+**22:49 复查**　数据准备完成，首批正式训练已开始。MSI 显示高频 200 项运行、1,100 项等资源，两组高维合计 1,100 项等资源。已有启动更新到 275/2,000 步。完整拟合回执为 0/2,400，数值失败、计算缺口及历史错误均为 0。尾部检测 `11724843` 已退出依赖等待，正在排队，尚未获得 1 核资源。MSI 会在分配后启动轮询，实际补跑事件须看 `guard/status.json` 与 `guard/events.jsonl`。正式 A 锁定、差分重放、独立复算和本地结果回传都待完成。
+
+<!-- rwfcpu_20261229_09c3115_a-verified -->
+## 2026-12-30 · RWF 与分层门控回传
+
+[RWF 与分层门控 CPU 报告](../results/bnn/rwf_gating/README.md)已从 MSI 回传并核验。24 个配置，2,400 个正式启动，数值失败 0 次。运行源码摘要 e27b1fb6108266dc1a29059666001d34406e5fb8c06c355b8c4aae2112e5b835。
+<!-- /rwfcpu_20261229_09c3115_a-verified -->
+
+**正式完成。** MSI 于 2026-12-30 11:05（美国中部时间）完成独立复算。2,400 个启动全部跑完 2,000 步。尾部检测实际撤销了 9 个慢任务，高维两层 2 个、三层 7 个，均按原键补跑一次后完成。无未解决的缺口。1,300 个高频启动均已重放。27 个结果文件在本地与 MSI 回执的 SHA-256 一致。GitHub 版报告保留全部结果，附 22 个表格及摘要文件和[核验记录](../results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/receipt.json)。原始报告和 inclusion、trajectory、rwf、preactivation 四张完整明细表留在本机结果目录与 MSI。冻结的 88 份源码和测试对应提交 `2a69f0c`，发布后回传入口优先链接到仓库版报告。

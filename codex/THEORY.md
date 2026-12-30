@@ -195,3 +195,17 @@ $$\text{Path sparsity (\%)}=100\left(1-\frac{\sum_{r=1}^{500} H_{1r}H_{2r}}{500\
 [交互评价](../experiments/bnn/u_init/analysis.py)只在锁定 A 选择后进行。$P_H$ 投影到 B 上三列中心化真实后六正弦分量的张成空间。$C_H=(\|P_Hf_B\|^2-\|P_H(f_B-\hat f_B)\|^2)/\|f_B-\bar f_B\|^2$ 可为负，$R_f^2-C_H$ 也可能包含其他误差，不能直接归给前四列。
 
 [启动预算](../experiments/bnn/u_init/stats.py)按数据份先平均同大小的全部启动子集，再等权平均 10 份数据。每组十次启动有 1,023 个非空子集，枚举五选一平均 252 个子集，固定前五次另报成功份数。重叠子集共享拟合，配对重抽的单位为数据份。
+
+## 2026-12-29 · RWF 位置、分层门与交互估计量
+
+[首层分解](../experiments/bnn/rwf_gating/rwf_model.py)仅改变高频模型 $q_0$ 中第一层 20 行权重位置的优化坐标。对第 $j$ 行，$\mu_j=e^{s_j}b_j$，$b_{j0}=e^{-s_{j0}}\mu_{j0}$，$U^{(0)}_j=\mu_j+\Sigma_j\odot\epsilon_j$。$s,b$ 为确定性坐标，变分族、潜空间维度、先验、联合 KL 及 flow Jacobian 不变。对负 ELBO 记 $g=\nabla_{\mu_j}\mathcal L$，则 $\nabla_{b_j}\mathcal L=e^{s_j}g$，$\partial_{s_j}\mathcal L=\mu_j^\top g$。联合等步长梯度下降的一阶项为
+
+$$\Delta\mu_j=-\eta(e^{2s_j}I+\mu_j\mu_j^\top)g+O(\eta^2).$$
+
+固定尺度的 R2 没有第二项。实际使用 Adam 和一次全局裁剪，逐次核对 $\Delta\mu_j=(e^{\Delta s_j}-1)\mu_j+e^{s_j^+}\Delta b_j$。需联合观察实际位移、方向变化、流后均值及跨抽 SD。尺度变大不能直接解释为实际步长或预测改善。
+
+[分层门](../experiments/bnn/rwf_gating/gates.py)按来源节点控制整组出边。$m=V_j-\tau_r$ 对应的自然结构事件恒为 $m>0$。$A_{\delta,\beta}$ 在 $m\le0$ 时为 0，$m\ge\delta$ 时为 1，区间内为 $\sigma[\beta(\delta/(\delta-m)-\delta/m)]$。训练似然在 $t\le t_r$ 时强制该类全开，之后用相应门。早、晚末步为 $W,W+150$，逆温度从 $0.5^{1-\mathrm{clip}((t-W)/275,0,1)}$ 回到 1。两类共享时间原点。降低逆温度保持宽度与半高点，不能开启负 margin。全开、实际训练与自然读出用同一批抽样。每抽计数 $K_\ell$，通路率估计所有层同时非空的概率，含输入密度按逐抽 $\prod_{\ell=0}^L K_\ell$ 除以原宽乘积再平均。去掉输入得到隐藏路径密度。
+
+[函数恢复](../experiments/bnn/rwf_gating/analysis.py)延用中心化三列的 $C_H$，另在 B 的 1,000 行共享替代输入，算四角差 $D_{ij}f=f(X)-f(X^{(i)})-f(X^{(j)})+f(X^{(ij)})$。每角先求后验预测均值，$R^2_{\rm int}=1-\sum(D_{ij}f-D_{ij}\hat f)^2/\sum(D_{ij}f)^2$，分母不中心化。该量消去两变量的可加预测，也可能响应含该对的更高阶混合项。三对等权，零分母留缺。R3 与延迟输入的差中差按同份数据、四臂皆可评计算，同启动和独立选优分开。
+
+含偏置的预激活 $Z=\sum_iG_iU_{ji}X_i+b_j$ 按经验总体方差分解为 $E_X\operatorname{Var}_q(Z\mid X)+\operatorname{Var}_X E_q(Z\mid X)$，两项与直接算的联合方差核对。第二项包含无关列造成的输入变化。逐节点分解与无门无偏置 $XU^\top$ 诊断并列。
