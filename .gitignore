@@ -11,6 +11,36 @@
 # Keep the MSI username local. The published ablation summary contains only results.
 /data/bnn/msi-user.txt
 
+# RWF CPU study. Publish the linked report and small tables. Keep the MSI original
+# and the four dense diagnostic tables local for byte-for-byte verification.
+/results/bnn/rwf_gating/*
+!/results/bnn/rwf_gating/README.md
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/
+/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/*
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/receipt.json
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/summary.json
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/costs.csv
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/failure_overlap.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/failure_types.csv
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/initialization.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/interactions.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/k_by_data.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/k_summary.csv
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/overview.csv
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/paired_by_data.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/paired.csv
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/policy_by_data.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/policy.csv
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/reclassified.csv
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/recovery.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/resources.csv
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/runs.csv
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/subset_choices.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/trace_paired_by_data.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/trace_paired.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/trace_summary.csv.gz
+!/results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/winners.csv
+
 # First-layer U study. Keep raw draws and scheduler records out of the compact results.
 /results/bnn/u_init/*
 !/results/bnn/u_init/README.md
