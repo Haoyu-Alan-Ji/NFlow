@@ -25,3 +25,6 @@
 /results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/*.csv.gz binary
 /results/bnn/activation600/act600_20261230_6699aa7_a/* text eol=lf
 /results/bnn/activation600/act600_20261230_6699aa7_a/*.csv.gz binary
+/experiments/bnn/gh500/gh-status text eol=lf
+/results/bnn/gh500/gh500_20261231_3e30a41_a/* text eol=lf
+/results/bnn/gh500/gh500_20261231_3e30a41_a/*.csv.gz binary
