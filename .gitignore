@@ -35,6 +35,33 @@
 !/results/bnn/activation600/act600_20261230_6699aa7_a/degrees.csv
 !/results/bnn/activation600/act600_20261230_6699aa7_a/reclassified.csv
 
+# GH 500 publishes the linked README. Retain the untouched MSI report and dense traces locally.
+/results/bnn/gh500/*
+!/results/bnn/gh500/README.md
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/
+/results/bnn/gh500/gh500_20261231_3e30a41_a/*
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/receipt.json
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/summary.json
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/overview.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/runs.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/choices.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/candidates.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/policy.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/policy_by_data.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/paired.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/paired_by_data.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/failures.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/costs.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/resources.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/trace_summary.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/interactions.csv.gz
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/degrees.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/focus9320.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/missed.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/recovery.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/alignment.csv
+!/results/bnn/gh500/gh500_20261231_3e30a41_a/pair_support.csv
+
 # RWF CPU study. Publish the linked report and small tables. Keep the MSI original
 # and the four dense diagnostic tables local for byte-for-byte verification.
 /results/bnn/rwf_gating/*

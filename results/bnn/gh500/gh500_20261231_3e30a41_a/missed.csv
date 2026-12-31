@@ -1,0 +1,3 @@
+origin,batch,name,recipe,activation,data_seed,r,run_seed,rank_a,mse_a,selected,target,winner_run_seed,winner_mse_a,delta_mse,winner_hit,winner_missing,r2,K
+new,gh500_20261231_3e30a41_a,S-L1,L1,S,9310,8,9318,2,1.647154404332101,False,r70,9310,1.6328599472576317,0.014294457074469191,False,False,0.7115410612975123,1
+new,gh500_20261231_3e30a41_a,G-L1,L1,G,9340,3,9343,2,1.552411717594374,False,r80,9347,1.5501367084557325,0.002275009138641426,False,False,0.8086138788417555,2
