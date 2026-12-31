@@ -368,3 +368,27 @@ MSI 中部时间 17:41，独立种子 8350 的 CPU 预检 `11526939` 通过。AM
 <!-- /rwfcpu_20261229_09c3115_a-verified -->
 
 **正式完成。** MSI 于 2026-12-30 11:05（美国中部时间）完成独立复算。2,400 个启动全部跑完 2,000 步。尾部检测实际撤销了 9 个慢任务，高维两层 2 个、三层 7 个，均按原键补跑一次后完成。无未解决的缺口。1,300 个高频启动均已重放。27 个结果文件在本地与 MSI 回执的 SHA-256 一致。GitHub 版报告保留全部结果，附 22 个表格及摘要文件和[核验记录](../results/bnn/rwf_gating/rwfcpu_20261229_09c3115_a/receipt.json)。原始报告和 inclusion、trajectory、rwf、preactivation 四张完整明细表留在本机结果目录与 MSI。冻结的 88 份源码和测试对应提交 `2a69f0c`，发布后回传入口优先链接到仓库版报告。
+
+## 2026-12-30 · Smooth 激活比较，已在 MSI 登记
+
+[本轮入口](../experiments/bnn/activation600/README.md)及 [7 份测试](../test/bnn/)已在本地实现。main 基线 `6699aa7ae765f6fa42bea81b373ecf4f1bb3ec87`。隔离打包核对 108 份文件，源码摘要 `4777e6bfbf75c6e73f4818eeb66dbe3352955037e53c301159d22117bcbe414d`。本地预检和回归见[结果索引](REPORT.md)。未动原有稿件改动，未提交或推送。
+
+批次 `act600_20261230_6699aa7_a`。本地与 MSI 已查旧清单和种子，未发现同批或冲突。MSI 上传与 108 份源码摘要核对通过。计算环境为 Python 3.11.15、Torch 2.2.2+cu121、NumPy 1.26.4、SciPy 1.14.1，仅用 CPU，msismall 每个训练任务 6 核、16 GiB、AVX2。MSI 在美国中部时间 18:05 已登记独立预检 `11860697` 和通过预检后自动接续的 `11860699`，依赖关系已核对。正式提交由预检和资源测算触发。运行版本见 `data/bnn/activation600/act600_20261230_6699aa7_a/source.json`。接续时先看该目录的 `launch.log`、`launch.err`、`last-status.json` 及 `received.json`，不要重复提交。
+
+登记后 MSI 用 `~/NFlow/activation-status --watch --report`。档案在 `~/NFlow/msi_bnn/act600_20261230_6699aa7_a/`，`environment.json` 指向项目储存，`jobs.json` 记录作业。仅在作业已终止且存在缺口时用 `~/NFlow/activation-status --recover`。重建时在分配的 CPU 节点进入该批 `src` 目录，加载 `source ../activate.sh`，执行 `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -m experiments.bnn.activation600.pipeline recompute`。Windows 用 [MSI-status.cmd](../experiments/bnn/activation600/MSI-status.cmd)核验回传，预期目录为 `results/bnn/activation600/act600_20261230_6699aa7_a/`。
+
+### 2026-12-30 18:19 · CPU 正式作业全部登记
+
+预检和接续均已完成，测算见[结果索引](REPORT.md)。已用 Slurm 的排队和记账记录复核作业名、编号及依赖。数据准备 `11863663`，A、B、C 三个 200 元素数组分别为 `11863666`、`11863668`、`11863671`，尾部检测 `11863673`，A 决定锁定 `11863676`，四角重放 `11863678`（120 个分片，每片 5 个启动），汇总复算 `11863679`。此时正在排队准备数据，尚无完成的正式拟合。Slurm 持有完整流程，Windows 连接用于每两分钟查询一次并在完成后校验回传。连接中断可用 [MSI-status.cmd](../experiments/bnn/activation600/MSI-status.cmd)继续查询和回传，不要重开批次。
+
+18:30（美国中部时间），MSI 已核验五份 Smooth 数据。训练实际启动，A、B、C 各运行 150、50、0 个，另 400 个按优先级排队。已观察到 A 的第 325 步，以及 B 的 GX 和 GH 两种策略的启动记录。完整回执 0/600，异常 0。进度以最新 `last-status.json` 及 `launch.log` 为准。
+
+<!-- act600_20261230_6699aa7_a-verified -->
+## 2026-12-31 · Smooth 预测激活与训练配置回传
+
+[激活函数与训练配置报告](../results/bnn/activation600/README.md)已从 MSI 回传并核验。600 次正式拟合，60 个池和 260 条决定。数值失败 0 次。运行源码摘要 4777e6bfbf75c6e73f4818eeb66dbe3352955037e53c301159d22117bcbe414d。
+<!-- /act600_20261230_6699aa7_a-verified -->
+
+**正式完成。** 美国中部时间 2026-12-30 21:33:48（UTC 12 月 31 日 03:33:48），MSI 完成 600 次拟合和 600 次差分重放的独立复算。五份正式数据各 120 次，所有启动均执行 2,000 步。8 个慢任务各按原键重投一次，最终无缺口。最初的监控连接中断，22:12 通过单次查询收齐 19 份文件并验证摘要。后续以 [完成回执](../results/bnn/activation600/act600_20261230_6699aa7_a/receipt.json) 为准。
+
+[运行快照](https://github.com/Haoyu-Alan-Ji/NFlow/tree/79c33326ba7284d77e67ad5f86feb029e3c1c557/experiments/bnn/activation600)和 MSI 的 108 份源码及测试逐项一致。发布版包含[中文报告](../results/bnn/activation600/README.md)、15 张结果表、统计摘要和回执。MSI 原始 `report.md`、逐列 `inclusion.csv.gz`、三读出 `trajectory.csv.gz` 留在本地结果目录和 MSI。发布后回传入口优先链接到仓库版。

@@ -11,6 +11,30 @@
 # Keep the MSI username local. The published ablation summary contains only results.
 /data/bnn/msi-user.txt
 
+# Activation comparison. Publish the linked report and light tables.
+# Keep the original MSI report and dense node and training histories local.
+/results/bnn/activation600/*
+!/results/bnn/activation600/README.md
+!/results/bnn/activation600/act600_20261230_6699aa7_a/
+/results/bnn/activation600/act600_20261230_6699aa7_a/*
+!/results/bnn/activation600/act600_20261230_6699aa7_a/receipt.json
+!/results/bnn/activation600/act600_20261230_6699aa7_a/summary.json
+!/results/bnn/activation600/act600_20261230_6699aa7_a/overview.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/runs.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/choices.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/candidates.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/policy.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/policy_by_data.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/paired.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/paired_by_data.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/failures.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/costs.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/resources.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/trace_summary.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/interactions.csv.gz
+!/results/bnn/activation600/act600_20261230_6699aa7_a/degrees.csv
+!/results/bnn/activation600/act600_20261230_6699aa7_a/reclassified.csv
+
 # RWF CPU study. Publish the linked report and small tables. Keep the MSI original
 # and the four dense diagnostic tables local for byte-for-byte verification.
 /results/bnn/rwf_gating/*

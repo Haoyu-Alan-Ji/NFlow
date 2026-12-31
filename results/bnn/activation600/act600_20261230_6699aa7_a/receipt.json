@@ -1,0 +1,46 @@
+{
+  "base_commit": "6699aa7ae765f6fa42bea81b373ecf4f1bb3ec87",
+  "decisions": 260,
+  "device": "cpu",
+  "finished": "2026-12-31T03:33:48.901706+00:00",
+  "fits": 600,
+  "frozen_sha": "6d2e9c8088333942161829b1c123688be9e53c727e44f5548f1f296fad0bf947",
+  "groups": 60,
+  "guard": {
+    "cancelled": 8,
+    "done": 600,
+    "exhausted": 0,
+    "retried": 8,
+    "state": "complete"
+  },
+  "local_only_sha256": {
+    "inclusion.csv.gz": "0997f36689c7f28f4f49981699e1f58ed033deec097c84b5134e892a992a51b2",
+    "report.md": "d24879e6b6e52655b64fbfdb6f6233d72716884ca724c78fe7158f183971110b",
+    "trajectory.csv.gz": "52061229ddead3b3672460291437b63ad8f49ca36b01c10e09ff5dca0a110252"
+  },
+  "numeric_failures": 0,
+  "published_tables_sha256": {
+    "candidates.csv": "76518d4addaf0070803a59838c978014b3a92f9332f249b748b70259994c0290",
+    "choices.csv": "dac13dc03c642d96a8f0b0319a63104a93ac6b718343f26a25d7a89834b5fbcb",
+    "costs.csv": "0c105794db6c6586ee3bef85264c9dae06f394d19632525dccee4dedb62991eb",
+    "degrees.csv": "516820dd296b56bf6ed03392febc921922493067cd3349af5ec6cdf25d54daf3",
+    "failures.csv": "700c50b8b7b4bed9bdaa2558289604c04a4771d601ca52a46a0da57a73ea3fff",
+    "interactions.csv.gz": "7b1651fbe6f1525d34be6088249750acfe642a9aed7585587026df444a0ff951",
+    "overview.csv": "c9cacb0362918495d1b23064ab481d142f9446197c1115678355b17cf1e52ff4",
+    "paired.csv": "b2f11b152c107b94547fb118851c538b30a41d91243705edce27171441712d61",
+    "paired_by_data.csv": "240571457518b513c0f1cbe435fbb496d8cac32836d4e850658420c292823d28",
+    "policy.csv": "38c592ff18b0b58b9a82e818dead4bb0126397095345a6da03df78799358f68c",
+    "policy_by_data.csv": "e81034dd022ec5f58c37075b38859103a3856bda1e90326a24cb74339d521717",
+    "reclassified.csv": "b4b343ff6801dc9bf730a1e2af37d8d740fd77cc3d094d7bcfb7d4d89e648c71",
+    "resources.csv": "56eea373ef95d7fa29c5ab8f2af312e1ea2e913001b0358b6fa2f1b2b58acc33",
+    "runs.csv": "6c5a09c35b57ffe51da983b8820ede261fdfc4d1c9f98be5f7a2e0bd6c0a57a3",
+    "summary.json": "18cc7ec4a7a32e7d0d2c598c6a4889055e5b7f44b89bd50deeb8edac3ee69d0b",
+    "trace_summary.csv": "e114c5c88df9aa7527b24c87e5781b20d27e4b4198cbe8cc3aa35ad0d8291ea6"
+  },
+  "recomputed": true,
+  "replayed": 600,
+  "revision": "4777e6bfbf75c6e73f4818eeb66dbe3352955037e53c301159d22117bcbe414d",
+  "run_id": "act600_20261230_6699aa7_a",
+  "selection_sha": "af056842ebc1c6d41814f08d0a129e81a956e2a7926740d4d0908948c2ad3183",
+  "source_commit": "79c33326ba7284d77e67ad5f86feb029e3c1c557"
+}

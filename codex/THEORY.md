@@ -209,3 +209,11 @@ $$\Delta\mu_j=-\eta(e^{2s_j}I+\mu_j\mu_j^\top)g+O(\eta^2).$$
 [函数恢复](../experiments/bnn/rwf_gating/analysis.py)延用中心化三列的 $C_H$，另在 B 的 1,000 行共享替代输入，算四角差 $D_{ij}f=f(X)-f(X^{(i)})-f(X^{(j)})+f(X^{(ij)})$。每角先求后验预测均值，$R^2_{\rm int}=1-\sum(D_{ij}f-D_{ij}\hat f)^2/\sum(D_{ij}f)^2$，分母不中心化。该量消去两变量的可加预测，也可能响应含该对的更高阶混合项。三对等权，零分母留缺。R3 与延迟输入的差中差按同份数据、四臂皆可评计算，同启动和独立选优分开。
 
 含偏置的预激活 $Z=\sum_iG_iU_{ji}X_i+b_j$ 按经验总体方差分解为 $E_X\operatorname{Var}_q(Z\mid X)+\operatorname{Var}_X E_q(Z\mid X)$，两项与直接算的联合方差核对。第二项包含无关列造成的输入变化。逐节点分解与无门无偏置 $XU^\top$ 诊断并列。
+
+## 2026-12-30 · 预测激活、配对误差带与真实方向
+
+[预测解码器](../experiments/bnn/activation600/gates.py)在两层含偏置的预激活上计算 $H=\phi(Z)$，再乘源节点的连续出边门。MADE 仍用 ReLU。检查训练门、全开与自然门时共用抽样，改变似然前向幅度，事件仍由 $V_j>\tau_{r(j)}$ 判定。对每抽先按样本中心化，隐藏协方差的参与率为 $(\operatorname{tr}\Sigma)^2/\operatorname{tr}(\Sigma^2)$，零协方差单列。失活比例与结构关闭分别记录。
+
+令 $L_k$ 为 A 各行带噪平方损失 $\ell_{ik}$ 的平均，$k_0$ 为同池普通最小值。保留 $L_k-L_{k_0}\leq \operatorname{sd}_{n-1}(\ell_{ik}-\ell_{ik_0})/\sqrt{1000}$ 的候选。这是配对经验规则。按自然门 500 抽计算 $D_H=\overline{H_{1s}H_{2s}}/(h_1h_2)$，$P_{\rm route}=\overline{\mathbf1\{X_sH_{1s}H_{2s}>0\}}$，三种计数来自同一抽。带内有路、结构完整且 PIP 大于 0.5 的节点未整网全选时，按 $(D_H,L_k,r)$ 最小化。无合格结构时标明回退，保留普通胜者。详见[选择](../experiments/bnn/activation600/selection.py)。
+
+B 上以三个中心化真分量的投影恢复量 $C_H$ 及三对等权四角差衡量后六交互。第 225、375 步各 64 抽，末步另用 500 抽。[三次与五次方向](../experiments/bnn/activation600/projection.py)使用 $\sqrt{2j+1}P_j(x/2.5)$ 乘积基，合并同向的真系数再计算 $S_d=\sum_\alpha c_\alpha^2/2.25$。令 $z_{i\alpha}=\hat f_i\psi_\alpha(x_i)$，以不同行的平均乘积估计 $a_\alpha^2$，计算 $\widehat G_d=\sum_\alpha(2c_\alpha\bar z_\alpha-\widehat{a_\alpha^2})/2.25$ 和 $\widehat G_d/S_d$。仅覆盖 22、34 个真方向，允许负值和抽样波动。不得加总作测试 R² 或用来选模。

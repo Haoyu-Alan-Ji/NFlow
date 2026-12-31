@@ -170,7 +170,9 @@ def update_notes(doc):
     """Add a result pointer once; never rewrite an edited note."""
     tag, end = f'<!-- {RUN}-verified -->', f'<!-- /{RUN}-verified -->'
     loc = f'../results/bnn/activation600/{RUN}'
-    report = f'[激活函数与训练配置报告]({loc}/report.md)'
+    published = (RESULT.parent/'README.md').is_file() and (RESULT/'receipt.json').is_file()
+    link = '../results/bnn/activation600/README.md' if published else loc+'/report.md'
+    report = f'[激活函数与训练配置报告]({link})'
     summary = read(RESULT/'summary.json')
     blocks = {
         'STATE': (f'{report}已从 MSI 回传并核验。600 次正式拟合，60 个池和 260 条决定。'
