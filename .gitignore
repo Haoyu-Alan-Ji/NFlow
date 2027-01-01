@@ -107,6 +107,30 @@
 !/results/bnn/gh425/gh425_20261231_12a2d3d_a/cutoffs.svg
 !/results/bnn/gh425/gh425_20261231_12a2d3d_a/interactions.csv.gz
 
+# GH175. Keep dense training histories, original MSI report and raw archives local.
+/results/bnn/gh175/*
+!/results/bnn/gh175/README.md
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/
+/results/bnn/gh175/gh175_20270101_6f75b0e_a/*
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/details.md
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/receipt.json
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/summary.json
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/overview.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/runs.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/candidates.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/choices.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/by_data.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/paired.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/paired_summary.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/failures.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/resources.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/prefixes.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/interactions.csv.gz
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/factorial.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/cohorts.csv
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/factorial.svg
+!/results/bnn/gh175/gh175_20270101_6f75b0e_a/retention.svg
+
 # RWF CPU study. Publish the linked report and small tables. Keep the MSI original
 # and the four dense diagnostic tables local for byte-for-byte verification.
 /results/bnn/rwf_gating/*

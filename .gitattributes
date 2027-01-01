@@ -37,3 +37,7 @@
 /results/bnn/gh425/*.svg text eol=lf
 /results/bnn/gh425/gh425_20261231_12a2d3d_a/* text eol=lf
 /results/bnn/gh425/gh425_20261231_12a2d3d_a/*.csv.gz binary
+/experiments/bnn/gh175/gh175-status text eol=lf
+/results/bnn/gh175/README.md text eol=lf
+/results/bnn/gh175/gh175_20270101_6f75b0e_a/* text eol=lf
+/results/bnn/gh175/gh175_20270101_6f75b0e_a/*.csv.gz binary

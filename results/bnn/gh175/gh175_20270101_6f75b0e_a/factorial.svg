@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="704" viewBox="0 0 1280 704" role="img"><title>01   各配置的 A 胜者在 B 上的表现</title>
+<style>text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="30.00" y="40.00" text-anchor="start" font-weight="700" font-size="26" fill="#162f44">01   各配置的 A 胜者在 B 上的表现</text>
+<text x="30.00" y="72.00" text-anchor="start" font-weight="400" font-size="16" fill="#687c8b">灰线连接同一配置中的最小值与最大值。彩色点代表不同数据，黑色短线是完整五份均值。</text>
+<circle cx="353.00" cy="104.00" r="5" fill="#2466a3"/>
+<text x="367.00" y="109.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">9300</text>
+<circle cx="453.00" cy="104.00" r="5" fill="#00816c"/>
+<text x="467.00" y="109.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">9310</text>
+<circle cx="553.00" cy="104.00" r="5" fill="#9b6415"/>
+<text x="567.00" y="109.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">9320</text>
+<circle cx="653.00" cy="104.00" r="5" fill="#914e99"/>
+<text x="667.00" y="109.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">9330</text>
+<circle cx="753.00" cy="104.00" r="5" fill="#ba4938"/>
+<text x="767.00" y="109.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">9340</text>
+<text x="30.00" y="143.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">配置</text>
+<text x="101.00" y="143.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">初值</text>
+<text x="177.00" y="143.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">比值</text>
+<text x="245.00" y="143.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">门槛</text>
+<text x="936.00" y="143.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">均值</text>
+<text x="1030.00" y="143.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">成功次数</text>
+<text x="1160.00" y="143.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">平均 H</text>
+<text x="340.00" y="143.00" text-anchor="middle" font-weight="400" font-size="13" fill="#687c8b">0.680</text>
+<line x1="340.00" y1="154.00" x2="340.00" y2="661.00" stroke="#d7e2e7" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="449.00" y="143.00" text-anchor="middle" font-weight="400" font-size="13" fill="#687c8b">0.737</text>
+<line x1="449.00" y1="154.00" x2="449.00" y2="661.00" stroke="#d7e2e7" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="558.00" y="143.00" text-anchor="middle" font-weight="400" font-size="13" fill="#687c8b">0.794</text>
+<line x1="558.00" y1="154.00" x2="558.00" y2="661.00" stroke="#d7e2e7" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="667.00" y="143.00" text-anchor="middle" font-weight="400" font-size="13" fill="#687c8b">0.850</text>
+<line x1="667.00" y1="154.00" x2="667.00" y2="661.00" stroke="#d7e2e7" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="776.00" y="143.00" text-anchor="middle" font-weight="400" font-size="13" fill="#687c8b">0.907</text>
+<line x1="776.00" y1="154.00" x2="776.00" y2="661.00" stroke="#d7e2e7" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="885.00" y="143.00" text-anchor="middle" font-weight="400" font-size="13" fill="#687c8b">0.964</text>
+<line x1="885.00" y1="154.00" x2="885.00" y2="661.00" stroke="#d7e2e7" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="30.00" y1="156.00" x2="1240.00" y2="156.00" stroke="#d7e2e7" stroke-width="1" />
+<text x="30.00" y="183.00" text-anchor="start" font-weight="700" font-size="17" fill="#162f44">L1</text>
+<text x="101.00" y="183.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">原始</text>
+<text x="177.00" y="183.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">15</text>
+<text x="245.00" y="183.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.00</text>
+<line x1="376.16" y1="178.00" x2="808.31" y2="178.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="808.31" cy="170.00" r="4.5" fill="#2466a3"/>
+<circle cx="376.16" cy="174.00" r="4.5" fill="#00816c"/>
+<circle cx="609.37" cy="178.00" r="4.5" fill="#9b6415"/>
+<circle cx="591.27" cy="182.00" r="4.5" fill="#914e99"/>
+<circle cx="615.33" cy="186.00" r="4.5" fill="#ba4938"/>
+<line x1="600.09" y1="164.00" x2="600.09" y2="192.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="183.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.81558</text>
+<text x="1030.00" y="183.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">13/25</text>
+<text x="1160.00" y="183.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">174.7</text>
+<text x="30.00" y="225.00" text-anchor="start" font-weight="700" font-size="17" fill="#162f44">B2</text>
+<text x="101.00" y="225.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">原始</text>
+<text x="177.00" y="225.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">10</text>
+<text x="245.00" y="225.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.00</text>
+<line x1="372.91" y1="220.00" x2="865.81" y2="220.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="838.88" cy="212.00" r="4.5" fill="#2466a3"/>
+<circle cx="372.91" cy="216.00" r="4.5" fill="#00816c"/>
+<circle cx="865.81" cy="220.00" r="4.5" fill="#9b6415"/>
+<circle cx="584.76" cy="224.00" r="4.5" fill="#914e99"/>
+<circle cx="640.94" cy="228.00" r="4.5" fill="#ba4938"/>
+<line x1="660.66" y1="206.00" x2="660.66" y2="234.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="225.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.84716</text>
+<text x="1030.00" y="225.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">13/25</text>
+<text x="1160.00" y="225.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">223.1</text>
+<text x="30.00" y="267.00" text-anchor="start" font-weight="700" font-size="17" fill="#162f44">B3</text>
+<text x="101.00" y="267.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">原始</text>
+<text x="177.00" y="267.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">12</text>
+<text x="245.00" y="267.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.00</text>
+<line x1="390.05" y1="262.00" x2="833.53" y2="262.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="833.53" cy="254.00" r="4.5" fill="#2466a3"/>
+<circle cx="390.05" cy="258.00" r="4.5" fill="#00816c"/>
+<circle cx="812.25" cy="262.00" r="4.5" fill="#9b6415"/>
+<circle cx="620.53" cy="266.00" r="4.5" fill="#914e99"/>
+<circle cx="644.93" cy="270.00" r="4.5" fill="#ba4938"/>
+<line x1="660.26" y1="248.00" x2="660.26" y2="276.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="267.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.84695</text>
+<text x="1030.00" y="267.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">13/25</text>
+<text x="1160.00" y="267.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">226.4</text>
+<line x1="30.00" y1="282.00" x2="1240.00" y2="282.00" stroke="#d7e2e7" stroke-width="1" />
+<text x="30.00" y="309.00" text-anchor="start" font-weight="700" font-size="17" fill="#162f44">A5</text>
+<text x="101.00" y="309.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">A5</text>
+<text x="177.00" y="309.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">15</text>
+<text x="245.00" y="309.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.00</text>
+<line x1="378.64" y1="304.00" x2="847.61" y2="304.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="803.07" cy="296.00" r="4.5" fill="#2466a3"/>
+<circle cx="378.64" cy="300.00" r="4.5" fill="#00816c"/>
+<circle cx="847.61" cy="304.00" r="4.5" fill="#9b6415"/>
+<circle cx="595.28" cy="308.00" r="4.5" fill="#914e99"/>
+<circle cx="617.07" cy="312.00" r="4.5" fill="#ba4938"/>
+<line x1="648.34" y1="290.00" x2="648.34" y2="318.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="309.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.84073</text>
+<text x="1030.00" y="309.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">23/25</text>
+<text x="1160.00" y="309.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">222.0</text>
+<text x="30.00" y="351.00" text-anchor="start" font-weight="700" font-size="17" fill="#2466a3">X1</text>
+<text x="101.00" y="351.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">A5</text>
+<text x="177.00" y="351.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">10</text>
+<text x="245.00" y="351.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.00</text>
+<line x1="557.46" y1="346.00" x2="847.90" y2="346.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="847.90" cy="338.00" r="4.5" fill="#2466a3"/>
+<circle cx="592.99" cy="342.00" r="4.5" fill="#00816c"/>
+<circle cx="625.17" cy="346.00" r="4.5" fill="#9b6415"/>
+<circle cx="557.46" cy="350.00" r="4.5" fill="#914e99"/>
+<circle cx="614.18" cy="354.00" r="4.5" fill="#ba4938"/>
+<line x1="647.54" y1="332.00" x2="647.54" y2="360.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="351.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.84032</text>
+<text x="1030.00" y="351.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">23/25</text>
+<text x="1160.00" y="351.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">271.8</text>
+<text x="30.00" y="393.00" text-anchor="start" font-weight="700" font-size="17" fill="#2466a3">X2</text>
+<text x="101.00" y="393.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">A5</text>
+<text x="177.00" y="393.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">12</text>
+<text x="245.00" y="393.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.00</text>
+<line x1="564.84" y1="388.00" x2="838.79" y2="388.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="806.11" cy="380.00" r="4.5" fill="#2466a3"/>
+<circle cx="587.57" cy="384.00" r="4.5" fill="#00816c"/>
+<circle cx="838.79" cy="388.00" r="4.5" fill="#9b6415"/>
+<circle cx="564.84" cy="392.00" r="4.5" fill="#914e99"/>
+<circle cx="644.97" cy="396.00" r="4.5" fill="#ba4938"/>
+<line x1="688.46" y1="374.00" x2="688.46" y2="402.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="393.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.86164</text>
+<text x="1030.00" y="393.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">24/25</text>
+<text x="1160.00" y="393.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">336.2</text>
+<line x1="30.00" y1="408.00" x2="1240.00" y2="408.00" stroke="#d7e2e7" stroke-width="1" />
+<text x="30.00" y="435.00" text-anchor="start" font-weight="700" font-size="17" fill="#162f44">C5</text>
+<text x="101.00" y="435.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">原始</text>
+<text x="177.00" y="435.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">15</text>
+<text x="245.00" y="435.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.05</text>
+<line x1="591.43" y1="430.00" x2="829.35" y2="430.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="829.35" cy="422.00" r="4.5" fill="#2466a3"/>
+<circle cx="651.49" cy="426.00" r="4.5" fill="#00816c"/>
+<circle cx="648.00" cy="430.00" r="4.5" fill="#9b6415"/>
+<circle cx="591.43" cy="434.00" r="4.5" fill="#914e99"/>
+<circle cx="604.11" cy="438.00" r="4.5" fill="#ba4938"/>
+<line x1="664.88" y1="416.00" x2="664.88" y2="444.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="435.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.84935</text>
+<text x="1030.00" y="435.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">13/25</text>
+<text x="1160.00" y="435.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">221.1</text>
+<text x="30.00" y="477.00" text-anchor="start" font-weight="700" font-size="17" fill="#2466a3">X4</text>
+<text x="101.00" y="477.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">原始</text>
+<text x="177.00" y="477.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">10</text>
+<text x="245.00" y="477.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.05</text>
+<line x1="359.19" y1="472.00" x2="833.90" y2="472.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="833.90" cy="464.00" r="4.5" fill="#2466a3"/>
+<circle cx="359.19" cy="468.00" r="4.5" fill="#00816c"/>
+<circle cx="634.60" cy="472.00" r="4.5" fill="#9b6415"/>
+<circle cx="572.65" cy="476.00" r="4.5" fill="#914e99"/>
+<circle cx="619.27" cy="480.00" r="4.5" fill="#ba4938"/>
+<line x1="603.92" y1="458.00" x2="603.92" y2="486.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="477.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.81758</text>
+<text x="1030.00" y="477.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">14/25</text>
+<text x="1160.00" y="477.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">330.2</text>
+<text x="30.00" y="519.00" text-anchor="start" font-weight="700" font-size="17" fill="#2466a3">X5</text>
+<text x="101.00" y="519.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">原始</text>
+<text x="177.00" y="519.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">12</text>
+<text x="245.00" y="519.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.05</text>
+<line x1="588.52" y1="514.00" x2="810.76" y2="514.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="602.75" cy="506.00" r="4.5" fill="#2466a3"/>
+<circle cx="642.56" cy="510.00" r="4.5" fill="#00816c"/>
+<circle cx="810.76" cy="514.00" r="4.5" fill="#9b6415"/>
+<circle cx="588.52" cy="518.00" r="4.5" fill="#914e99"/>
+<circle cx="643.47" cy="522.00" r="4.5" fill="#ba4938"/>
+<line x1="657.61" y1="500.00" x2="657.61" y2="528.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="519.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.84557</text>
+<text x="1030.00" y="519.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">13/25</text>
+<text x="1160.00" y="519.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">227.4</text>
+<line x1="30.00" y1="534.00" x2="1240.00" y2="534.00" stroke="#d7e2e7" stroke-width="1" />
+<text x="30.00" y="561.00" text-anchor="start" font-weight="700" font-size="17" fill="#2466a3">X3</text>
+<text x="101.00" y="561.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">A5</text>
+<text x="177.00" y="561.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">15</text>
+<text x="245.00" y="561.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.05</text>
+<line x1="551.39" y1="556.00" x2="842.17" y2="556.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="842.17" cy="548.00" r="4.5" fill="#2466a3"/>
+<circle cx="622.07" cy="552.00" r="4.5" fill="#00816c"/>
+<circle cx="818.09" cy="556.00" r="4.5" fill="#9b6415"/>
+<circle cx="551.39" cy="560.00" r="4.5" fill="#914e99"/>
+<circle cx="602.15" cy="564.00" r="4.5" fill="#ba4938"/>
+<line x1="687.17" y1="542.00" x2="687.17" y2="570.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="561.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.86097</text>
+<text x="1030.00" y="561.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">24/25</text>
+<text x="1160.00" y="561.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">224.5</text>
+<text x="30.00" y="603.00" text-anchor="start" font-weight="700" font-size="17" fill="#2466a3">X6</text>
+<text x="101.00" y="603.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">A5</text>
+<text x="177.00" y="603.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">10</text>
+<text x="245.00" y="603.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.05</text>
+<line x1="585.22" y1="598.00" x2="842.33" y2="598.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="842.33" cy="590.00" r="4.5" fill="#2466a3"/>
+<circle cx="585.22" cy="594.00" r="4.5" fill="#00816c"/>
+<circle cx="755.52" cy="598.00" r="4.5" fill="#9b6415"/>
+<circle cx="588.33" cy="602.00" r="4.5" fill="#914e99"/>
+<circle cx="630.59" cy="606.00" r="4.5" fill="#ba4938"/>
+<line x1="680.40" y1="584.00" x2="680.40" y2="612.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="603.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.85744</text>
+<text x="1030.00" y="603.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">23/25</text>
+<text x="1160.00" y="603.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">161.1</text>
+<text x="30.00" y="645.00" text-anchor="start" font-weight="700" font-size="17" fill="#2466a3">X7</text>
+<text x="101.00" y="645.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">A5</text>
+<text x="177.00" y="645.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">12</text>
+<text x="245.00" y="645.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">0.05</text>
+<line x1="559.07" y1="640.00" x2="848.95" y2="640.00" stroke="#687c8b" stroke-width="1.5" />
+<circle cx="848.95" cy="632.00" r="4.5" fill="#2466a3"/>
+<circle cx="593.69" cy="636.00" r="4.5" fill="#00816c"/>
+<circle cx="848.36" cy="640.00" r="4.5" fill="#9b6415"/>
+<circle cx="559.07" cy="644.00" r="4.5" fill="#914e99"/>
+<circle cx="628.64" cy="648.00" r="4.5" fill="#ba4938"/>
+<line x1="695.74" y1="626.00" x2="695.74" y2="654.00" stroke="#162f44" stroke-width="3" />
+<text x="936.00" y="645.00" text-anchor="start" font-weight="650" font-size="15" fill="#162f44">0.86544</text>
+<text x="1030.00" y="645.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">24/25</text>
+<text x="1160.00" y="645.00" text-anchor="start" font-weight="400" font-size="15" fill="#162f44">288.4</text>
+</svg>
