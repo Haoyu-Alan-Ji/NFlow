@@ -84,6 +84,29 @@
 !/results/bnn/gh103/gh103_20261231_b22576e_a/transfer.svg
 !/results/bnn/gh103/gh103_20261231_b22576e_a/interactions.csv.gz
 
+# GH425. Publish the annotated report and figures. Keep the MSI originals
+# of the report and two relabeled figures, plus dense training diagnostics, local.
+/results/bnn/gh425/*
+!/results/bnn/gh425/README.md
+!/results/bnn/gh425/initialization.svg
+!/results/bnn/gh425/learning_rates.svg
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/
+/results/bnn/gh425/gh425_20261231_12a2d3d_a/*
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/receipt.json
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/summary.json
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/overview.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/runs.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/candidates.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/choices.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/by_data.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/paired.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/paired_summary.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/failures.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/resources.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/immediate.csv
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/cutoffs.svg
+!/results/bnn/gh425/gh425_20261231_12a2d3d_a/interactions.csv.gz
+
 # RWF CPU study. Publish the linked report and small tables. Keep the MSI original
 # and the four dense diagnostic tables local for byte-for-byte verification.
 /results/bnn/rwf_gating/*

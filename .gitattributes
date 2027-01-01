@@ -32,3 +32,8 @@
 /results/bnn/gh103/README.md text eol=lf
 /results/bnn/gh103/gh103_20261231_b22576e_a/* text eol=lf
 /results/bnn/gh103/gh103_20261231_b22576e_a/*.csv.gz binary
+/experiments/bnn/gh425/gh425-status text eol=lf
+/results/bnn/gh425/README.md text eol=lf
+/results/bnn/gh425/*.svg text eol=lf
+/results/bnn/gh425/gh425_20261231_12a2d3d_a/* text eol=lf
+/results/bnn/gh425/gh425_20261231_12a2d3d_a/*.csv.gz binary
