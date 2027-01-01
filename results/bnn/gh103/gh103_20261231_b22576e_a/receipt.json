@@ -1,0 +1,82 @@
+{
+  "base_commit": "b22576e1046f9bea88f3b0ec3a5261bfab7b16e7",
+  "candidates": 95,
+  "counts": {
+    "1": 25,
+    "2A": 25,
+    "2B": 25,
+    "3A": 20,
+    "3B": 8,
+    "prefix": 25,
+    "prefix_failures": 0,
+    "replay": 103,
+    "unpaired": 0
+  },
+  "decisions": 19,
+  "device": "cpu",
+  "diagnostics": {
+    "immediate_draws": 64,
+    "independent_check_draws": 4096,
+    "shift_estimate_draws": 16384
+  },
+  "finished": "2027-01-01T01:23:49.193095+00:00",
+  "fits": 103,
+  "frozen_sha": "d03eb208e6c90ee34ec819c98df77b495dbc444e85888f798f5b33c1e27947bf",
+  "groups": 19,
+  "guard": {
+    "fit-check": {
+      "done": 103,
+      "retried": 0,
+      "state": "complete"
+    },
+    "prefix-check": {
+      "done": 25,
+      "retried": 0,
+      "state": "complete"
+    },
+    "replay-check": {
+      "done": 103,
+      "retried": 0,
+      "state": "complete"
+    }
+  },
+  "history_decisions": 10,
+  "history_fits": 50,
+  "local_only_sha256": {
+    "dynamics.csv.gz": "ee4c5b12cde2133ad9d6cd5f2742e0eb928b463ca04c48857c981ed57f6e4680",
+    "inclusion.csv.gz": "fbc175925c9d07d67ec0c23bdf04d0942d613f5d410b80a89e231560d2e59df1",
+    "report.md": "49def7d44730fe1e02815a801979ef07f85ee8df68f4875df9871bdf63a323b6"
+  },
+  "numeric_failures": 0,
+  "prior_commit": "bd9a038734593d61c71a8ee1c730439de858c86d",
+  "prior_revision": "c7072f143cc99328776ebee5775d31c6aa0edb287c066b019dbfabdca1fe811f",
+  "prior_run": "gh500_20261231_3e30a41_a",
+  "prior_selection_sha": "3271a824818229113b3dd6413047d27ca03c1066243c4d9ebecbe88b3fc62e6d",
+  "published_figures_sha256": {
+    "common.svg": "cccbf28bba7c2523408ca6cc5a776cb1d8adaa5e7b48d11e65ece06b2ecf06c5",
+    "release.svg": "96575405b04495af2e500ac82201047f6b6848beb3717834d01f0cbc1cf603ec",
+    "thresholds.svg": "fbb155161013e6c897c1e6855979c076b6f679790ebc0820dc51d9fa9101ab22",
+    "transfer.svg": "9ed0dd01981c6c84db696ad825b23e9ae9df0101cf1e897c47675a4ff6baca2d"
+  },
+  "published_report_sha256": "6a2bcdb5fb18a8e454ae386f5a887f0ac3f254ac3a6d4f7b90afda8700bc9af3",
+  "published_tables_sha256": {
+    "candidates.csv": "9c1bd5efd31c1d84978712a65172372508308851a9b30a373e557938e44b391b",
+    "choices.csv": "d54b61d2059cd424c6154b5e129d0afca7811c438a04f2aff5d18e3aad5bad3e",
+    "immediate.csv": "50bb54a53bdc8ca8b54a4512b8f473b27d6a1df9b75e1da43a338bc0a73ed687",
+    "interactions.csv.gz": "7c897284e8995658b0a2225c36eb35106ed8dc35d124e30253ba86e4cf9a554b",
+    "overview.csv": "8ba7a6088abbc1d828c5618376d307d727fea3bbc597f325689104815a36760d",
+    "paired.csv": "7711189fc0b41909adb24d4e62bf40518e5147fe9c309c39bbad893c71c926b0",
+    "paired_summary.csv": "c18ee5d8e1d1c8cb9f649b69121630ec581d13337eda882b94400b1765f9a4aa",
+    "reference.csv": "b687e1600e893336811fd6b4b073d08685735af3de35673a8d3d4e684427a765",
+    "resources.csv": "d00fa48fdc05292b6267b6e0001f494edaf706b2e862d6f3e6b95e0411b0faa7",
+    "runs.csv": "64dc18592ca2933e3a66f9cda864b3ef4b7e980429e17e7621fa8c8f432bbe7f",
+    "summary.json": "bdc3b90a6d3f8a58da2eb6f2d57076ca7bef079dee4148a5eebf6414c5c508f0"
+  },
+  "recomputed": true,
+  "revision": "78155284b559e450a9608d282e792b40a313d8b3c99f45cdb02d72685e805fcc",
+  "run_id": "gh103_20261231_b22576e_a",
+  "selection_sha": "00d03694e7bec29c2b65bf9e0c9fdea8eacd4c0f056c89f0f469d8c8b1d3a68d",
+  "source_commit": "f3640411baed83503bbf191f291299179422fdec",
+  "tests": 24,
+  "updates": 196625
+}
