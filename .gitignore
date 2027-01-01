@@ -62,6 +62,28 @@
 !/results/bnn/gh500/gh500_20261231_3e30a41_a/alignment.csv
 !/results/bnn/gh500/gh500_20261231_3e30a41_a/pair_support.csv
 
+# GH103. Keep checkpoints, raw draws and dense per-coordinate diagnostics private.
+/results/bnn/gh103/*
+!/results/bnn/gh103/README.md
+!/results/bnn/gh103/gh103_20261231_b22576e_a/
+/results/bnn/gh103/gh103_20261231_b22576e_a/*
+!/results/bnn/gh103/gh103_20261231_b22576e_a/receipt.json
+!/results/bnn/gh103/gh103_20261231_b22576e_a/summary.json
+!/results/bnn/gh103/gh103_20261231_b22576e_a/runs.csv
+!/results/bnn/gh103/gh103_20261231_b22576e_a/reference.csv
+!/results/bnn/gh103/gh103_20261231_b22576e_a/candidates.csv
+!/results/bnn/gh103/gh103_20261231_b22576e_a/choices.csv
+!/results/bnn/gh103/gh103_20261231_b22576e_a/overview.csv
+!/results/bnn/gh103/gh103_20261231_b22576e_a/paired.csv
+!/results/bnn/gh103/gh103_20261231_b22576e_a/paired_summary.csv
+!/results/bnn/gh103/gh103_20261231_b22576e_a/resources.csv
+!/results/bnn/gh103/gh103_20261231_b22576e_a/immediate.csv
+!/results/bnn/gh103/gh103_20261231_b22576e_a/thresholds.svg
+!/results/bnn/gh103/gh103_20261231_b22576e_a/common.svg
+!/results/bnn/gh103/gh103_20261231_b22576e_a/release.svg
+!/results/bnn/gh103/gh103_20261231_b22576e_a/transfer.svg
+!/results/bnn/gh103/gh103_20261231_b22576e_a/interactions.csv.gz
+
 # RWF CPU study. Publish the linked report and small tables. Keep the MSI original
 # and the four dense diagnostic tables local for byte-for-byte verification.
 /results/bnn/rwf_gating/*
