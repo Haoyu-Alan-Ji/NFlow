@@ -6,6 +6,7 @@
 
 | 实验 | 代码与读出 | 已发布结果 |
 |---|---|---|
+| X6 四场景十启动 | [执行说明](x6ten/README.md) · [配对设计](x6ten/design.py) · [选模](x6ten/selection.py) · [重放与复算](x6ten/pipeline.py) | [五次与十次比较](../../results/bnn/x6ten/README.md) · [完整报告](../../results/bnn/x6ten/x6ten_20270101_9919bc7_a/details.md) |
 | 高维与高频的深度对照 | [实验矩阵](depth_tuning/design.py) · [训练](depth_tuning/engine.py) · [分支选型](depth_tuning/selection.py) · [诊断](depth_tuning/diagnostics.py) · [评分](depth_tuning/analysis.py) · [配对统计](depth_tuning/stats.py) | [独立确认与迁移](../../results/bnn/depth_tuning/README.md) · [完整报告](../../results/bnn/depth_tuning/depth_20261227_dd50bfa_a/report.md) |
 | 同数据五启动 | [场景与种子](multistart550/protocol.py) · [生成与校准](multistart550/datasets.py) · [训练](multistart550/engine.py) · [诊断](multistart550/diagnostics.py) · [选择](multistart550/analysis.py) · [配对与汇总](multistart550/stats.py) | [11 组对照](../../results/bnn/multistart550/README.md) · [完整报告](../../results/bnn/multistart550/ms550_20261226_e3f2501_a/report.md) |
 | Smooth 四行消融 | [四种模型](ablation4/models.py) · [训练](ablation4/engine.py) · [选择和统计](ablation4/analysis.py) · [托管与复算](ablation4/pipeline.py) | [报告](../../results/bnn/ablation4/ab4_20261226_5e9b8c6_a/report.md) · [摘要](../../results/bnn/ablation4/ab4_20261226_5e9b8c6_a/memory.md) |

@@ -1,0 +1,93 @@
+{
+  "base_commit": "9919bc71c21e931775dfa04684f84bb6bf7eb490",
+  "candidates": 200,
+  "counts": {
+    "candidates.csv": 200,
+    "choices.csv": 100,
+    "cost.csv": 4,
+    "interactions.csv.gz": 1725,
+    "overview.csv": 20,
+    "paired.csv": 100,
+    "pools.csv": 40,
+    "resources.csv": 175,
+    "runs.csv": 200,
+    "subset_summary.csv": 48,
+    "subsets.csv.gz": 10080
+  },
+  "decisions": 100,
+  "device": "cpu",
+  "files": {
+    "candidates.csv": "f1428f2103ed105a6f9fb25a242ba18ab0dbfa0df828db8c77eff24b9fb82e14",
+    "choices.csv": "3a3b4d6e5c82f3ffb62275e29ec85595cc11d5e48e783550535ffff9e9ca9163",
+    "cost.csv": "4781a2bd67d242c12f2951dff14fa8b6e7d1122d3d935e179a44d27adb0e386a",
+    "interactions.csv.gz": "97a63697819591c38d41a1f64ed643a226cde6da63a827f6a108b705cfa0dc37",
+    "overview.csv": "4bed2e6126f7ac382dd9818c4efe488793b676bc57555244092f5a2380653325",
+    "paired.csv": "3db6faa59724bf7d08838b154ae69b399b3dc47ce7860586ab5beb6e21a5a478",
+    "pools.csv": "e9fbf29ebfcb772c6bbd93b774b2e25b2d872e72ec59b750e8dc837d9963845f",
+    "report.md": "7635cf0b8ccb2c7ea75ee26f73f08ce1628e3599ceeb9db2957a227e52aeec5f",
+    "resources.csv": "2d34cd9aac15eeee8092b5a1c88bb1238d6f2cdadfd3eebef380bba93369c55b",
+    "runs.csv": "b673796e3184977289148e2aefdcfec1cde661fdb28e9ec7b42cf7f323f654c7",
+    "subset_summary.csv": "a3c00393864bb12d26d7c62433607437443a3c105b491829c231a74cdb7549cd",
+    "subsets.csv.gz": "91ba2666502c7843d7ab9f86bfbb45949dfb38417c707461b2b3ee6114dc8fc9",
+    "summary.json": "1e0bc160fc3cea6e2b68fceed01ecbede4617b6df95a2da5211a316fa1607ddf"
+  },
+  "finished": "2027-01-02T09:06:52.944594+00:00",
+  "fits": 175,
+  "frozen_sha": "dcf36c41983ee38cdc23788aec6e19a6d64651ca4c56732981a5a2f8b793ac7c",
+  "groups": 20,
+  "guard": {
+    "fit-check": {
+      "done": 175,
+      "exhausted": 0,
+      "retried": 0,
+      "state": "complete"
+    },
+    "replay-check": {
+      "done": 175,
+      "exhausted": 0,
+      "retried": 0,
+      "state": "complete"
+    }
+  },
+  "guide_sha256": "bd55a84178d556a449196ca22666ece04aef9fa213011041a8c2c41d7003272f",
+  "history_decisions": 5,
+  "history_fits": 25,
+  "local_report_sha256": "7635cf0b8ccb2c7ea75ee26f73f08ce1628e3599ceeb9db2957a227e52aeec5f",
+  "missing_pools": 0,
+  "msi_receipt_sha256": "1710fba20218a9f8890eec1726993fa7c2048b701ce1fb1310ae8c5c129ad561",
+  "new_decisions": 95,
+  "numeric_failures": 0,
+  "planned_updates": 350000,
+  "prior_commit": "151fe62fb6412cf29f4a58ade6b5956f52e4bdb1",
+  "prior_revision": "472342408ca1dd75775e32543f59b426a979545e55d4bfa71b1764528636abff",
+  "prior_run": "gh175_20270101_6f75b0e_a",
+  "prior_selection_sha": "af458540ca434654726864e9de73bb2b40812217ac4124b3725be4c3345182dc",
+  "published_figures_sha256": {
+    "switches.svg": "d57ec98ca1ad7ef72b2c3a8f4f79505537eb471f904a6cb06befb6b7d3f62382"
+  },
+  "published_report_sha256": "2030cf29f3ca41efd439150977e2637901d606d78b855051b8b3a166884b5baa",
+  "published_tables_sha256": {
+    "candidates.csv": "f1428f2103ed105a6f9fb25a242ba18ab0dbfa0df828db8c77eff24b9fb82e14",
+    "choices.csv": "3a3b4d6e5c82f3ffb62275e29ec85595cc11d5e48e783550535ffff9e9ca9163",
+    "cost.csv": "4781a2bd67d242c12f2951dff14fa8b6e7d1122d3d935e179a44d27adb0e386a",
+    "interactions.csv.gz": "97a63697819591c38d41a1f64ed643a226cde6da63a827f6a108b705cfa0dc37",
+    "overview.csv": "4bed2e6126f7ac382dd9818c4efe488793b676bc57555244092f5a2380653325",
+    "paired.csv": "3db6faa59724bf7d08838b154ae69b399b3dc47ce7860586ab5beb6e21a5a478",
+    "pools.csv": "e9fbf29ebfcb772c6bbd93b774b2e25b2d872e72ec59b750e8dc837d9963845f",
+    "resources.csv": "2d34cd9aac15eeee8092b5a1c88bb1238d6f2cdadfd3eebef380bba93369c55b",
+    "runs.csv": "b673796e3184977289148e2aefdcfec1cde661fdb28e9ec7b42cf7f323f654c7",
+    "subset_summary.csv": "a3c00393864bb12d26d7c62433607437443a3c105b491829c231a74cdb7549cd",
+    "subsets.csv.gz": "91ba2666502c7843d7ab9f86bfbb45949dfb38417c707461b2b3ee6114dc8fc9",
+    "summary.json": "1e0bc160fc3cea6e2b68fceed01ecbede4617b6df95a2da5211a316fa1607ddf"
+  },
+  "recomputed": true,
+  "revision": "a118ed25ab57c13007bc04cd713576ed1e2ac2826792fa988e04e710a2f1676b",
+  "run_id": "x6ten_20270101_9919bc7_a",
+  "selection_sha": "e6aca9285cb015bf4fd82574bfd89edfe906e83a77430f18c304ccc12c9f4f12",
+  "source_commit": "04c520aadfd1361b82652aa58d7a4abf43f8c297",
+  "subset_decisions": 10080,
+  "subsets": 5040,
+  "subsets_sha": "f0a8534d827df75cdea17494b64f2cfb692e47b59acf2c5bdcf1a39cb400cc79",
+  "tests": 16,
+  "updates": 350000
+}

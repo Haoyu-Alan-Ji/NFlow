@@ -131,6 +131,27 @@
 !/results/bnn/gh175/gh175_20270101_6f75b0e_a/factorial.svg
 !/results/bnn/gh175/gh175_20270101_6f75b0e_a/retention.svg
 
+# X6 ten-start study. Keep the MSI original report and all raw archives local.
+/results/bnn/x6ten/*
+!/results/bnn/x6ten/README.md
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/
+/results/bnn/x6ten/x6ten_20270101_9919bc7_a/*
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/receipt.json
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/summary.json
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/overview.csv
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/choices.csv
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/pools.csv
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/candidates.csv
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/runs.csv
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/paired.csv
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/cost.csv
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/resources.csv
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/subset_summary.csv
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/subsets.csv.gz
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/interactions.csv.gz
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/details.md
+!/results/bnn/x6ten/x6ten_20270101_9919bc7_a/switches.svg
+
 # RWF CPU study. Publish the linked report and small tables. Keep the MSI original
 # and the four dense diagnostic tables local for byte-for-byte verification.
 /results/bnn/rwf_gating/*
